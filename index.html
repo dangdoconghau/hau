@@ -634,13 +634,9 @@ function renderSidebar(){
   document.getElementById('sidebar').innerHTML=`
   <div class="brand"><div class="brand-logo">${logoSVG(30)}</div><div><b>THÁI BÌNH</b><small>Trung tâm GDNN Lái xe · <a onclick="showChangelog()" title="Phiên bản ${APP_VER.n} – cập nhật ${fmt(APP_VER.date)}. Bấm để xem lịch sử cập nhật" style="cursor:pointer;text-decoration:underline dotted">v${APP_VER.n}</a></small></div></div>
   ${it('dashboard','Tổng quan','home')}
-  <div class="nav-label">Lãnh đạo</div>
-  ${it('bgh','Ban Giám hiệu','crown','<span class="tag-wip">Đang PT</span>')}
   <div class="nav-label">Phòng chức năng</div>
   <button class="nav-item ${dtActive&&!UI.sideOpen.dt?'active':''}" onclick="UI.sideOpen.dt=!UI.sideOpen.dt;renderSidebar()">${ic('grad')}<span class="grow">Phòng Đào tạo</span>${ic('chevD','chev '+(UI.sideOpen.dt?'':'rot'))}</button>
   <div class="nav-sub ${UI.sideOpen.dt?'':'closed'}"><div>${NAV_DT.map(n=>`<a class="nav-item ${p===n[0]||(p==='course'&&n[0]==='courses')||(p==='exam'&&n[0]==='exams')?'active':''}" href="#${n[0]}" onclick="toggleSide(false)">${ic(n[2])}<span class="grow">${n[1]}</span></a>`).join('')}</div></div>
-  ${it('khtc','Phòng Kế hoạch – Tài chính','wallet','<span class="tag-wip">Đang PT</span>')}
-  ${it('ttkt','Phòng Thanh tra, Khảo thí','shield','<span class="tag-wip">Đang PT</span>')}
   <div class="nav-label">Hệ thống</div>
   ${it('caidat','Cài đặt','gear')}
   <div class="side-foot">Dữ liệu dùng chung cho mọi người được chia sẻ trang. Nên sao lưu định kỳ trong <a class="link" href="#caidat">Cài đặt</a>.</div>`;
@@ -792,7 +788,6 @@ const courseExams=c=>S.exams.filter(e=>(e.courseIds||[]).includes(c.id));
 /* bước quy trình đúng ra của khoá tại ngày d, theo kế hoạch + kỳ sát hạch */
 function planStep(c,d=TODAY){const p=c.plan||{},kg=c.khaiGiang,bg=c.beGiang,ex=courseExams(c);
   if(ex.some(e=>e.date<=d&&e.results.some(r=>r.kq)))return 9;
-  if(ex.some(e=>e.date>=d))return 7;
   if(p.kttn&&d>p.kttn)return 6;
   if((bg&&d>=bg)||(p.kttn&&d>=p.kttn))return 5;
   if((p.ltTo&&d>p.ltTo)||(p.shFrom&&d>=p.shFrom))return 4;
@@ -1836,6 +1831,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [16,'2026-12-03','Bước 6 → 7 (Chờ sát hạch) chuyển tay; ẩn các mục Ban Giám hiệu, Phòng KH–TC, Phòng Thanh tra chưa dùng'],
  [15,'2026-12-03','Kiểm tra toàn bộ quy trình; sửa tiêu đề trang bị xuống nhiều dòng trên điện thoại'],
  [14,'2026-12-03','Báo cáo 1: bỏ xuất XML, nút Xuất BC1 chỉ xuất bản sao ra Excel (dữ liệu trong phần mềm giữ nguyên)'],
  [13,'2026-12-03','Chạy được cả dạng Cloudflare Worker (Workers Builds), tự tạo cơ sở dữ liệu D1 khi đưa lên'],
