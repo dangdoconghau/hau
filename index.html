@@ -628,7 +628,7 @@ function renderSidebar(){
   const p=curPage==='dat'?'candidates':curPage;const it=(id,label,icon,extra='')=>`<a class="nav-item ${p===id?'active':''}" href="#${id}" onclick="toggleSide(false)">${ic(icon)}<span class="grow">${label}</span>${extra}</a>`;
   const dtActive=NAV_DT.some(n=>n[0]===p)||p==='course'||p==='exam';
   document.getElementById('sidebar').innerHTML=`
-  <div class="brand"><div class="brand-logo">${logoSVG(30)}</div><div><b>THÁI BÌNH</b><small>Trung tâm GDNN Lái xe</small></div></div>
+  <div class="brand"><div class="brand-logo">${logoSVG(30)}</div><div><b>THÁI BÌNH</b><small>Trung tâm GDNN Lái xe · <a onclick="showChangelog()" title="Phiên bản ${APP_VER.n} – cập nhật ${fmt(APP_VER.date)}. Bấm để xem lịch sử cập nhật" style="cursor:pointer;text-decoration:underline dotted">v${APP_VER.n}</a></small></div></div>
   ${it('dashboard','Tổng quan','home')}
   <div class="nav-label">Lãnh đạo</div>
   ${it('bgh','Ban Giám hiệu','crown','<span class="tag-wip">Đang PT</span>')}
@@ -1795,6 +1795,19 @@ function templateExam(){writeExamXlsx(EXC,[
   {stt:'2',maKy:'7952862346',sbd:'2',name:'TRẦN THỊ B',cccd:'034301005678',dob:'2001-07-25',gt:'Nữ',qt:'Việt Nam',addr:'Tổ 3, Phường Trần Lãm, Tỉnh Hưng Yên',gplx:'B.01',nd:'SH lần đầu L+H+Đ',ltD:'30',ltK:'Đạt lý thuyết',hD:'x',hK:'Rớt hình',dD:'x',dK:'x',kq:'Rớt sát hạch (H+Đ)'}],'Mau_KetQuaSatHach.xlsx',false)}
 
 /* ===================== SETTINGS ===================== */
+/* ===================== PHIÊN BẢN ===================== */
+const CHANGELOG=[
+ [10,'2026-12-03','Hiển thị số phiên bản (góc trên thanh bên) và lịch sử cập nhật trong Cài đặt'],
+ [9,'2026-12-03','Báo cáo 1: lưu đủ các trường của file XML; danh sách học viên thêm giới tính, số hồ sơ, mã ĐK, GPLX đã có, nơi cư trú; xuất BC1 ra XML/Excel; mục Bản sao Báo cáo 1 giữ bản sao mỗi lần nhập/xuất'],
+ [8,'2026-12-03','Nhập Báo cáo 1 từ file XML gửi Sở (BAO_CAO1)'],
+ [7,'2026-12-03','Hỗ trợ kho dữ liệu đám mây riêng (Cloudflare) khi chạy ngoài Claude'],
+ [6,'2026-12-02','Báo cáo thí sinh: thêm 3 mục điều kiện'],
+ [5,'','Khoá học: kế hoạch đào tạo, gợi ý lịch, tự chuyển bước theo ngày'],
+ [4,'','Kỳ sát hạch: nhập Excel 18 cột, tìm thí sinh, xuất Excel 2 định dạng'],
+ [2,'','Báo cáo thí sinh: 5 tab, phiếu thí sinh, bộ lọc cột, xuất Excel']];
+const APP_VER={n:CHANGELOG[0][0],date:CHANGELOG[0][1]};
+function changelogHTML(){return `<div class="table-wrap"><table><thead><tr><th>Phiên bản</th><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>${CHANGELOG.map(([n,d,t])=>`<tr><td class="nowrap"><span class="badge ${n===APP_VER.n?'b-ok':''}">v${n}</span></td><td class="nowrap small">${d?fmt(d):'—'}</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`}
+function showChangelog(){openModal({title:`Phiên bản ${APP_VER.n} – lịch sử cập nhật`,wide:true,cancel:'Đóng',body:changelogHTML()})}
 function pgSettings(){const s=S.settings;
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(s[k])===String(v)?'on':''}" onclick="setS('${k}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`).join('')}</div>`;
   return `<div class="grid g2" style="align-items:start">
@@ -1821,7 +1834,8 @@ function pgSettings(){const s=S.settings;
    <div class="set-row"><div class="lab"><b>Khôi phục</b><span>Nạp lại từ file sao lưu</span></div><button class="btn" onclick="restore()">${ic('upload')} Khôi phục</button></div>
    <div class="set-row"><div class="lab"><b>Dữ liệu mẫu</b><span>Xoá hết và tạo lại dữ liệu demo</span></div><button class="btn btn-danger" onclick="confirmBox('Xoá toàn bộ dữ liệu hiện tại và tạo lại dữ liệu mẫu?',()=>loadSample,'Tạo lại')">${ic('refresh')} Tạo lại</button></div>
    <div class="set-row"><div class="lab"><b>Xoá trắng</b><span>Bắt đầu nhập dữ liệu thật</span></div><button class="btn btn-danger" onclick="confirmBox('Xoá TOÀN BỘ khoá học, học viên, lịch, kỳ sát hạch? (giữ lại giáo viên, xe, cài đặt)',()=>{S.courses=[];S.students=[];S.sessions=[];S.exams=[];save();renderPage();toast('Đã xoá dữ liệu','ok')})">${ic('trash')} Xoá dữ liệu</button></div>
-  </div></div>`;
+  </div>
+  <div class="card"><div class="card-h"><h3>Phiên bản</h3><span class="badge b-ok">v${APP_VER.n}</span><span class="sub">Cập nhật ${fmt(APP_VER.date)}</span></div>${changelogHTML()}</div></div>`;
 }
 function backup(){offerFile(`SaoLuu_DaoTao_${TODAY}.json`,JSON.stringify(S,null,1))}
 function restore(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(d.v!==1||!d.courses)throw 0;const pr=S.settings;['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=d[k]||[]);if(d.bc1files)S.bc1files=d.bc1files;if(d.dat)S.dat={cfg:Object.assign(DAT_DEF(),d.dat.cfg||{}),files:d.dat.files||[],sess:d.dat.sess||[]};S.settings=Object.assign({},pr,{req:Object.assign({},DEFAULT_REQ,(d.settings||{}).req||{})});save();applySettings();renderPage();toast('Khôi phục thành công','ok')}catch(_){toast('File sao lưu không hợp lệ','bad')}};r.readAsText(i.files[0])};i.click()}
