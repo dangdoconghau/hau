@@ -13,6 +13,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type,X-App-Pass',
 };
+const PAGE = 120;
 const KEY_RE = /^[A-Za-z0-9_]{1,40}\/[^\s]{1,200}$/;
 
 async function ensureSchema(db) {
@@ -41,17 +42,28 @@ export async function onRequest({ request, env, params }) {
   const db = env.DB;
   try {
     if (path === 'sync' && request.method === 'GET') {
-      const since = Math.max(0, parseInt(new URL(request.url).searchParams.get('since') || '0', 10) || 0);
+      const u = new URL(request.url).searchParams;
+      const since = Math.max(0, parseInt(u.get('since') || '0', 10) || 0);
+      const paged = u.has('after'), after = u.get('after') || '';
       let meta;
       try { meta = await db.prepare('SELECT ver FROM meta WHERE id = 1').first(); }
       catch (e) { await ensureSchema(db); meta = { ver: 0 }; }
       const ver = (meta && meta.ver) || 0;
       if (since >= ver) return J({ ver, docs: [] });
-      const q = since === 0
-        ? db.prepare('SELECT k, v, d FROM docs WHERE d = 0')
-        : db.prepare('SELECT k, v, d FROM docs WHERE ver > ?').bind(since);
+      /* chia trang theo khoá để mỗi lần gọi ít dữ liệu, không vượt giới hạn CPU / bộ nhớ của Worker */
+      const where = since === 0 ? 'd = 0' : 'ver > ?1';
+      const sql = paged
+        ? `SELECT k, v, d FROM docs WHERE ${where} AND k > ?2 ORDER BY k LIMIT ${PAGE}`
+        : `SELECT k, v, d FROM docs WHERE ${where}`;
+      let q = db.prepare(sql);
+      q = paged ? q.bind(since, after) : (since === 0 ? q : q.bind(since));
       const { results } = await q.all();
-      return J({ ver, docs: results.map(r => (r.d ? { k: r.k, d: 1 } : { k: r.k, v: JSON.parse(r.v) })) });
+      /* v đã là chuỗi JSON trong D1: ghép thẳng, không JSON.parse lại (tiết kiệm CPU) */
+      const parts = results.map(r => r.d ? '{"k":' + JSON.stringify(r.k) + ',"d":1}' : '{"k":' + JSON.stringify(r.k) + ',"v":' + r.v + '}');
+      const more = paged && results.length === PAGE ? results[results.length - 1].k : '';
+      return new Response('{"ver":' + ver + ',"more":' + JSON.stringify(more) + ',"docs":[' + parts.join(',') + ']}', {
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS },
+      });
     }
     if (path === 'write' && request.method === 'POST') {
       let body;

@@ -462,6 +462,7 @@ function dbErr(e){const c=e&&e.code;
   if(c==='invalid_argument'&&!/256|size|large|deep/i.test(e.message||'')){DB.readOnly=true;toast('Bạn chỉ có quyền xem – thay đổi không được lưu.','bad')}
   else if(c==='quota_exceeded')toast('Bộ nhớ dữ liệu đã đầy. Hãy xoá bớt dữ liệu cũ.','bad');
   else toast('Chưa lưu được thay đổi ('+(c||'lỗi')+'). Kiểm tra kết nối rồi thao tác lại.','bad')}
+const dbFail={n:0};
 function setSync(){const e=document.getElementById('syncState');if(!e)return;
   e.textContent=DB.mode==='db'?(DB.pending?'Đang lưu…':DB.db&&DB.db.cloud?'Đã lưu lên đám mây':'Đã lưu'):DB.mode==='local'?'Lưu trên máy này':'Đang tải…';e.className='badge '+(DB.pending?'b-warn':DB.mode==='db'?'b-ok':'')}
 function rebuild(){const cl=x=>JSON.parse(JSON.stringify(x));
@@ -502,10 +503,10 @@ function cloudDb(api,pass){const base=api.replace(/\/+$/,'');let ver=0,timer=nul
     if(s.doc){const v=data.get(s.doc);s.cb({exists:v!==undefined,data:()=>v,metadata:{fromCache:false}})}
     else{const docs=[];data.forEach((v,k)=>{if(col(k)===s.c)docs.push({id:id(k),data:()=>v})});s.cb({docs,metadata:{fromCache:false}})}});
   async function pull(){if(busy||stopped)return;busy=true;
-    try{const j=await req('/api/sync?since='+ver);const ch=new Set();
-      (j.docs||[]).forEach(d=>{if(pend.has(d.k))return;ch.add(col(d.k));if(d.d)data.delete(d.k);else data.set(d.k,d.v)});
-      const first=ver===0;ver=j.ver||ver;if(first||ch.size)emit(first?null:ch);cloudDb.err=null}
-    catch(e){cloudDb.err=e;if(e.code==='unauthorized'){stopped=true;cloudAskPass('Mật khẩu không đúng hoặc đã đổi. Nhập lại mật khẩu.')}else if(ver===0)subs.forEach(s=>s.err&&s.err(e))}
+    try{let j=null,after='',docs=[];do{const r=await req('/api/sync?since='+ver+'&after='+encodeURIComponent(after));if(!j)j=r;docs=docs.concat(r.docs||[]);after=r.more||''}while(after);const ch=new Set();
+      docs.forEach(d=>{if(pend.has(d.k))return;ch.add(col(d.k));if(d.d)data.delete(d.k);else data.set(d.k,d.v)});
+      const first=ver===0;ver=j.ver||ver;if(first||ch.size)emit(first?null:ch);if(cloudDb.err&&cloudDb.told)toast('Đã kết nối lại máy chủ dữ liệu','ok');cloudDb.err=null;cloudDb.told=false}
+    catch(e){cloudDb.err=e;if(e.code==='unauthorized'){stopped=true;cloudAskPass('Mật khẩu không đúng hoặc đã đổi. Nhập lại mật khẩu.')}else if(ver===0&&!cloudDb.told){cloudDb.told=true;subs.forEach(s=>s.err&&s.err(e))}}
     finally{busy=false;if(!stopped){clearTimeout(timer);timer=setTimeout(pull,document.hidden?30000:4000)}}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stopped){clearTimeout(timer);pull()}});
   let started=false;const start=()=>{if(!started){started=true;setTimeout(pull,0)}};
@@ -545,7 +546,7 @@ async function initDb(){
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
   const done=k=>{if(DB.loaded.has(k))return;DB.loaded.add(k);if(DB.loaded.size===need){clearTimeout(timer);if(!DB.ready)afterLoad()}};
   COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>m.set(d.id,d.data()));remote[c]=m;rebuild();if(!snap.metadata.fromCache)done(c)},
-    e=>{done(c);toast('Không tải được dữ liệu ('+(e&&e.code)+')','bad')}));
+    e=>{done(c);if(!dbFail.n++)toast('Không tải được dữ liệu từ máy chủ'+(e&&e.message&&!/^(network|http_)/.test(e.message)?': '+e.message:' ('+(e&&e.code)+')')+'. Phần mềm sẽ tự thử lại.','bad')}));
   db.doc('app/config').onSnapshot(d=>{remoteCfg=d.exists?d.data():null;rebuild();if(!d.metadata.fromCache)done('cfg')},()=>done('cfg'));
 }
 function afterLoad(){DB.ready=true;applySettings();autoAdvance();route();setSync()}
@@ -1838,6 +1839,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [18,'2026-12-03','Sửa lỗi "Không tải được dữ liệu (unavailable)" trên Cloudflare: máy chủ trả dữ liệu theo từng trang nhỏ, không vượt giới hạn; chỉ báo lỗi một lần và tự kết nối lại'],
  [17,'2026-12-03','Mẫu biểu in: tải file mẫu Word/Excel có mã {…}, phần mềm điền dữ liệu khoá / học viên / kỳ sát hạch và xuất đúng mẫu'],
  [16,'2026-12-03','Bước 6 → 7 (Chờ sát hạch) chuyển tay; ẩn các mục Ban Giám hiệu, Phòng KH–TC, Phòng Thanh tra chưa dùng'],
  [15,'2026-12-03','Kiểm tra toàn bộ quy trình; sửa tiêu đề trang bị xuống nhiều dòng trên điện thoại'],
