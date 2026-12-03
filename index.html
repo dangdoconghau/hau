@@ -479,7 +479,10 @@ let _rt;function scheduleRender(){clearTimeout(_rt);_rt=setTimeout(()=>{const a=
   if(a&&a.closest&&a.closest('#content')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){scheduleRender();return}renderSidebar();renderPage()},150)}
 /* ===== Kho đám mây riêng (Cloudflare Worker + D1) khi web chạy ngoài claude.ai, ví dụ trên GitHub Pages =====
    Điền địa chỉ Worker vào CLOUD_API. Giữ cùng giao diện với db của claude.ai: collection().onSnapshot, doc().set/delete/onSnapshot. */
-const CLOUD_API='';
+const CLOUD_API=''; /* để trống: tự nhận khi trang chạy trên Cloudflare Pages có thư mục functions/api */
+let CLOUD_BASE=CLOUD_API;
+async function detectCloud(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return '';
+  try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),3000);const r=await fetch(location.origin+'/api/ping',{cache:'no-store',signal:ac.signal});clearTimeout(t);const j=await r.json();return j&&j.app==='tb-dao-tao'?location.origin:''}catch(e){return ''}}
 const CLOUD_PASS_KEY=LS_KEY+'_cloudpass';
 function cloudDb(api,pass){const base=api.replace(/\/+$/,'');let ver=0,timer=null,busy=false,stopped=false;
   const data=new Map(),pend=new Map(),subs=[];
@@ -516,7 +519,7 @@ function cloudAskPass(msg){return new Promise(res=>{const o=document.createEleme
     <div class="modal-f"><button class="btn" id="cpl">Dùng tạm trên máy này</button><button class="btn btn-primary" id="cpo">Đăng nhập</button></div></div>`;
   document.body.appendChild(o);const inp=o.querySelector('#cpw');setTimeout(()=>inp.focus(),50);
   const go=async()=>{const p=inp.value;if(!p)return;o.querySelector('#cpo').disabled=true;
-    try{const r=await fetch(CLOUD_API.replace(/\/+$/,'')+'/api/sync?since=999999999999',{headers:{'X-App-Pass':p},cache:'no-store'});
+    try{const r=await fetch(CLOUD_BASE.replace(/\/+$/,'')+'/api/sync?since=999999999999',{headers:{'X-App-Pass':p},cache:'no-store'});
       if(r.status===401)throw 0;if(!r.ok)throw 1;
       try{o.querySelector('#cpr').checked?localStorage.setItem(CLOUD_PASS_KEY,p):localStorage.removeItem(CLOUD_PASS_KEY)}catch(e){}
       sessionStorage.setItem(CLOUD_PASS_KEY,p);o.remove();if(DB.mode==='db')location.reload();else res(p)}
@@ -528,7 +531,7 @@ function cloudLogout(){try{localStorage.removeItem(CLOUD_PASS_KEY);sessionStorag
 async function initDb(){
   try{window.claude&&window.claude.use('downloads').then(x=>DL=x,()=>{})}catch(e){}
   let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
-  if(!db&&CLOUD_API){let p=cloudPass();if(!p)p=await cloudAskPass();if(p){db=cloudDb(CLOUD_API,p)}}
+  if(!db){const capi=CLOUD_API||await detectCloud();if(capi){CLOUD_BASE=capi;let p=cloudPass();if(!p)p=await cloudAskPass();if(p){db=cloudDb(capi,p)}}}
   if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);(S.exams||[]).forEach(e=>(e.results||[]).forEach(migRes));S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{})})}}catch(e){}afterLoad();return}
   DB.db=db;DB.mode='db';const need=COLS.length+1;
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
@@ -1866,6 +1869,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
  [11,'2026-12-03','Kỳ sát hạch: nhập file XML kết quả của Sở (đủ các cột: mã ĐK, số hồ sơ, lần SH, điểm mô phỏng, nhận xét, QĐ trúng tuyển, số GPLX; ẩn/hiện được); kết quả cuối tính theo nội dung SH, VD Rớt sát hạch (H+Đ)'],
+ [11,'2026-12-03','Chạy được trên Cloudflare Pages: tự kết nối kho dữ liệu chung (D1) và hỏi mật khẩu khi mở từ địa chỉ Cloudflare'],
  [10,'2026-12-03','Hiển thị số phiên bản (góc trên thanh bên) và lịch sử cập nhật trong Cài đặt'],
  [9,'2026-12-03','Báo cáo 1: lưu đủ các trường của file XML; danh sách học viên thêm giới tính, số hồ sơ, mã ĐK, GPLX đã có, nơi cư trú; xuất BC1 ra XML/Excel; mục Bản sao Báo cáo 1 giữ bản sao mỗi lần nhập/xuất'],
  [8,'2026-12-03','Nhập Báo cáo 1 từ file XML gửi Sở (BAO_CAO1)'],
