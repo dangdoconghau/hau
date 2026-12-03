@@ -446,6 +446,7 @@ function save(){savePrefs();
   const want=new Map();toDocs(S).forEach((v,k)=>want.set(k,docStr(k,v)));
   const ops=[];want.forEach((j,k)=>{if(DB.synced.get(k)!==j)ops.push([k,j])});DB.synced.forEach((j,k)=>{if(!want.has(k))ops.push([k,null])});
   if(!ops.length)return;DB.synced=want;DB.pending++;setSync();
+  if(DB.db.batchWrite){DB.queue=DB.queue.then(async()=>{let ok=false;for(let t=0;t<3&&!ok;t++){try{await DB.db.batchWrite(ops.map(([k,j])=>[k,j===null?null:JSON.parse(j)]));ok=true}catch(e){if(e.code!=='unavailable'||t===2){dbErr(e);break}await new Promise(r=>setTimeout(r,800*(t+1)))}}DB.pending--;setSync()});return}
   DB.queue=DB.queue.then(async()=>{for(const[k,j]of ops){try{await dbWrite(k,j,true)}catch(e){dbErr(e)}}DB.pending--;setSync()});
 }
 async function dbWrite(k,j,retry){try{if(j===null)await DB.db.doc(k).delete();else await DB.db.doc(k).set(JSON.parse(j))}
@@ -455,7 +456,7 @@ function dbErr(e){const c=e&&e.code;
   else if(c==='quota_exceeded')toast('Bộ nhớ dữ liệu đã đầy. Hãy xoá bớt dữ liệu cũ.','bad');
   else toast('Chưa lưu được thay đổi ('+(c||'lỗi')+'). Kiểm tra kết nối rồi thao tác lại.','bad')}
 function setSync(){const e=document.getElementById('syncState');if(!e)return;
-  e.textContent=DB.mode==='db'?(DB.pending?'Đang lưu…':'Đã lưu'):DB.mode==='local'?'Lưu trên máy này':'Đang tải…';e.className='badge '+(DB.pending?'b-warn':DB.mode==='db'?'b-ok':'')}
+  e.textContent=DB.mode==='db'?(DB.pending?'Đang lưu…':DB.db&&DB.db.cloud?'Đã lưu lên đám mây':'Đã lưu'):DB.mode==='local'?'Lưu trên máy này':'Đang tải…';e.className='badge '+(DB.pending?'b-warn':DB.mode==='db'?'b-ok':'')}
 function rebuild(){const cl=x=>JSON.parse(JSON.stringify(x));
   S.courses=[...remote.courses.values()].map(cl);S.teachers=[...remote.teachers.values()].map(cl);
   S.vehicles=[...remote.vehicles.values()].map(cl);
@@ -472,9 +473,58 @@ function rebuild(){const cl=x=>JSON.parse(JSON.stringify(x));
   const sig=[...m.entries()].sort().join('|');if(sig===DB.sig)return;DB.sig=sig;if(DB.ready)scheduleRender()}
 let _rt;function scheduleRender(){clearTimeout(_rt);_rt=setTimeout(()=>{const a=document.activeElement;
   if(a&&a.closest&&a.closest('#content')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){scheduleRender();return}renderSidebar();renderPage()},150)}
+/* ===== Kho đám mây riêng (Cloudflare Worker + D1) khi web chạy ngoài claude.ai, ví dụ trên GitHub Pages =====
+   Điền địa chỉ Worker vào CLOUD_API. Giữ cùng giao diện với db của claude.ai: collection().onSnapshot, doc().set/delete/onSnapshot. */
+const CLOUD_API='';
+const CLOUD_PASS_KEY=LS_KEY+'_cloudpass';
+function cloudDb(api,pass){const base=api.replace(/\/+$/,'');let ver=0,timer=null,busy=false,stopped=false;
+  const data=new Map(),pend=new Map(),subs=[];
+  const col=k=>k.split('/')[0],id=k=>k.slice(k.indexOf('/')+1);
+  const req=async(path,opt={})=>{let r;try{r=await fetch(base+path,{...opt,headers:{'Content-Type':'application/json','X-App-Pass':pass,...(opt.headers||{})},cache:'no-store'})}catch(x){const e=new Error('network');e.code='unavailable';throw e}
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){const e=new Error((j&&j.error)||('http_'+r.status));e.code=r.status===401?'unauthorized':r.status===413?'quota_exceeded':(r.status>=500||r.status===0)?'unavailable':'bad_request';throw e}return j};
+  const emit=(only)=>subs.forEach(s=>{if(only&&!only.has(s.c))return;
+    if(s.doc){const v=data.get(s.doc);s.cb({exists:v!==undefined,data:()=>v,metadata:{fromCache:false}})}
+    else{const docs=[];data.forEach((v,k)=>{if(col(k)===s.c)docs.push({id:id(k),data:()=>v})});s.cb({docs,metadata:{fromCache:false}})}});
+  async function pull(){if(busy||stopped)return;busy=true;
+    try{const j=await req('/api/sync?since='+ver);const ch=new Set();
+      (j.docs||[]).forEach(d=>{if(pend.has(d.k))return;ch.add(col(d.k));if(d.d)data.delete(d.k);else data.set(d.k,d.v)});
+      const first=ver===0;ver=j.ver||ver;if(first||ch.size)emit(first?null:ch);cloudDb.err=null}
+    catch(e){cloudDb.err=e;if(e.code==='unauthorized'){stopped=true;cloudAskPass('Mật khẩu không đúng hoặc đã đổi. Nhập lại mật khẩu.')}else if(ver===0)subs.forEach(s=>s.err&&s.err(e))}
+    finally{busy=false;if(!stopped){clearTimeout(timer);timer=setTimeout(pull,document.hidden?30000:4000)}}}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stopped){clearTimeout(timer);pull()}});
+  let started=false;const start=()=>{if(!started){started=true;setTimeout(pull,0)}};
+  const api_={cloud:true,
+    collection:c=>({onSnapshot:(cb,err)=>{subs.push({c,cb,err});start()}}),
+    doc:k=>({onSnapshot:(cb,err)=>{subs.push({c:col(k),doc:k,cb,err});start()},set:v=>api_.batchWrite([[k,v]]),delete:()=>api_.batchWrite([[k,null]])}),
+    /* ghi nhiều bản ghi trong 1 lần gửi, chia nhỏ để không vượt giới hạn */
+    async batchWrite(ops){ops.forEach(([k,v])=>{pend.set(k,(pend.get(k)||0)+1);if(v===null)data.delete(k);else data.set(k,v)});
+      try{let part=[],size=0;const send=async()=>{if(part.length){await req('/api/write',{method:'POST',body:JSON.stringify({ops:part})});part=[];size=0}};
+        for(const[k,v]of ops){const s=v===null?4:JSON.stringify(v).length;if(part.length&&(size+s>3e6||part.length>=300))await send();part.push({k,v});size+=s}await send()}
+      finally{ops.forEach(([k])=>{const n=pend.get(k)-1;n>0?pend.set(k,n):pend.delete(k)})}}};
+  return api_}
+function cloudAskPass(msg){return new Promise(res=>{const o=document.createElement('div');o.className='overlay';o.style.zIndex=9999;
+  o.innerHTML=`<div class="modal" style="width:min(420px,100%)"><div class="modal-h"><h3>Đăng nhập dữ liệu chung</h3></div><div class="modal-b">
+    <p class="muted" style="margin:0 0 10px">${esc(msg||'Nhập mật khẩu chung của trung tâm để xem và cập nhật dữ liệu.')}</p>
+    <input type="password" id="cpw" class="input" style="width:100%" autocomplete="current-password" placeholder="Mật khẩu">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="cpr" checked> Ghi nhớ trên máy này</label>
+    <div id="cpe" class="muted" style="color:var(--bad);margin-top:8px"></div></div>
+    <div class="modal-f"><button class="btn" id="cpl">Dùng tạm trên máy này</button><button class="btn btn-primary" id="cpo">Đăng nhập</button></div></div>`;
+  document.body.appendChild(o);const inp=o.querySelector('#cpw');setTimeout(()=>inp.focus(),50);
+  const go=async()=>{const p=inp.value;if(!p)return;o.querySelector('#cpo').disabled=true;
+    try{const r=await fetch(CLOUD_API.replace(/\/+$/,'')+'/api/sync?since=999999999999',{headers:{'X-App-Pass':p},cache:'no-store'});
+      if(r.status===401)throw 0;if(!r.ok)throw 1;
+      try{o.querySelector('#cpr').checked?localStorage.setItem(CLOUD_PASS_KEY,p):localStorage.removeItem(CLOUD_PASS_KEY)}catch(e){}
+      sessionStorage.setItem(CLOUD_PASS_KEY,p);o.remove();if(DB.mode==='db')location.reload();else res(p)}
+    catch(e){o.querySelector('#cpe').textContent=e===0?'Mật khẩu không đúng.':'Không kết nối được máy chủ dữ liệu. Kiểm tra mạng rồi thử lại.';o.querySelector('#cpo').disabled=false}};
+  o.querySelector('#cpo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  o.querySelector('#cpl').onclick=()=>{o.remove();res(null)}})}
+function cloudPass(){try{return sessionStorage.getItem(CLOUD_PASS_KEY)||localStorage.getItem(CLOUD_PASS_KEY)}catch(e){return null}}
+function cloudLogout(){try{localStorage.removeItem(CLOUD_PASS_KEY);sessionStorage.removeItem(CLOUD_PASS_KEY)}catch(e){}location.reload()}
 async function initDb(){
   try{window.claude&&window.claude.use('downloads').then(x=>DL=x,()=>{})}catch(e){}
   let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
+  if(!db&&CLOUD_API){let p=cloudPass();if(!p)p=await cloudAskPass();if(p){db=cloudDb(CLOUD_API,p)}}
   if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;(S.exams||[]).forEach(e=>(e.results||[]).forEach(migRes));S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{})})}}catch(e){}afterLoad();return}
   DB.db=db;DB.mode='db';const need=COLS.length+1;
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
@@ -626,7 +676,7 @@ function writeXlsx(sheets,filename){if(typeof XLSX==='undefined'){toast('Chưa t
   const wb=XLSX.utils.book_new();sheets.forEach(([name,aoa,widths])=>{const ws=XLSX.utils.aoa_to_sheet(aoa);if(widths)ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31))});
   offerFile(filename,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]))}
 async function offerFile(filename,data){
-  if(!DL){if(DB.mode==='local'){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();toast('Đã xuất '+filename,'ok')}else toast('Trang này chưa được phép lưu file.','bad');return}
+  if(!DL){if(DB.mode==='local'||!window.claude||(DB.db&&DB.db.cloud)){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();toast('Đã xuất '+filename,'ok')}else toast('Trang này chưa được phép lưu file.','bad');return}
   try{await DL.save({filename,data});toast('Đã lưu '+filename,'ok')}catch(e){if(e&&e.code==='declined')return;toast('Không lưu được file ('+(e&&e.code||'lỗi')+')','bad')}}
 const ST_SPEC={name:['ho va ten','ho ten','ho, ten','ten hoc vien'],dob:['ngay sinh','nam sinh','ngay, thang, nam sinh'],cccd:['so cccd','cccd','can cuoc','cmnd','so giay to','so dinh danh'],phone:['dien thoai','sdt','so dt'],address:['dia chi','noi cu tru','noi thuong tru','que quan'],hang:['hang']};
 
@@ -1666,6 +1716,7 @@ function pgSettings(){const s=S.settings;
    <div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Cabin (giờ)</th><th>DAT (giờ)</th><th>DAT (km)</th><th>Thời gian khoá (ngày)</th></tr></thead><tbody>
    ${HANGS.map(h=>{const r=REQ(h);return `<tr><td>${hangChip(h)}</td>${['cabin','h','km','days'].map(k=>`<td><input class="input" style="width:90px;height:2rem" type="number" min="0" value="${r[k]}" onchange="S.settings.req['${h}']={...REQ('${h}'),${k}:+this.value};save();toast('Đã lưu định mức ${h}','ok')"></td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>
   <div class="card"><div class="card-h"><h3>Dữ liệu</h3></div>
+   ${DB.db&&DB.db.cloud?`<div class="set-row"><div class="lab"><b>Dữ liệu chung (đám mây)</b><span>Đang dùng kho dữ liệu chung của trung tâm. Đăng xuất để xoá mật khẩu đã ghi nhớ trên máy này.</span></div><button class="btn" onclick="cloudLogout()">${ic('x')} Đăng xuất</button></div>`:''}
    <div class="set-row"><div class="lab"><b>Sao lưu dữ liệu</b><span>Tải file JSON toàn bộ dữ liệu</span></div><button class="btn" onclick="backup()">${ic('download')} Sao lưu</button></div>
    <div class="set-row"><div class="lab"><b>Khôi phục</b><span>Nạp lại từ file sao lưu</span></div><button class="btn" onclick="restore()">${ic('upload')} Khôi phục</button></div>
    <div class="set-row"><div class="lab"><b>Dữ liệu mẫu</b><span>Xoá hết và tạo lại dữ liệu demo</span></div><button class="btn btn-danger" onclick="confirmBox('Xoá toàn bộ dữ liệu hiện tại và tạo lại dữ liệu mẫu?',()=>loadSample,'Tạo lại')">${ic('refresh')} Tạo lại</button></div>
