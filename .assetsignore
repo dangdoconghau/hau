@@ -1,0 +1,10 @@
+.git
+.wrangler
+node_modules
+functions
+worker.js
+wrangler.jsonc
+wrangler.toml
+schema.sql
+*.md
+.dev.vars

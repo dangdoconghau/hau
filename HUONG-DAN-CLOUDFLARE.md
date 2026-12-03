@@ -12,10 +12,27 @@ Gói miễn phí của Cloudflare là đủ dùng (D1 miễn phí: 5 GB dữ li�
 |---|---|
 | `index.html` | Trang TB Đào tạo |
 | `functions/api/[[path]].js` | Máy chủ dữ liệu (Cloudflare tự chạy, không cần sửa) |
+| `worker.js`, `wrangler.jsonc`, `.assetsignore` | Cấu hình khi chạy dạng Worker (Cách A) |
 | `schema.sql` | Cấu trúc cơ sở dữ liệu (máy chủ tự tạo, chỉ dùng khi cần tạo tay) |
 
 ## Bước 1 – Tạo tài khoản
 Vào https://dash.cloudflare.com/sign-up, đăng ký bằng email và xác nhận email.
+
+## Cách A (dễ nhất) – Worker nối với GitHub
+
+Giao diện mới của Cloudflare mặc định tạo **Worker**. Kho đã có sẵn `wrangler.jsonc` và `worker.js` nên chạy được ngay.
+
+1. Menu trái **Workers & Pages → Create → Import a repository** (Continue with GitHub), chọn kho **`dangdoconghau/hau`**.
+2. Để nguyên mọi ô (Deploy command `npx wrangler deploy`, Root directory `/`) → **Create and deploy**.
+   Lần đưa lên đầu tiên Cloudflare **tự tạo cơ sở dữ liệu D1 `tb-daotao`** và gắn vào Worker, không cần tạo tay.
+3. Vào Worker vừa tạo → **Settings → Variables and Secrets → Add**:
+   - Type: **Secret**, Variable name: **`APP_PASS`**, Value: mật khẩu chung → **Deploy**.
+4. Mở địa chỉ Worker (dạng `https://<tên-worker>.<tên-tài-khoản>.workers.dev`, xem ở **Settings → Domains & Routes**),
+   thêm `/api/ping` vào cuối: thấy `"ready":true` là xong. Chuyển sang **Bước 5** bên dưới.
+
+Nếu bản build báo lỗi, vào **Deployments / Builds** của Worker, bấm **Retry build** (lần đầu có thể chạy trước khi kho có file cấu hình).
+
+## Cách B – Pages (giao diện cũ)
 
 ## Bước 2 – Tạo cơ sở dữ liệu D1
 1. Ở menu trái chọn **Storage & Databases → D1 SQL Database**.

@@ -1,0 +1,12 @@
+{
+  // Cấu hình Cloudflare Worker cho TB Đào tạo.
+  // "name" phải trùng tên Worker đã tạo trên Cloudflare.
+  "name": "tb-dao-tao",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": ".", "binding": "ASSETS", "not_found_handling": "single-page-application" },
+  "d1_databases": [
+    // Không cần database_id: lần deploy đầu Cloudflare tự tạo cơ sở dữ liệu "tb-daotao".
+    { "binding": "DB", "database_name": "tb-daotao" }
+  ]
+}
