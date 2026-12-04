@@ -27,6 +27,8 @@ Giao diện mới của Cloudflare mặc định tạo **Worker**. Kho đã có 
    Lần đưa lên đầu tiên Cloudflare **tự tạo cơ sở dữ liệu D1 `tb-daotao`** và gắn vào Worker, không cần tạo tay.
 3. Vào Worker vừa tạo → **Settings → Variables and Secrets → Add**:
    - Type: **Secret**, Variable name: **`APP_PASS`**, Value: mật khẩu chung → **Deploy**.
+   - Phải chọn **Secret**, không chọn **Text**. Biến Secret được giữ qua các lần cập nhật từ GitHub.
+   - Đặt ở **Settings → Variables and Secrets** (biến khi chạy), **không** đặt ở mục *Build → Variables and secrets* (chỉ dùng lúc build, trang không đọc được).
 4. Mở địa chỉ Worker (dạng `https://<tên-worker>.<tên-tài-khoản>.workers.dev`, xem ở **Settings → Domains & Routes**),
    thêm `/api/ping` vào cuối: thấy `"ready":true` là xong. Chuyển sang **Bước 5** bên dưới.
 

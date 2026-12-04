@@ -4,6 +4,9 @@
   "name": "tb-dao-tao",
   "main": "worker.js",
   "compatibility_date": "2025-09-01",
+  // Giữ nguyên các biến đặt trên trang Cloudflare (Settings → Variables and Secrets) mỗi lần tự deploy từ GitHub.
+  // Không có dòng này, mỗi lần deploy Cloudflare xoá các biến loại Text không khai báo trong file.
+  "keep_vars": true,
   "assets": { "directory": ".", "binding": "ASSETS", "not_found_handling": "single-page-application" },
   "d1_databases": [
     // Không cần database_id: lần deploy đầu Cloudflare tự tạo cơ sở dữ liệu "tb-daotao".
