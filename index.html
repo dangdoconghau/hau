@@ -305,6 +305,140 @@ th.drop{box-shadow:inset 3px 0 0 var(--accent)}
   :root{--pad:1rem}
   .bar-row{grid-template-columns:110px 1fr 36px}
 }
+/* ===================== GIAO DIỆN 1–5 (chỉ đổi màu sắc & chuyển động) =====================
+   Bật bằng data-skin trên <html>. Mỗi giao diện có bản tối và sáng (nút mặt trời/mặt trăng vẫn dùng được).
+   Hiệu ứng nền chỉ dùng transform/opacity; [data-anim=off] và "giảm chuyển động" của hệ điều hành tắt hết. */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --spot{syntax:'<percentage>';inherits:false;initial-value:0%}
+html[data-skin] body::before,html[data-skin] body::after{content:'';position:fixed;pointer-events:none;z-index:-1}
+@keyframes skDrift1{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6%,-4%,0) scale(1.12)}100%{transform:translate3d(0,0,0) scale(1)}}
+@keyframes skDrift2{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(-5%,5%,0) rotate(8deg)}100%{transform:translate3d(0,0,0) rotate(0)}}
+@keyframes skSpin{to{--ang:360deg}}
+@keyframes skShine{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes skFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes skGrid{to{transform:translate3d(0,44px,0)}}
+@keyframes skPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes skStripe{to{transform:translateX(100%)}}
+@keyframes skPop{0%{opacity:0;transform:translateY(14px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes skBlurIn{from{opacity:0;filter:blur(6px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+html[data-skin] .stagger>*{animation-name:skPop}
+html[data-skin] .kpi .v{font-variant-numeric:tabular-nums}
+/* thanh tiến độ: vệt sáng chạy */
+html[data-skin] .progress>i,html[data-skin] .bar-row .track i{position:relative;overflow:hidden}
+html[data-skin] .progress>i::after,html[data-skin] .bar-row .track i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:skStripe 2.4s var(--ease) infinite}
+/* nút chọn giao diện */
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.6rem;width:100%}
+.skin-tile{border:2px solid var(--border);border-radius:14px;padding:.45rem;cursor:pointer;background:var(--panel2);text-align:left;transition:transform var(--dur) var(--ease),border-color var(--dur),box-shadow var(--dur)}
+.skin-tile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.skin-tile.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.skin-tile .sw{height:46px;border-radius:9px;margin-bottom:.4rem;background-size:200% 200%;animation:skFlow 6s ease infinite;position:relative;overflow:hidden}
+.skin-tile .sw i{position:absolute;left:8px;right:8px;bottom:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.55)}
+.skin-tile .sw i+i{bottom:18px;right:40%;background:rgba(255,255,255,.35)}
+.skin-tile b{display:block;font-size:.8rem}.skin-tile span{font-size:.7rem;color:var(--muted)}
+.skin-pop .skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ---------- 1. CỰC QUANG – kính mờ trên nền cực quang chuyển động ---------- */
+html[data-skin="1"]{--bg:#0b0a1f;--bg2:rgba(16,14,44,.72);--panel:rgba(30,26,74,.55);--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.11);--text:#efedff;--muted:#a8a4d0;--hover:rgba(255,255,255,.07);--shadow:0 14px 40px rgba(4,0,30,.45)}
+html[data-skin="1"][data-theme=light]{--bg:#f3f1ff;--bg2:rgba(255,255,255,.72);--panel:rgba(255,255,255,.66);--panel2:rgba(255,255,255,.6);--border:rgba(84,62,190,.15);--text:#1c1646;--muted:#68629a;--hover:rgba(90,70,200,.07);--shadow:0 12px 34px rgba(80,60,180,.12)}
+html[data-skin="1"] body::before{inset:-25%;background:radial-gradient(38% 32% at 22% 28%,rgba(124,58,237,.55),transparent 70%),radial-gradient(34% 30% at 78% 22%,rgba(6,182,212,.42),transparent 70%),radial-gradient(40% 36% at 60% 82%,rgba(236,72,153,.34),transparent 70%);animation:skDrift1 22s ease-in-out infinite}
+html[data-skin="1"] body::after{inset:-25%;background:radial-gradient(30% 26% at 35% 70%,rgba(59,130,246,.35),transparent 70%),radial-gradient(26% 24% at 85% 60%,rgba(168,85,247,.32),transparent 70%);animation:skDrift2 28s ease-in-out infinite}
+html[data-skin="1"][data-theme=light] body::before,html[data-skin="1"][data-theme=light] body::after{opacity:.5}
+html[data-skin="1"] .sidebar,html[data-skin="1"] .topbar{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+html[data-skin="1"] .topbar{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+html[data-skin="1"] .card{border-color:var(--border);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-skin="1"] .brand-logo{background:linear-gradient(135deg,#7c3aed,#06b6d4);box-shadow:0 6px 22px rgba(124,58,237,.5)}
+html[data-skin="1"] .nav-item.active{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 32%,transparent),color-mix(in srgb,#06b6d4 14%,transparent))}
+html[data-skin="1"] .kpi .ico{box-shadow:0 0 22px -4px currentColor}
+html[data-skin="1"] .kpi:hover{box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 0 30px -6px var(--accent)}
+html[data-skin="1"] .page{animation-name:skBlurIn}
+html[data-skin="1"] .modal{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:color-mix(in srgb,var(--bg) 78%,transparent)}
+html[data-skin="1"][data-theme=light] .modal{background:rgba(255,255,255,.9)}
+
+/* ---------- 2. ĐẠI DƯƠNG – viền gradient xoay quanh thẻ số liệu ---------- */
+html[data-skin="2"]{--bg:#04131a;--bg2:#061b24;--panel:#0a2430;--panel2:#0e2d3b;--border:#15404f;--text:#e2f6fb;--muted:#80aab7;--hover:rgba(34,211,238,.07);--shadow:0 12px 32px rgba(0,10,16,.5)}
+html[data-skin="2"][data-theme=light]{--bg:#eefafc;--bg2:#ffffff;--panel:#ffffff;--panel2:#f1fafc;--border:#cbe9f0;--text:#0b2a33;--muted:#4e7682;--hover:rgba(8,145,178,.07);--shadow:0 10px 28px rgba(8,90,110,.1)}
+html[data-skin="2"] body::before{left:-10%;right:-10%;bottom:-30vh;height:70vh;background:radial-gradient(60% 50% at 30% 60%,rgba(6,182,212,.22),transparent 70%),radial-gradient(50% 45% at 75% 50%,rgba(16,185,129,.16),transparent 70%);animation:skDrift1 18s ease-in-out infinite}
+html[data-skin="2"] body::after{left:-10%;right:-10%;top:-30vh;height:55vh;background:radial-gradient(55% 50% at 70% 40%,rgba(59,130,246,.16),transparent 70%);animation:skDrift2 24s ease-in-out infinite}
+html[data-skin="2"] .kpi{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--ang),transparent 0 55%,var(--accent) 72%,#34d399 84%,transparent 96%) border-box;animation:skSpin 7s linear infinite}
+html[data-skin="2"] .stagger>.kpi{animation:skPop calc(var(--dur)*1.3) var(--ease) both,skSpin 7s linear infinite}
+html[data-skin="2"] .kpi:nth-child(2n){animation-duration:calc(var(--dur)*1.3),9s}
+html[data-skin="2"] .kpi .ico{border-radius:50%}
+html[data-skin="2"] .brand-logo{background:linear-gradient(135deg,#0e7490,#06b6d4,#34d399)}
+html[data-skin="2"] .nav-item.active{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+html[data-skin="2"] .tab.on,html[data-skin="2"] .seg button.on{background:linear-gradient(135deg,var(--accent),#10b981)}
+html[data-skin="2"] .btn-primary{background:linear-gradient(135deg,var(--accent),#0d9488);border-color:transparent}
+
+/* ---------- 3. HOÀNG HÔN – menu gradient chuyển màu, thẻ số liệu rực rỡ ---------- */
+html[data-skin="3"]{--bg:#fff7f2;--bg2:#ff7a45;--panel:#ffffff;--panel2:#fff4ee;--border:#f5dccd;--text:#2b1a14;--muted:#8a6b5d;--hover:rgba(249,115,22,.07);--shadow:0 12px 30px rgba(180,80,40,.1);color-scheme:light}
+html[data-skin="3"][data-theme=dark]{--bg:#160c11;--bg2:#2a1220;--panel:#21141b;--panel2:#2a1922;--border:#3f2532;--text:#fbe9e2;--muted:#c49c8e;--hover:rgba(251,113,133,.08);--shadow:0 12px 32px rgba(0,0,0,.45);color-scheme:dark}
+html[data-skin="3"] .sidebar{background:linear-gradient(165deg,#ff7a45,#ff4f8b 45%,#8b5cf6 90%,#ff7a45);background-size:100% 300%;animation:skFlow 16s ease-in-out infinite;border-right:0}
+html[data-skin="3"][data-theme=dark] .sidebar{background-image:linear-gradient(165deg,#7c2d12,#9d174d 45%,#4c1d95 90%,#7c2d12)}
+html[data-skin="3"] .sidebar,html[data-skin="3"] .sidebar .nav-item{color:rgba(255,255,255,.86)}
+html[data-skin="3"] .sidebar .nav-item:hover{background:rgba(255,255,255,.16);color:#fff}
+html[data-skin="3"] .sidebar .nav-item.active{background:rgba(255,255,255,.24);color:#fff;box-shadow:0 6px 18px rgba(80,0,40,.18)}
+html[data-skin="3"] .sidebar .nav-item.active::before{background:#fff}
+html[data-skin="3"] .sidebar .nav-item.active svg{color:#fff}
+html[data-skin="3"] .sidebar .nav-label,html[data-skin="3"] .brand small{color:rgba(255,255,255,.72)}
+html[data-skin="3"] .sidebar .nav-sub>div{border-left-color:rgba(255,255,255,.35)}
+html[data-skin="3"] .side-foot{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.9)}
+html[data-skin="3"] .side-foot a,html[data-skin="3"] .brand a{color:#fff}
+html[data-skin="3"] .brand-logo{background:rgba(255,255,255,.22);box-shadow:none}
+html[data-skin="3"] .kpi{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#ea580c,#db2777)}
+html[data-skin="3"] .kpi:nth-child(4n+2){background:linear-gradient(135deg,#db2777,#9333ea)}
+html[data-skin="3"] .kpi:nth-child(4n+3){background:linear-gradient(135deg,#7c3aed,#4338ca)}
+html[data-skin="3"] .kpi:nth-child(4n){background:linear-gradient(135deg,#d97706,#c2410c)}
+html[data-skin="3"] .kpi .l{color:#fff;opacity:.92}
+html[data-skin="3"] .kpi .ico{background:rgba(255,255,255,.22)!important;color:#fff!important}
+html[data-skin="3"] .kpi::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-120%) skewX(-18deg);animation:skShine 5.5s ease-in-out infinite;pointer-events:none}
+html[data-skin="3"] .kpi:nth-child(2)::after{animation-delay:.6s}html[data-skin="3"] .kpi:nth-child(3)::after{animation-delay:1.2s}html[data-skin="3"] .kpi:nth-child(4)::after{animation-delay:1.8s}
+html[data-skin="3"] .kpi:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 18px 34px rgba(255,94,126,.3)}
+html[data-skin="3"] .btn-primary,html[data-skin="3"] .tab.on,html[data-skin="3"] .seg button.on{background:linear-gradient(135deg,#ff7a45,#ff4f8b);border-color:transparent}
+
+/* ---------- 4. NEON – lưới chuyển động, số liệu phát sáng ---------- */
+html[data-skin="4"]{--bg:#05060a;--bg2:#090b11;--panel:rgba(13,16,25,.94);--panel2:#111521;--border:#1d2536;--text:#e6faff;--muted:#7d8ba8;--hover:rgba(34,211,238,.07);--shadow:0 0 0 1px rgba(34,211,238,.04),0 14px 34px rgba(0,0,0,.55)}
+html[data-skin="4"][data-theme=light]{--bg:#f4f7fb;--bg2:#ffffff;--panel:rgba(255,255,255,.96);--panel2:#f3f6fb;--border:#d9e2ef;--text:#0a1020;--muted:#5a6680;--hover:rgba(2,132,199,.07);--shadow:0 10px 26px rgba(10,30,70,.08)}
+html[data-skin="4"] body::before{inset:-44px 0 0 0;background-image:linear-gradient(rgba(34,211,238,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.07) 1px,transparent 1px);background-size:44px 44px;animation:skGrid 3.2s linear infinite;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 70%,transparent)}
+html[data-skin="4"][data-theme=light] body::before{background-image:linear-gradient(rgba(2,132,199,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(2,132,199,.08) 1px,transparent 1px)}
+html[data-skin="4"] body::after{inset:0;background:radial-gradient(40% 30% at 85% 10%,rgba(240,171,252,.14),transparent 70%),radial-gradient(40% 30% at 10% 90%,rgba(34,211,238,.14),transparent 70%);animation:skPulse 6s ease-in-out infinite}
+html[data-skin="4"] .kpi .v{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
+html[data-skin="4"][data-theme=light] .kpi .v{text-shadow:none}
+html[data-skin="4"] .card{transition:box-shadow var(--dur),border-color var(--dur),transform var(--dur) var(--ease)}
+html[data-skin="4"] .card:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--border));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 0 26px -6px var(--accent)}
+html[data-skin="4"] .nav-item.active{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+html[data-skin="4"] .nav-item.active::before{box-shadow:0 0 12px var(--accent);animation:skPulse 2.2s ease-in-out infinite}
+html[data-skin="4"] .brand-logo{background:linear-gradient(135deg,#0891b2,#c026d3);box-shadow:0 0 22px rgba(34,211,238,.45)}
+html[data-skin="4"] .btn-primary{box-shadow:0 0 18px -2px color-mix(in srgb,var(--accent) 70%,transparent);color:#001018}
+html[data-skin="4"][data-theme=light] .btn-primary{color:#fff}
+html[data-skin="4"] .tab.on,html[data-skin="4"] .seg button.on{color:#001018;box-shadow:0 0 16px -2px var(--accent)}
+html[data-skin="4"][data-theme=light] .tab.on,html[data-skin="4"][data-theme=light] .seg button.on{color:#fff}
+html[data-skin="4"] th{letter-spacing:.1em}
+html[data-skin="4"] .progress>i,html[data-skin="4"] .bar-row .track i{box-shadow:0 0 10px var(--accent)}
+
+/* ---------- 5. TỐI GIẢN – kiểu bento, đốm sáng theo con trỏ chuột ---------- */
+html[data-skin="5"]{--bg:#09090b;--bg2:#0e0e10;--panel:#141416;--panel2:#1a1a1d;--border:#27272a;--text:#ededed;--muted:#8e8e93;--hover:rgba(255,255,255,.05);--shadow:none}
+html[data-skin="5"][data-theme=light]{--bg:#fafafa;--bg2:#ffffff;--panel:#ffffff;--panel2:#f5f5f5;--border:#e7e7e7;--text:#111111;--muted:#6b6b6b;--hover:rgba(0,0,0,.04);--shadow:0 1px 2px rgba(0,0,0,.04)}
+html[data-skin="5"] .card{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) var(--spot),transparent),transparent 45%),var(--panel);transition:--spot .45s ease,transform var(--dur) var(--ease),border-color var(--dur)}
+html[data-skin="5"] .card:hover{--spot:14%;border-color:color-mix(in srgb,var(--text) 18%,var(--border))}
+html[data-skin="5"] .kpi .v{background:linear-gradient(180deg,var(--text),color-mix(in srgb,var(--text) 55%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-skin="5"] .kpi .ico{background:var(--panel2)!important;border:1px solid var(--border)}
+html[data-skin="5"] .nav-item.active{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--border)}
+html[data-skin="5"] .nav-item.active::before{display:none}
+html[data-skin="5"] .brand-logo{background:linear-gradient(135deg,#18181b,#3f3f46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+html[data-skin="5"][data-theme=light] .brand-logo{background:linear-gradient(135deg,#111,#444)}
+html[data-skin="5"] .topbar{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+html[data-skin="5"] .btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background var(--dur),border-color var(--dur),box-shadow var(--dur),color var(--dur)}
+html[data-skin="5"] .kpi:hover{transform:translateY(-3px) scale(1.01)}
+html[data-skin="5"] body::before{left:50%;top:-30vh;width:120vw;height:60vh;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%);animation:skPulse 8s ease-in-out infinite}
+
+/* giao diện 1: các lớp nổi (tiêu đề bảng, menu thả xuống, thông báo) dùng nền đặc để chữ không chồng lên nhau */
+html[data-skin="1"] th{background:#1b1842}
+html[data-skin="1"][data-theme=light] th{background:#efecff}
+html[data-skin="1"] .combo-list,html[data-skin="1"] .pop,html[data-skin="1"] .toast{background:#17143a}
+html[data-skin="1"][data-theme=light] .combo-list,html[data-skin="1"][data-theme=light] .pop,html[data-skin="1"][data-theme=light] .toast{background:#ffffff}
+/* tắt hiệu ứng trong Cài đặt: tắt cả lớp nền và vệt sáng (là ::before/::after) */
+html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
+/* tắt hiệu ứng lặp khi hệ điều hành bật "giảm chuyển động" */
+@media (prefers-reduced-motion:reduce){html[data-skin] *,html[data-skin] *::before,html[data-skin] *::after,html[data-skin] body::before,html[data-skin] body::after{animation:none!important}}
 </style>
 <div class="app">
   <aside class="sidebar" id="sidebar"></aside>
@@ -315,6 +449,7 @@ th.drop{box-shadow:inset 3px 0 0 var(--accent)}
       <div><div class="crumb" id="crumb"></div><h1 id="ptitle"></h1></div>
       <label class="top-search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gsearch" placeholder="Tìm học viên, CCCD…" onkeydown="if(event.key==='Enter'){UI.q=this.value;CR.tab='list';if(location.hash==='#candidates')renderPage();else location.hash='#candidates'}"></label>
       <span id="syncState" class="badge">Đang tải…</span>
+      <button class="icon-btn" id="skinBtn" onclick="skinPop(event)" aria-label="Chọn giao diện 1–5" title="Chọn giao diện"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.9.2-1.9 1.2-1.9H17a4 4 0 0 0 4-4c0-5.1-4-10.3-9-10.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Đổi giao diện sáng/tối"></button>
       <button class="icon-btn" onclick="location.hash='#caidat'" aria-label="Cài đặt"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
     </header>
@@ -442,7 +577,7 @@ function parseDate(v){
 /* Shared data lives in the artifact's db (one doc per course/exam/teacher/vehicle,
    students grouped per course in roster/<courseId>, DAT sessions per month in sessions/<yyyy-mm>).
    Display preferences (theme, font size…) are per viewer in localStorage. */
-const DEF_SETTINGS={theme:'dark',accent:'#2f7bff',fontSize:15,radius:10,btnStyle:'solid',btnSize:'md',density:'comfortable',anim:true,animSpeed:1};
+const DEF_SETTINGS={skin:0,theme:'dark',accent:'#2f7bff',fontSize:15,radius:10,btnStyle:'solid',btnSize:'md',density:'comfortable',anim:true,animSpeed:1};
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(LS_KEY+'_prefs'))||{}}catch(e){return{}}}
 function savePrefs(){const{req,...p}=S.settings;try{localStorage.setItem(LS_KEY+'_prefs',JSON.stringify(p))}catch(e){}}
 function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPrefs(),{req:JSON.parse(JSON.stringify(DEFAULT_REQ))}),courses:[],students:[],teachers:[],vehicles:[],sessions:[],exams:[],dat:emptyDat(),bc1files:[],forms:[],cab:[]}}
@@ -647,11 +782,32 @@ function seedState(){
 }
 
 /* ===================== SETTINGS / THEME ===================== */
+/* Giao diện 1–5: chỉ đổi màu sắc và chuyển động (CSS theo data-skin). Mỗi giao diện có màu chủ đạo riêng cho bản tối / sáng. */
+const SKINS=[
+  {n:0,name:'Mặc định',sub:'Xanh dương gốc',sw:'linear-gradient(135deg,#080d1b,#16213c,#2f7bff)'},
+  {n:1,name:'Cực quang',sub:'Kính mờ, nền cực quang trôi',accent:'#8b5cf6',accentL:'#7c3aed',sw:'linear-gradient(135deg,#1e1b4b,#7c3aed,#06b6d4,#ec4899)'},
+  {n:2,name:'Đại dương',sub:'Viền gradient xoay',accent:'#06b6d4',accentL:'#0891b2',sw:'linear-gradient(135deg,#04131a,#0e7490,#06b6d4,#34d399)'},
+  {n:3,name:'Hoàng hôn',sub:'Menu gradient, thẻ rực rỡ',accent:'#f97316',accentL:'#ea580c',sw:'linear-gradient(135deg,#ff7a45,#ff4f8b,#8b5cf6,#ff7a45)'},
+  {n:4,name:'Neon',sub:'Lưới chuyển động, số phát sáng',accent:'#22d3ee',accentL:'#0284c7',sw:'linear-gradient(135deg,#05060a,#0891b2,#c026d3,#05060a)'},
+  {n:5,name:'Tối giản',sub:'Bento, đốm sáng theo chuột',accent:'#10b981',accentL:'#059669',sw:'linear-gradient(135deg,#09090b,#27272a,#10b981,#09090b)'}];
+const skinOf=()=>SKINS[+S.settings.skin||0]||SKINS[0];
+function setSkin(n){S.settings.skin=+n||0;savePrefs();applySettings();renderPage();document.getElementById('skinpop')?.remove()}
+function skinTiles(){const cur=+S.settings.skin||0;return `<div class="skin-grid">${SKINS.map(k=>`<button class="skin-tile ${cur===k.n?'on':''}" onclick="setSkin(${k.n})" title="${esc(k.sub)}"><div class="sw" style="background-image:${k.sw}"><i></i><i></i></div><b>${k.n?k.n+'. ':''}${esc(k.name)}</b><span>${esc(k.sub)}</span></button>`).join('')}</div>`}
+function skinPop(ev){ev.stopPropagation();const old=document.getElementById('skinpop');if(old){old.remove();return}
+  const b=ev.currentTarget.getBoundingClientRect(),p=document.createElement('div');p.id='skinpop';p.className='pop skin-pop';p.style.width='300px';
+  p.innerHTML=`<div class="pop-t">Chọn giao diện</div>${skinTiles()}`;document.body.appendChild(p);
+  p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,b.right-p.offsetWidth))+'px';p.style.top=Math.min(b.bottom+6,innerHeight-p.offsetHeight-8)+'px'}
+document.addEventListener('mousedown',e=>{const p=document.getElementById('skinpop');if(p&&!p.contains(e.target)&&!e.target.closest('#skinBtn'))p.remove()});
+/* giao diện 5: đốm sáng đi theo con trỏ trên thẻ */
+let _spotRaf=0,_spotEv=null;
+document.addEventListener('pointermove',e=>{if(document.documentElement.dataset.skin!=='5'||e.pointerType==='touch')return;_spotEv=e;if(_spotRaf)return;
+  _spotRaf=requestAnimationFrame(()=>{_spotRaf=0;const ev=_spotEv,c=ev.target&&ev.target.closest&&ev.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true});
 function applySettings(){
   const r=document.documentElement,s=S.settings;
   let th=s.theme;if(th==='auto')th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   r.dataset.theme=th;r.dataset.btn=s.btnStyle;r.dataset.density=s.density;r.dataset.anim=s.anim?'on':'off';
-  r.style.setProperty('--accent',s.accent);r.style.setProperty('--fs',s.fontSize+'px');
+  const sk=skinOf();if(sk.n)r.dataset.skin=String(sk.n);else delete r.dataset.skin;
+  r.style.setProperty('--accent',sk.n?(th==='light'?sk.accentL:sk.accent):s.accent);r.style.setProperty('--fs',s.fontSize+'px');
   r.style.setProperty('--btn-r',s.radius+'px');r.style.setProperty('--card-r',Math.max(6,s.radius+6)+'px');
   r.style.setProperty('--btn-h',{sm:'2.1rem',md:'2.45rem',lg:'2.85rem'}[s.btnSize]||'2.45rem');
   r.style.setProperty('--dur',(0.32/s.animSpeed)+'s');
@@ -2083,6 +2239,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [21,'2026-12-05','Thêm 5 giao diện (1. Cực quang, 2. Đại dương, 3. Hoàng hôn, 4. Neon, 5. Tối giản) có màu sắc và hiệu ứng chuyển động riêng, mỗi giao diện có bản tối và sáng; chọn ở nút bảng màu trên thanh trên cùng hoặc trong Cài đặt. Chỉ đổi giao diện, dữ liệu giữ nguyên'],
  ['20.1','2026-12-05','Duyệt Cabin: thay bộ lọc "1 máy đạt – máy kia chưa" bằng 2 nút Máy 1, Máy 2 (học viên đạt ở từng máy)'],
  [20,'2026-12-05','Duyệt Cabin: nhập file báo cáo cabin của 2 máy, tự gộp người đạt (đạt ở 1 máy là đạt), lọc trùng và cập nhật người chưa đạt khi nhập file mới, sửa tay, ẩn/hiện và đổi vị trí cột, xuất đúng mẫu báo cáo chuẩn (Đủ / Chưa đủ điều kiện); liên kết phần III. Tiến độ đào tạo'],
  [19,'2026-12-03','Đọc mã đơn vị hành chính trong BC1 (34 tỉnh, 3.321 phường/xã sau sắp xếp 2025): tự ghép địa chỉ đầy đủ phường/xã, tỉnh; tra cứu mã trong Cài đặt; mẫu biểu thêm mã {phuong_xa} {tinh_thanh} {ma_dvhc}'],
@@ -2108,9 +2265,10 @@ function showChangelog(){openModal({title:`Phiên bản ${APP_VER.n} – lịch 
 function pgSettings(){const s=S.settings;
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(s[k])===String(v)?'on':''}" onclick="setS('${k}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`).join('')}</div>`;
   return `<div class="grid g2" style="align-items:start">
+  <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Chọn giao diện</h3><span class="sub">Chỉ đổi màu sắc và hiệu ứng chuyển động, dữ liệu giữ nguyên. Lưu riêng trên máy này. Mỗi giao diện có bản tối và sáng.</span></div>${skinTiles()}</div>
   <div class="card"><div class="card-h"><h3>Giao diện</h3></div>
    <div class="set-row"><div class="lab"><b>Chế độ màu</b><span>Sáng, tối hoặc theo hệ điều hành</span></div>${seg('theme',[['dark','🌙 Tối'],['light','☀️ Sáng'],['auto','Tự động']])}</div>
-   <div class="set-row"><div class="lab"><b>Màu chủ đạo</b><span>Áp dụng cho nút, menu, biểu đồ</span></div><div class="row">${ACCENTS.map(a=>`<span class="swatch ${s.accent===a?'on':''}" style="background:${a}" onclick="setS('accent','${a}')"></span>`).join('')}<input type="color" value="${s.accent}" onchange="setS('accent',this.value)" style="width:2rem;height:2rem;border:0;background:none;cursor:pointer"></div></div>
+   <div class="set-row"><div class="lab"><b>Màu chủ đạo</b><span>${skinOf().n?`Đang theo giao diện ${skinOf().n}. ${esc(skinOf().name)} – chọn "Mặc định" để tự chọn màu`:'Áp dụng cho nút, menu, biểu đồ'}</span></div><div class="row" ${skinOf().n?'style="opacity:.4;pointer-events:none"':''}>${ACCENTS.map(a=>`<span class="swatch ${s.accent===a?'on':''}" style="background:${a}" onclick="setS('accent','${a}')"></span>`).join('')}<input type="color" value="${s.accent}" onchange="setS('accent',this.value)" style="width:2rem;height:2rem;border:0;background:none;cursor:pointer"></div></div>
    <div class="set-row"><div class="lab"><b>Cỡ chữ</b><span>${s.fontSize}px</span></div><input type="range" min="12" max="19" value="${s.fontSize}" oninput="S.settings.fontSize=+this.value;applySettings();this.closest('.set-row').querySelector('span').textContent=this.value+'px'" onchange="save()"></div>
    <div class="set-row"><div class="lab"><b>Mật độ hiển thị</b><span>Khoảng cách các dòng, ô</span></div>${seg('density',[['comfortable','Thoải mái'],['compact','Gọn']])}</div>
   </div>
