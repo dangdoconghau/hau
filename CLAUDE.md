@@ -86,7 +86,9 @@ Display preferences (theme, font size) are stored per user in `localStorage` (`_
 ## Versioning and release workflow
 
 - **Versioning:** each release adds an entry at the top of the `CHANGELOG` array in `index.html`, in the form `[n, 'YYYY-MM-DD', 'Vietnamese description']`. `APP_VER` is derived from that first entry and shown in the sidebar.
-- **Commits:** messages follow the pattern `vN: <short Vietnamese summary>`.
+  - A new feature gets the next whole number (`20`, `21`, …).
+  - A small update or fix to the current feature (a label, a filter, a tweak) gets a point version written as a string: `'20.1'`, `'20.2'`, … The user asked for this.
+- **Commits:** messages follow the pattern `vN: <short Vietnamese summary>` (for example `v20.1: …`).
 - **Deploy:** pushing to `main` on GitHub (`dangdoconghau/hau`) makes Cloudflare Workers Builds redeploy automatically.
 - **claude.ai artifact:** the same `index.html` is also published as a claude.ai artifact. Republish it with the artifact tools, setting `base_version` to the live version.
 - **Git tags:** pushing tags is blocked (403).

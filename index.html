@@ -1618,14 +1618,14 @@ function cabCell(rec,e,k,i){const M=rec.man||{},man=Object.prototype.hasOwnPrope
 function cabRows(){const q=UI.q;let L=(S.cab||[]).filter(r=>!CR.courses.length||CR.courses.includes(r.courseId)).map(r=>({r,e:cabEff(r)}));
   if(q)L=L.filter(({r,e})=>qmatch(q,e.name,e.ma,fmt(e.dob),(course(r.courseId)||{}).name,e.note));
   return L.sort((a,b)=>((course(a.r.courseId)||{}).name||'').localeCompare((course(b.r.courseId)||{}).name||'','vi',{numeric:true})||givenKey(a.e.name).localeCompare(givenKey(b.e.name),'vi',{sensitivity:'base'}))}
-const CAB_F=[['all','Tất cả',()=>1],['ok','Đạt',x=>x.e.ok],['no','Chưa đạt',x=>!x.e.ok],['diff','1 máy đạt – máy kia chưa',x=>x.e.diff],['man','Đã sửa tay',x=>x.e.edited],['unl','Chưa khớp học viên',x=>!x.r.studentId]];
+const CAB_F=[['all','Tất cả',()=>1],['ok','Đạt',x=>x.e.ok],['no','Chưa đạt',x=>!x.e.ok],['m1','Máy 1',x=>!!(x.r.src.m1&&x.r.src.m1.ok)],['m2','Máy 2',x=>!!(x.r.src.m2&&x.r.src.m2.ok)],['man','Đã sửa tay',x=>x.e.edited],['unl','Chưa khớp học viên',x=>!x.r.studentId]];
 function cabPanel(){cabAutoLink();const all=cabRows(),f=CAB_F.find(x=>x[0]===CU.f)||CAB_F[0],L=all.filter(f[2]),V=cabView(),cols=V.order.filter(c=>!V.hide.includes(c.k));
   const inC=CR.courses.length?S.students.filter(s=>CR.courses.includes(s.courseId)):[],noData=inC.filter(s=>!cabOfS(s)).length;
   return `<div class="card"><div class="card-h" style="flex-wrap:wrap;gap:.5rem"><h3>Duyệt Cabin</h3>
    <span class="sub">Nhập file của 2 máy; đạt ở 1 máy là đạt. Kết quả dùng cho phần III. Tiến độ đào tạo.</span><span class="spacer"></span>
    <button class="btn" onclick="cabColsModal()">${ic('gear')} Cột hiển thị</button><button class="btn" onclick="cabExportView()">${ic('download')} Xuất bảng đang xem</button>
    <button class="btn" onclick="cabExportForm()">${ic('download')} Xuất theo mẫu chuẩn</button><button class="btn btn-primary" onclick="cabPick()">${ic('upload')} Nhập file cabin</button></div>
-   <div class="row mb" style="flex-wrap:wrap;gap:.4rem">${CAB_F.map(([k,l,fn])=>`<button class="btn btn-sm ${CU.f===k?'btn-primary':''}" onclick="CU.f='${k}';renderPage()">${l} <span class="badge" style="margin-left:.3rem">${all.filter(fn).length}</span></button>`).join('')}
+   <div class="row mb" style="flex-wrap:wrap;gap:.4rem">${CAB_F.map(([k,l,fn])=>`<button class="btn btn-sm ${CU.f===k?'btn-primary':''}" ${k==='m1'||k==='m2'?`title="Học viên đạt ở ${l}"`:''} onclick="CU.f='${k}';renderPage()">${l} <span class="badge" style="margin-left:.3rem">${all.filter(fn).length}</span></button>`).join('')}
    ${CR.courses.length&&noData?`<span class="small muted" style="align-self:center;margin-left:.4rem">· ${noData} học viên của khoá đang lọc chưa có trong file cabin</span>`:''}</div>
    ${(S.cab||[]).length?`<div class="table-wrap" style="max-height:66vh"><table><thead><tr>${cols.map(c=>`<th class="nowrap" draggable="true" data-k="${esc(c.k)}" ondragstart="CU.drag=this.dataset.k" ondragover="event.preventDefault()" ondrop="event.preventDefault();cabDrop(this.dataset.k)" style="cursor:grab" title="Kéo để đổi vị trí cột">${esc(c.h)}</th>`).join('')}<th></th></tr></thead><tbody>
    ${L.slice(0,CU.limit).map(({r,e},i)=>`<tr>${cols.map(c=>`<td class="${['name','ma','t','kq','m1','m2','student','course','dob'].includes(c.k)?'nowrap':''}">${cabCell(r,e,c.k,i)}</td>`).join('')}<td class="nowrap"><button class="btn btn-sm btn-icon btn-ghost" title="Sửa" onclick="cabEdit('${r.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá" onclick="cabDel('${r.id}')">${ic('trash')}</button></td></tr>`).join('')||`<tr><td colspan="${cols.length+1}"><div class="empty">Không có học viên phù hợp.</div></td></tr>`}
@@ -2083,6 +2083,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['20.1','2026-12-05','Duyệt Cabin: thay bộ lọc "1 máy đạt – máy kia chưa" bằng 2 nút Máy 1, Máy 2 (học viên đạt ở từng máy)'],
  [20,'2026-12-05','Duyệt Cabin: nhập file báo cáo cabin của 2 máy, tự gộp người đạt (đạt ở 1 máy là đạt), lọc trùng và cập nhật người chưa đạt khi nhập file mới, sửa tay, ẩn/hiện và đổi vị trí cột, xuất đúng mẫu báo cáo chuẩn (Đủ / Chưa đủ điều kiện); liên kết phần III. Tiến độ đào tạo'],
  [19,'2026-12-03','Đọc mã đơn vị hành chính trong BC1 (34 tỉnh, 3.321 phường/xã sau sắp xếp 2025): tự ghép địa chỉ đầy đủ phường/xã, tỉnh; tra cứu mã trong Cài đặt; mẫu biểu thêm mã {phuong_xa} {tinh_thanh} {ma_dvhc}'],
  [18,'2026-12-03','Sửa lỗi "Không tải được dữ liệu (unavailable)" trên Cloudflare: máy chủ trả dữ liệu theo từng trang nhỏ, không vượt giới hạn; chỉ báo lỗi một lần và tự kết nối lại'],
