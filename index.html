@@ -445,11 +445,11 @@ function parseDate(v){
 const DEF_SETTINGS={theme:'dark',accent:'#2f7bff',fontSize:15,radius:10,btnStyle:'solid',btnSize:'md',density:'comfortable',anim:true,animSpeed:1};
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(LS_KEY+'_prefs'))||{}}catch(e){return{}}}
 function savePrefs(){const{req,...p}=S.settings;try{localStorage.setItem(LS_KEY+'_prefs',JSON.stringify(p))}catch(e){}}
-function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPrefs(),{req:JSON.parse(JSON.stringify(DEFAULT_REQ))}),courses:[],students:[],teachers:[],vehicles:[],sessions:[],exams:[],dat:emptyDat(),bc1files:[],forms:[]}}
+function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPrefs(),{req:JSON.parse(JSON.stringify(DEFAULT_REQ))}),courses:[],students:[],teachers:[],vehicles:[],sessions:[],exams:[],dat:emptyDat(),bc1files:[],forms:[],cab:[]}}
 let S=emptyState();
 const UI={procStep:0,weekOff:0,schedTab:'week',fT:'',fV:'',fH:'',q:'',fCourse:'',fStep:'',fHang:'',cq:'',cH:'',cBC:'',sel:new Set(),viewStep:{},sideOpen:{dt:true}};
 const DB={db:null,mode:'loading',ready:false,synced:new Map(),sig:'',queue:Promise.resolve(),readOnly:false,loaded:new Set(),pending:0};
-const COLS=['courses','teachers','vehicles','exams','examres','roster','sessions','datcfg','datfiles','datsess','bc1files','forms'];
+const COLS=['courses','teachers','vehicles','exams','examres','roster','sessions','datcfg','datfiles','datsess','bc1files','forms','cabin'];
 /* các bản ghi phiên DAT không đổi sau khi tạo: nhớ sẵn chuỗi JSON để lưu nhanh khi dữ liệu lớn */
 const JC=new WeakMap(),jsC=v=>{let s=JC.get(v);if(s==null){s=JSON.stringify(v);JC.set(v,s)}return s},docStr=(k,v)=>(k.startsWith('datsess/')||k.startsWith('bc1files/')||k.startsWith('forms/'))?jsC(v):JSON.stringify(v);
 let DCK={ref:null,docs:[]};
@@ -469,6 +469,7 @@ function toDocs(st){const m=new Map();
   if(st.dat){m.set('datcfg/main',st.dat.cfg);st.dat.files.forEach(f=>m.set('datfiles/'+f.id,f));datDocs(st.dat).forEach(([k,v])=>m.set(k,v))}
   (st.bc1files||[]).forEach(f=>bc1Docs(f).forEach(([k,v])=>m.set(k,v)));
   (st.forms||[]).forEach(f=>formDocs(f).forEach(([k,v])=>m.set(k,v)));
+  const cb={};(st.cab||[]).forEach(r=>{const k=r.courseId||'none';(cb[k]=cb[k]||[]).push(r)});Object.entries(cb).forEach(([k,v])=>m.set('cabin/'+k,{items:v}));
   return m}
 function save(){savePrefs();
   if(DB.mode==='local'){const{bc1files,forms,...rest}=S;try{localStorage.setItem(LS_KEY,JSON.stringify(rest))}catch(e){toast('Không lưu được dữ liệu trên máy (bộ nhớ trình duyệt đầy).','bad')}
@@ -496,7 +497,7 @@ function rebuild(){const cl=x=>JSON.parse(JSON.stringify(x));
   S.vehicles=[...remote.vehicles.values()].map(cl);
   const rc={};[...remote.examres.values()].forEach(d=>{(rc[d.examId]=rc[d.examId]||[]).push(d)});
   S.exams=[...remote.exams.values()].map(d=>{const e=cl(d);delete e.nRes;const ch=rc[e.id];e.results=ch?ch.sort((a,b)=>a.n-b.n).flatMap(x=>cl(x.items||[])):(e.results||[]);e.results.forEach(migRes);return e});
-  S.students=[...remote.roster.values()].flatMap(d=>cl(d.items||[]));
+  S.students=[...remote.roster.values()].flatMap(d=>cl(d.items||[]));S.cab=[...remote.cabin.values()].flatMap(d=>cl(d.items||[]));cabDirty();
   if(remote.bc1files!==rebuild._bf||!S.bc1files){rebuild._bf=remote.bc1files;const bf={};[...remote.bc1files.values()].forEach(d=>{(bf[d.f]=bf[d.f]||[]).push(d)});
     S.bc1files=Object.values(bf).map(ch=>{ch.sort((a,b)=>a.n-b.n);const h=ch[0];const f={id:h.f,courseId:h.courseId,name:h.name,kind:h.kind,at:h.at,nHV:h.nHV,size:h.size,note:h.note||'',parts:ch.map(x=>x.part),partial:ch.length<(h.cnt||1)};BC1D.set(f,ch.map(x=>[`bc1files/${h.f}-${x.n}`,x]));return f}).sort((a,b)=>a.at-b.at)}
   if(remote.forms!==rebuild._ff||!S.forms){rebuild._ff=remote.forms;const bf={};[...remote.forms.values()].forEach(d=>{(bf[d.f]=bf[d.f]||[]).push(d)});
@@ -567,7 +568,7 @@ async function initDb(){
   try{window.claude&&window.claude.use('downloads').then(x=>DL=x,()=>{})}catch(e){}
   let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
   if(!db){const capi=CLOUD_API||await detectCloud();if(capi){CLOUD_BASE=capi;let p=cloudPass();if(!p)p=await cloudAskPass();if(p){db=cloudDb(capi,p)}}}
-  if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);try{S.forms=JSON.parse(localStorage.getItem(LS_KEY+'_forms'))||[]}catch(e){S.forms=[]}save._fj=JSON.stringify(S.forms);(S.exams||[]).forEach(e=>(e.results||[]).forEach(migRes));S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{})})}}catch(e){}afterLoad();return}
+  if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);try{S.forms=JSON.parse(localStorage.getItem(LS_KEY+'_forms'))||[]}catch(e){S.forms=[]}save._fj=JSON.stringify(S.forms);(S.exams||[]).forEach(e=>(e.results||[]).forEach(migRes));S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.cab=S.cab||[];S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{})})}}catch(e){}afterLoad();return}
   DB.db=db;DB.mode='db';const need=COLS.length+1;
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
   const done=k=>{if(DB.loaded.has(k))return;DB.loaded.add(k);if(DB.loaded.size===need){clearTimeout(timer);if(!DB.ready)afterLoad()}};
@@ -575,7 +576,7 @@ async function initDb(){
     e=>{done(c);if(!dbFail.n++)toast('Không tải được dữ liệu từ máy chủ'+(e&&e.message&&!/^(network|http_)/.test(e.message)?': '+e.message:' ('+(e&&e.code)+')')+'. Phần mềm sẽ tự thử lại.','bad')}));
   db.doc('app/config').onSnapshot(d=>{remoteCfg=d.exists?d.data():null;rebuild();if(!d.metadata.fromCache)done('cfg')},()=>done('cfg'));
 }
-function afterLoad(){DB.ready=true;applySettings();migAddr();autoAdvance();route();setSync()}
+function afterLoad(){DB.ready=true;applySettings();migAddr();autoAdvance();cabAutoLink();route();setSync()}
 function loadSample(){const st=seedState();['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=st[k]);autoAdvance(true);save();renderPage();toast('Đã tạo dữ liệu mẫu','ok')}
 const REQ=h=>S.settings.req[h]||DEFAULT_REQ.B;
 const course=id=>S.courses.find(c=>c.id===id);
@@ -1044,10 +1045,10 @@ const datC=s=>{const o=CX.dat.get(s.id)||{h:0,km:0};return{h:r1((+s.datH0||0)+o.
 const attOf=s=>CX.att.get(s.id)||[];
 /* DAT: ưu tiên số liệu đã duyệt ở mục Duyệt DAT; mức yêu cầu lấy theo tiêu chí hạng của mục đó */
 function datReqOf(s){const C=S.dat&&S.dat.cfg;return C?C.hang.find(x=>x.k===gplxOfHang(s.hang)):null}
-function trainOf(s){let r=REQ(s.hang),d;const lt=+s.lt||0,cab=+s.cabin||0,A=s.datA;
+function trainOf(s){let r=REQ(s.hang),d;const lt=+s.lt||0,CB=cabOfS(s),CE=CB?cabEff(CB):null,cab=CE?r1(CE.mins/60):+s.cabin||0,A=s.datA;
   if(A){d={h:r1(A.vh),km:Math.round(A.vkm*10)/10,src:'dat'};const H=datReqOf(s);if(H)r={...r,h:H.on.total?H.total:r.h,km:H.on.km?H.km:r.km}}else d=datC(s);
-  const o={r,d,lt,cab,okLT:lt>=100,okCab:cab>=r.cabin,okH:d.h>=r.h,okKm:d.km>=r.km};o.okDat=o.okH&&o.okKm;o.ok=o.okLT&&o.okCab&&o.okDat;return o}
-function missingOf(s){const t=trainOf(s),m=[];if(!t.okLT)m.push(`LT còn ${100-t.lt}%`);if(!t.okCab)m.push(`cabin thiếu ${r1(t.r.cabin-t.cab)} giờ`);if(!t.okH)m.push(`DAT thiếu ${r1(t.r.h-t.d.h)} giờ`);if(!t.okKm)m.push(`DAT thiếu ${t.r.km-t.d.km} km`);return m}
+  const o={r,d,lt,cab,cabE:CE,cabTxt:CE?(CE.t||'—'):cab+'/'+r.cabin,okLT:lt>=100,okCab:CE?CE.ok:cab>=r.cabin,okH:d.h>=r.h,okKm:d.km>=r.km};o.okDat=o.okH&&o.okKm;o.ok=o.okLT&&o.okCab&&o.okDat;return o}
+function missingOf(s){const t=trainOf(s),m=[];if(!t.okLT)m.push(`LT còn ${100-t.lt}%`);if(!t.okCab)m.push(t.cabE?'cabin chưa đáp ứng':`cabin thiếu ${r1(t.r.cabin-t.cab)} giờ`);if(!t.okH)m.push(`DAT thiếu ${r1(t.r.h-t.d.h)} giờ`);if(!t.okKm)m.push(`DAT thiếu ${t.r.km-t.d.km} km`);return m}
 const hsMissing=s=>HS_DOCS.filter((_,i)=>!(s.hs||[])[i]);
 const triesOf=s=>attOf(s).filter(a=>a.p!==null&&!isAbsent(a.r));
 const gradBadge=s=>s.step>=6?'<span class="badge b-ok">Đạt</span>':s.step===5?'<span class="badge b-warn">Đang xét</span>':'<span class="muted small">—</span>';
@@ -1126,7 +1127,7 @@ function pgCandidates(){buildCX();
   const list=filteredCandidates();
   const kpi=(v,l,icon,c)=>`<div class="card kpi"><div class="ico" style="background:color-mix(in srgb,${c} 16%,transparent);color:${c}">${ic(icon)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
   const anyF=UI.q||CR.courses.length||UI.fStep||UI.fHang||CR.nameQ||CR.sort;
-  const body=({card:crCard,list:crList,exam:crExam,prog:crProg,stat:crStat,lt:L=>crCond(L,'lt'),cab:L=>crCond(L,'cab')}[CR.tab]||crList)(list);
+  const body=({card:crCard,list:crList,exam:crExam,prog:crProg,stat:crStat,lt:L=>crCond(L,'lt'),cab:()=>cabPanel()}[CR.tab]||crList)(list);
   return `<div class="grid g4 mb stagger">${kpi(list.length,'Thí sinh (theo bộ lọc)','users','var(--accent)')}${kpi(list.filter(s=>trainOf(s).ok).length,'Đủ giờ học & km DAT','route','var(--ok)')}${kpi(list.filter(s=>s.step===8).length,'Đang thi lại','refresh','#f97316')}${kpi(list.filter(s=>s.step===9).length,'Đạt – chờ cấp GPLX','trophy','#10b981')}</div>
   ${crTabs(CR.tab)}
   <div class="card mb" style="position:relative;z-index:5"><div class="row">${searchBox('q','Tìm tên, CCCD, SĐT, khoá…','260px')}${courseFilterHTML()}
@@ -1145,7 +1146,7 @@ function candTable(list){const L=list.slice(0,CR.limit);const ok=(b,t)=>`<span s
    return `<tr style="animation-delay:${Math.min(i,20)*12}ms"><td><input type="checkbox" ${UI.sel.has(s.id)?'checked':''} onchange="UI.sel[this.checked?'add':'delete']('${s.id}');renderPage()"></td><td class="muted">${i+1}</td>
    <td class="nowrap"><a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a><div class="small muted">${esc(s.phone||'')}</div></td><td class="nowrap">${fmt(s.dob)}</td><td class="small">${esc(s.cccd)}</td><td>${hangChip(s.hang)}</td>
    <td class="nowrap">${c.id?`<a class="link" href="#course-${c.id}">${esc(c.name)}</a>`:'—'}</td><td>${stepBadge(s.step)}</td>
-   <td class="nowrap">${ok(t.okLT,t.lt+'%')}</td><td class="nowrap">${ok(t.okCab,t.cab+'/'+t.r.cabin)}</td><td class="nowrap">${ok(t.okH,t.d.h+'/'+t.r.h)}</td><td class="nowrap">${ok(t.okKm,t.d.km+'/'+t.r.km)}</td>
+   <td class="nowrap">${ok(t.okLT,t.lt+'%')}</td><td class="nowrap">${ok(t.okCab,t.cabTxt)}</td><td class="nowrap">${ok(t.okH,t.d.h+'/'+t.r.h)}</td><td class="nowrap">${ok(t.okKm,t.d.km+'/'+t.r.km)}</td>
    <td>${gradBadge(s)}</td><td>${n||'<span class="muted">—</span>'}</td><td><span class="badge ${rc}">${rl}</span></td>
    <td>${w.length?`<span class="badge b-warn" title="${esc(w.join('\n'))}">${ic('alert')} ${w.length}</span>`:''}</td>
    <td class="nowrap"><button class="btn btn-sm" onclick="crOpen('${s.id}')">Phiếu</button> <button class="btn btn-sm btn-icon btn-ghost" title="Sửa" onclick="editStudent('${s.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá" onclick="delStudent('${s.id}')">${ic('trash')}</button></td></tr>`}).join('')||`<tr><td colspan="17"><div class="empty">Không có thí sinh phù hợp bộ lọc.</div></td></tr>`}
@@ -1175,7 +1176,8 @@ function crCard(list){
    <div class="hs">${HS_DOCS.map((d,j)=>`<div class="task ${hs[j]?'on':''}" onclick="toggleHS('${s.id}',${j})"><span class="box">${ic('check')}</span><span class="tt">${d}</span></div>`).join('')}</div>
    <div class="ph-sec">III. Tiến độ đào tạo</div>
    <div class="table-wrap"><table><thead><tr><th>Nội dung</th><th>Đạt được</th><th>Yêu cầu</th><th style="width:30%">Tiến độ</th><th>Tình trạng</th></tr></thead><tbody>
-    ${[['Lý thuyết trực tuyến',t.lt,100,'%',t.okLT,`CR.tab='lt';renderPage(true)`],['Cabin',t.cab,t.r.cabin,' giờ',t.okCab,`CR.tab='cab';renderPage(true)`],['DAT – thời gian',t.d.h,t.r.h,' giờ',t.okH,`datGo('${s.id}')`],['DAT – quãng đường',t.d.km,t.r.km,' km',t.okKm,`datGo('${s.id}')`]].map(([n,a,b,u,o,go])=>`<tr><td class="nowrap"><a class="link" onclick="${go}" title="${n.startsWith('DAT')?'Mở trang Duyệt DAT của học viên':'Mở mục điều kiện'}">${n} ↗</a></td><td><b>${a}${u}</b></td><td>${b}${u}</td><td><div class="progress"><i style="width:${b?Math.min(100,a/b*100):0}%;background:${o?'var(--ok)':'var(--warn)'}"></i></div></td><td>${st(o)}</td></tr>`).join('')}</tbody></table></div>
+    ${[['Lý thuyết trực tuyến',t.lt,100,'%',t.okLT,`CR.tab='lt';renderPage(true)`],['Cabin',t.cabE?(t.cabE.t||'—'):t.cab,t.cabE?'Đáp ứng QCVN 106':t.r.cabin,t.cabE?'':' giờ',t.okCab,`CR.tab='cab';renderPage(true)`],['DAT – thời gian',t.d.h,t.r.h,' giờ',t.okH,`datGo('${s.id}')`],['DAT – quãng đường',t.d.km,t.r.km,' km',t.okKm,`datGo('${s.id}')`]].map(([n,a,b,u,o,go])=>`<tr><td class="nowrap"><a class="link" onclick="${go}" title="${n.startsWith('DAT')?'Mở trang Duyệt DAT của học viên':'Mở mục điều kiện'}">${n} ↗</a></td><td><b>${a}${u}</b></td><td>${b}${u}</td><td><div class="progress"><i style="width:${typeof b!=='number'?(o?100:35):b?Math.min(100,a/b*100):0}%;background:${o?'var(--ok)':'var(--warn)'}"></i></div></td><td>${st(o)}</td></tr>`).join('')}</tbody></table></div>
+   ${t.cabE?`<div class="small muted" style="margin-top:.4rem">Cabin theo <b>Duyệt Cabin</b>: ${['m1','m2'].filter(m=>t.cabE.E.some(e=>e.m===m)).map(m=>{const v=t.cabE.E.find(e=>e.m===m);return `${CAB_M[m]} ${v.ok?'đạt':'chưa đạt'} (${esc(v.t)}, ${esc(v.nd)} nội dung)`}).join(' · ')}${t.cabE.edited?' · có sửa tay':''}. <a class="link" onclick="CR.tab='cab';renderPage(true)">Mở Duyệt Cabin</a></div>`:''}
    ${s.datA?`<div class="alert-row" style="margin:.6rem 0 0;align-items:center"><span style="color:${s.datA.ok?'var(--ok)':'var(--warn)'}">${ic('route')}</span><span>DAT theo <b>Duyệt DAT</b> ngày ${fmt(s.datA.at)} · mã ${esc(s.datA.code)} · nguồn ${esc(s.datA.src)} · giờ đêm ${r1(s.datA.night)} · giờ tự động ${r1(s.datA.auto)} · <span class="badge ${s.datA.ok?'b-ok':'b-warn'}">${esc(s.datA.stt)}</span>${s.datA.ok?'':' · lần duyệt sau sẽ tự cập nhật'}</span><span class="spacer"></span><a class="btn btn-sm" href="${datHref(s)}">Xem chi tiết duyệt DAT ${ic('arrowR')}</a></div>`
     :`<div class="small muted" style="margin-top:.5rem">DAT đang tính theo Thời khoá biểu (${ses.length} buổi${last?`, gần nhất ${fmt(last)}`:''}) vì chưa duyệt DAT. <a class="link" onclick="datGo('${s.id}')">Mở Duyệt DAT</a></div>`}
    <div class="ph-sec">IV. Xét tốt nghiệp</div>
@@ -1487,6 +1489,222 @@ function crCond(list,k){const isLT=k==='lt',done=list.filter(s=>{const t=trainOf
    <td><input type="number" class="input" style="width:100px;height:2.1rem" min="0" ${isLT?'max="100"':''} step="${isLT?1:.5}" value="${a}" onchange="crSetVal('${s.id}','${isLT?'lt':'cabin'}',this.value)"></td><td>${b}${isLT?'%':' giờ'}</td>
    <td><div class="progress"><i style="width:${b?Math.min(100,a/b*100):0}%;background:${o?'var(--ok)':'var(--warn)'}"></i></div></td><td>${o?'<span class="badge b-ok">Đủ</span>':'<span class="badge b-warn">Chưa đủ</span>'}</td></tr>`}).join('')||`<tr><td colspan="10"><div class="empty">Không có thí sinh phù hợp bộ lọc.</div></td></tr>`}</tbody></table></div>
   ${list.length>CR.limit?`<div class="row mt" style="justify-content:center"><button class="btn" onclick="CR.limit+=200;renderPage()">Hiện thêm · còn ${list.length-CR.limit}</button></div>`:''}</div>`}
+
+/* ===================== DUYỆT CABIN =====================
+   Nhập file "Báo cáo kết quả đào tạo lái xe trên cabin" của 2 hệ thống:
+   Máy 1 ghi giờ dạng 02:00:48, Máy 2 ghi giờ dạng 02h11p (nhận theo từng dòng).
+   Mỗi học viên giữ số liệu riêng của từng máy; đạt ở 1 máy là đạt chung.
+   Nhập file mới: lọc trùng, cập nhật người chưa đạt, không hạ người đã đạt. Sửa tay (man) luôn ưu tiên. */
+const CAB_M={m1:'Máy 1',m2:'Máy 2'};
+const CABC=[{k:'stt',h:'STT'},{k:'name',h:'Họ và tên'},{k:'ma',h:'Mã học viên'},{k:'dob',h:'Ngày sinh'},{k:'t',h:'Tổng thời gian đào tạo'},{k:'nd',h:'Tổng số nội dung đào tạo'},{k:'note',h:'Ghi chú (Đáp ứng hoặc không đáp ứng)'},
+  {k:'kq',h:'Kết quả chung',sys:1},{k:'m1',h:'Máy 1',sys:1},{k:'m2',h:'Máy 2',sys:1},{k:'by',h:'Lấy số liệu theo',sys:1},{k:'course',h:'Khoá',sys:1},{k:'student',h:'Học viên trong hệ thống',sys:1},{k:'at',h:'Cập nhật lần cuối',sys:1}];
+const CAB_DEF_HIDE=['at'];
+const CU={f:'all',drag:null,limit:300};
+let cabIdx=null;
+function cabOfS(s){if(!cabIdx||cabIdx.ref!==S.cab){const m=new Map();(S.cab||[]).forEach(r=>{if(r.studentId)m.set(r.studentId,r)});cabIdx={ref:S.cab,m}}return cabIdx.m.get(s.id)||null}
+const cabDirty=()=>{cabIdx=null};
+
+/* ---------- đọc giá trị ---------- */
+function cabTimeMin(v){if(v==null||v==='')return 0;if(typeof v==='number')return v<1?Math.round(v*14400)/10:v;const s=String(v).trim();
+  let m=s.match(/^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/);if(m)return +m[1]*60+ +m[2]+(+m[3]||0)/60;
+  m=s.match(/(\d+)\s*h\s*(\d+)?/i);if(m)return +m[1]*60+(+m[2]||0);m=s.match(/^(\d+)\s*(p|ph|phút)$/i);return m?+m[1]:0}
+const cabHMS=v=>{const t=Math.round(v*86400),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return pad(h)+':'+pad(m)+':'+pad(s)};
+function cabMachineOf(raw){if(typeof raw==='number')return 'm1';const s=String(raw??'').trim();if(/^\d{1,3}:\d{2}(:\d{2})?$/.test(s))return 'm1';if(/^\d+\s*h\s*\d*\s*p?$/i.test(s))return 'm2';return ''}
+const cabOkOf=note=>{const n=norm(note);return /dap ung/.test(n)&&!/khong/.test(n)};
+const cabHM=min=>{const h=Math.floor(min/60),m=Math.round(min-h*60);return pad(h)+'h'+pad(m)+'p'};
+const cabNow=()=>{const d=new Date();return toISO(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function cabNameFromFile(f){const m=String(f||'').match(/\d{5}(K\d{2}[A-Za-z]+\d+)/);return m?m[1].toUpperCase():''}
+
+/* ---------- đọc file ---------- */
+function cabParseWb(wb,fname){const out={file:fname,info:{},rows:[],extra:[]};
+  for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    let hr=-1;for(let i=0;i<Math.min(A.length,80);i++){const n=A[i].map(norm);if(n.some(x=>x==='ho va ten'||x==='ho ten')&&n.some(x=>x.includes('ma hoc vien'))){hr=i;break}}
+    if(hr<0)continue;const I=out.info;
+    for(let i=0;i<hr;i++){const r=A[i];r.forEach((c,j)=>{if(c===''||c==null)return;const n=norm(c);const val=()=>{for(let k=j+1;k<r.length;k++)if(String(r[k]).trim()!=='')return r[k];return ''};
+      if(n.includes('ma khoa hoc'))I.code=I.code||String(val()).trim();else if(n.includes('hang dao tao'))I.hang=I.hang||String(val()).trim();
+      else if(n.includes('ngay khai giang'))I.kg=I.kg||parseDate(val());else if(n.includes('ngay be giang'))I.bg=I.bg||parseDate(val());
+      else if(n.includes('co so dao tao'))I.csdt=I.csdt||String(val()).trim();
+      else{const m=String(c).match(/KH[ÓO]A\s*H[ỌO]C\s+([A-Za-z0-9.\/-]{3,})(?:\s*\(\s*([\d\/]+)\s*-\s*([\d\/]+)\s*\))?/i);if(m){I.title=I.title||m[1];if(m[2]){I.kg=I.kg||parseDate(m[2]);I.bg=I.bg||parseDate(m[3])}}}})}
+    const H=A[hr].map(x=>String(x).replace(/\s+/g,' ').trim()),N=H.map(norm),ci={},used=new Set();
+    const find=(k,f)=>{const j=N.findIndex((x,j)=>!used.has(j)&&x&&f(x));if(j>=0){ci[k]=j;used.add(j)}};
+    find('stt',x=>x==='stt');find('name',x=>x==='ho va ten'||x==='ho ten');find('ma',x=>x.includes('ma hoc vien'));find('dob',x=>x.includes('ngay sinh'));
+    find('t',x=>x.includes('thoi gian'));find('nd',x=>x.includes('noi dung'));find('note',x=>x.includes('ghi chu')||x.includes('dap ung'));
+    const ex=H.map((h,j)=>[h,j]).filter(([h,j])=>h&&!used.has(j));ex.forEach(([h])=>{if(!out.extra.includes(h))out.extra.push(h)});
+    const g=(r,k)=>ci[k]==null?'':r[ci[k]];
+    for(let i=hr+1;i<A.length;i++){const r=A[i],name=String(g(r,'name')).replace(/\s+/g,' ').trim(),ma=String(g(r,'ma')).trim();
+      if(!name||norm(name)==='ho va ten'||/^nguoi lap|^(tp\.?|thanh pho)/.test(norm(name)))continue;if(!ma&&!g(r,'dob'))continue;
+      const tr=g(r,'t'),t=typeof tr==='number'?(tr<1?cabHMS(tr):String(tr)):String(tr).trim(),note=String(g(r,'note')).trim(),x={};
+      ex.forEach(([h,j])=>{const v=r[j];if(v!==''&&v!=null)x[h]=String(v)});
+      out.rows.push({stt:String(g(r,'stt')).trim(),name,ma,dob:parseDate(g(r,'dob')),t,mins:Math.round(cabTimeMin(tr)*10)/10,nd:String(g(r,'nd')).trim(),note,ok:cabOkOf(note),m:cabMachineOf(tr),x,sheet:sn})}}
+  const cnt={m1:0,m2:0};out.rows.forEach(r=>{if(r.m)cnt[r.m]++});out.def=cnt.m2>cnt.m1?'m2':'m1';out.cnt=cnt;return out}
+function cabPick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls';i.multiple=true;i.onchange=()=>cabRead([...i.files]);i.click()}
+async function cabRead(files){if(typeof XLSX==='undefined'){toast('Chưa tải được thư viện Excel (cần Internet).','bad');return}const P=[];
+  for(const f of files){try{const p=cabParseWb(XLSX.read(await f.arrayBuffer(),{type:'array'}),f.name);if(p.rows.length)P.push(p);else toast(`${f.name}: không thấy bảng học viên (cần cột "Họ và tên" và "Mã học viên")`,'warn')}catch(e){toast('Không đọc được file '+f.name,'bad')}}
+  if(P.length)cabPreview(P)}
+const cabHang=h=>{h=String(h||'').toUpperCase().trim();return HANGS.includes(h)?h:(GPLX2H[h]||'')};
+function cabGuessCourse(P){const info={};P.forEach(p=>{for(const k in p.info)if(!info[k])info[k]=p.info[k]});
+  const nm=P.map(p=>cabNameFromFile(p.file)).find(Boolean)||info.title||'',hang=cabHang(info.hang);
+  const hit={};P.forEach(p=>p.rows.forEach(r=>{const s=S.students.find(s=>norm(s.name)===norm(r.name)&&(!r.dob||!s.dob||s.dob===r.dob));if(s)hit[s.courseId]=(hit[s.courseId]||0)+1}));
+  const nRows=P.reduce((a,p)=>a+p.rows.length,0);let best=null,bs=0;
+  const codes=[info.code,...P.map(p=>(String(p.file).match(/\d{5}K\d{2}[A-Za-z]+\d+/)||[''])[0])].filter(Boolean).map(x=>norm(x));
+  S.courses.forEach(c=>{let s=0;if(c.code&&codes.some(x=>x===norm(c.code)||x.endsWith(norm(c.code))||norm(c.code).endsWith(x)))s+=6;if(info.kg&&c.khaiGiang===info.kg)s+=3;if(info.bg&&c.beGiang===info.bg)s+=2;if(hang&&c.hang===hang)s+=1;
+    if(nm&&norm(c.name).replace(/[\s._-]/g,'')===norm(nm).replace(/[\s._-]/g,''))s+=6;else{const dg=(nm.match(/\d{3,}/g)||[]);if(dg.some(d=>c.name.includes(d)))s+=2}
+    if(hit[c.id])s+=hit[c.id]/nRows*6;if(s>bs){bs=s;best=c}});
+  return{info,nm,hang,course:bs>=3?best:null}}
+function cabPreview(P){const G=cabGuessCourse(P),I=G.info;
+  const opts=[...S.courses].sort((a,b)=>String(b.khaiGiang).localeCompare(String(a.khaiGiang))).map(c=>`<option value="${c.id}" ${G.course&&G.course.id===c.id?'selected':''}>${esc(c.name)} · ${esc(c.hang)} · KG ${fmt(c.khaiGiang)}</option>`).join('');
+  const canNew=!!(I.kg||G.nm);
+  window._cabP=P;
+  openModal({title:'Nhập file cabin',wide:true,ok:'Nhập dữ liệu',body:`
+   <div class="table-wrap mb"><table><thead><tr><th>File</th><th>Thông tin khoá trong file</th><th>Số dòng</th><th>Đáp ứng</th><th>Nhận theo giờ</th><th>Dòng không nhận ra máy</th></tr></thead><tbody>
+   ${P.map((p,i)=>{const u=p.rows.filter(r=>!r.m).length;return `<tr><td class="small">${esc(p.file)}</td><td class="small">${[p.info.code&&'Mã khoá '+esc(p.info.code),p.info.hang&&'Hạng '+esc(p.info.hang),p.info.kg&&'KG '+fmt(p.info.kg),p.info.bg&&'BG '+fmt(p.info.bg)].filter(Boolean).join(' · ')||'—'}</td>
+     <td>${p.rows.length}</td><td><span class="badge b-ok">${p.rows.filter(r=>r.ok).length}</span></td><td class="small nowrap">${p.cnt.m1?`Máy 1: ${p.cnt.m1}`:''}${p.cnt.m1&&p.cnt.m2?' · ':''}${p.cnt.m2?`Máy 2: ${p.cnt.m2}`:''}${!p.cnt.m1&&!p.cnt.m2?'—':''}</td>
+     <td>${u?`${u} dòng → <select class="input" id="cab_unk${i}" style="width:110px;height:2rem;display:inline-block"><option value="m1" ${p.def==='m1'?'selected':''}>Máy 1</option><option value="m2" ${p.def==='m2'?'selected':''}>Máy 2</option></select>`:'<span class="muted small">không có</span>'}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="form-grid">${field('Gán vào khoá',`<select class="input" id="cab_c">${canNew?`<option value="__new" ${G.course?'':'selected'}>➕ Tạo khoá mới: ${esc(G.nm||I.code||'Khoá cabin')}${G.hang?' · '+G.hang:''}${I.kg?' · KG '+fmt(I.kg):''}${I.bg?' – BG '+fmt(I.bg):''}</option>`:''}${opts}<option value="" ${!G.course&&!canNew?'selected':''}>— Không gán khoá —</option></select>`,true)}</div>
+   <p class="small muted" style="margin-bottom:0">${G.course?`Đã tự nhận khoá <b>${esc(G.course.name)}</b> theo ngày khai giảng / bế giảng / tên khoá / học viên trùng. `:''}Giờ dạng <b>02:00:48</b> tính là Máy 1, dạng <b>02h11p</b> tính là Máy 2. Học viên đã có sẽ được lọc trùng theo Mã học viên (hoặc họ tên + ngày sinh): người chưa đạt được cập nhật số liệu mới, người đã đạt giữ nguyên.</p>`,
+   onOk:()=>{const unk=P.map((p,i)=>{const e=document.getElementById('cab_unk'+i);return e?e.value:p.def});let cid=$v('cab_c');
+     if(cid==='__new'){const kg=I.kg||TODAY,hang=G.hang||'B';const c={id:'c'+uid(),name:G.nm||I.code||'Khoá cabin',hang,khaiGiang:kg,beGiang:I.bg||addDays(kg,(DEFAULT_REQ[hang]||DEFAULT_REQ.B).days),bc1Sent:'',bc1No:'',step:1,tasks:{},note:'Tạo từ file cabin'+(I.code?' (mã khoá '+I.code+')':'')};const fc=P.map(p=>(String(p.file).match(/\d{5}K\d{2}[A-Za-z]+\d+/)||[''])[0]).find(Boolean);if(fc)c.code=fc.toUpperCase();
+       c.plan=suggestPlan(c.khaiGiang,c.beGiang);c.planAuto=true;S.courses.push(c);cid=c.id;autoAdvance(true)}
+     setTimeout(()=>cabApply(P,cid,unk),S.settings.anim?320:30)}})}
+function cabFind(r,cid){if(r.ma){const x=S.cab.find(c=>c.ma===r.ma);if(x)return x}const n=norm(r.name);
+  return S.cab.find(c=>norm(c.name)===n&&(!r.dob||!c.dob||c.dob===r.dob)&&(!r.ma||!c.ma)&&(!cid||!c.courseId||c.courseId===cid))||null}
+function cabLink(rec){if(rec.studentId&&student(rec.studentId))return;rec.studentId='';const n=norm(rec.name);
+  const L=S.students.filter(s=>norm(s.name)===n&&(!rec.dob||!s.dob||s.dob===rec.dob));const inC=L.filter(s=>s.courseId===rec.courseId);
+  const s=inC.length===1?inC[0]:L.length===1?L[0]:null;if(s){rec.studentId=s.id;if(!rec.courseId)rec.courseId=s.courseId}}
+/* học viên thêm vào khoá sau khi đã nhập file cabin: tự khớp lại theo họ tên + ngày sinh */
+function cabAutoLink(){if(DB.readOnly)return 0;let n=0;(S.cab||[]).forEach(r=>{if(r.studentId&&student(r.studentId))return;const o=r.studentId;cabLink(r);if(r.studentId&&r.studentId!==o)n++});if(n){cabDirty();save()}return n}
+function cabApply(P,cid,unk){S.cab=S.cab||[];const st={add:0,upd:0,same:0,kept:0,more:0},now=cabNow(),ch=[];
+  /* trong cùng lần nhập: 1 người + 1 máy chỉ lấy 1 dòng tốt nhất */
+  const best=new Map();P.forEach((p,pi)=>p.rows.forEach(r=>{const m=r.m||unk[pi]||'m1',k=(r.ma||norm(r.name)+'|'+r.dob)+'#'+m,o=best.get(k);
+    if(!o||(r.ok&&!o.r.ok)||(r.ok===o.r.ok&&r.mins>o.r.mins))best.set(k,{r,m,file:p.file})}));
+  best.forEach(({r,m,file})=>{let rec=cabFind(r,cid);const v={t:r.t,mins:r.mins,nd:r.nd,note:r.note,ok:r.ok,file,at:now,stt:r.stt};if(Object.keys(r.x).length)v.x=r.x;
+    if(!rec){rec={id:uid(),ma:r.ma,name:r.name,dob:r.dob,courseId:cid||'',src:{[m]:v},man:{},at:now};S.cab.push(rec);st.add++;ch.push([rec,'Thêm mới'])}
+    else{const p=rec.src[m];if(!rec.ma&&r.ma)rec.ma=r.ma;if(!rec.dob&&r.dob)rec.dob=r.dob;if(!rec.courseId&&cid)rec.courseId=cid;
+      if(!p){rec.src[m]=v;rec.at=now;st.more++;ch.push([rec,'Bổ sung '+CAB_M[m]])}
+      else if(p.ok&&!r.ok){st.kept++}
+      else if(p.t===v.t&&p.nd===v.nd&&p.note===v.note){st.same++}
+      else{rec.src[m]=v;rec.at=now;st.upd++;ch.push([rec,'Cập nhật '+CAB_M[m]+(r.ok&&!p.ok?' → đạt':'')])}}
+    cabLink(rec)});
+  cabDirty();save();renderPage();
+  openModal({title:'Kết quả nhập file cabin',wide:true,body:`<div class="row mb" style="flex-wrap:wrap;gap:.5rem"><span class="badge b-ok">Thêm mới ${st.add}</span><span class="badge b-info">Bổ sung máy khác ${st.more}</span><span class="badge b-acc">Cập nhật ${st.upd}</span><span class="badge">Trùng, không đổi ${st.same}</span><span class="badge b-warn">Giữ nguyên vì đã đạt ${st.kept}</span></div>
+   ${ch.length?`<div class="table-wrap" style="max-height:50vh"><table><thead><tr><th>Họ và tên</th><th>Mã học viên</th><th>Thay đổi</th><th>Kết quả chung</th></tr></thead><tbody>${ch.map(([r,t])=>{const e=cabEff(r);return `<tr><td>${esc(r.name)}</td><td class="small">${esc(r.ma)}</td><td class="small">${esc(t)}</td><td>${e.ok?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-warn">Chưa đạt</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Không có thay đổi — dữ liệu trong file đã có sẵn.</div>'}`,footer:`<div class="modal-f"><button class="btn btn-primary" onclick="closeModal()">Xong</button></div>`})}
+
+/* ---------- số liệu hiệu lực của 1 học viên ---------- */
+function cabEff(rec){const E=Object.entries(rec.src||{}).map(([m,v])=>({m,...v})),M=rec.man||{};
+  const okE=E.filter(e=>e.ok).sort((a,b)=>b.mins-a.mins),all=E.slice().sort((a,b)=>b.mins-a.mins||String(b.at).localeCompare(String(a.at)));
+  const b=okE[0]||all[0]||{},has=k=>Object.prototype.hasOwnProperty.call(M,k);
+  const ok=has('ok')?!!M.ok:okE.length>0;
+  return{name:has('name')?M.name:rec.name,ma:has('ma')?M.ma:rec.ma,dob:has('dob')?M.dob:rec.dob,t:has('t')?M.t:(b.t||''),mins:has('t')?cabTimeMin(M.t):(b.mins||0),
+    nd:has('nd')?M.nd:(b.nd??''),note:has('note')?M.note:(b.note||''),x:b.x||{},ok,autoOk:okE.length>0,manOk:has('ok'),best:b.m||'',E,
+    diff:E.length>1&&E.some(e=>e.ok)&&E.some(e=>!e.ok),edited:Object.keys(M).length>0}}
+function cabExtraCols(){const s=new Set();(S.cab||[]).forEach(r=>Object.values(r.src||{}).forEach(v=>Object.keys(v.x||{}).forEach(k=>s.add(k))));return[...s].map(h=>({k:'x:'+h,h}))}
+function cabView(){const all=[...CABC,...cabExtraCols()],keys=all.map(c=>c.k);let ord=(S.settings.cabCols||[]).filter(k=>keys.includes(k));
+  keys.forEach(k=>{if(!ord.includes(k)){const i=keys.indexOf(k);const prev=keys.slice(0,i).reverse().find(p=>ord.includes(p));ord.splice(prev?ord.indexOf(prev)+1:0,0,k)}});
+  return{all,order:ord.map(k=>all.find(c=>c.k===k)),hide:S.settings.cabHide||CAB_DEF_HIDE}}
+function setCabView(o,h){S.settings.cabCols=o;S.settings.cabHide=h;savePrefs()}
+function cabText(rec,e,k,i){if(k.startsWith('x:'))return String(e.x[k.slice(2)]??'');
+  switch(k){case 'stt':return String(i+1);case 'dob':return e.dob?fmt(e.dob):'';case 'kq':return e.ok?'Đạt':'Chưa đạt';
+    case 'm1':case 'm2':{const v=rec.src[k];return v?(v.ok?'Đạt':'Chưa đạt')+' · '+v.t:''}
+    case 'by':return e.edited?'Sửa tay':(CAB_M[e.best]||'');case 'course':return (course(rec.courseId)||{}).name||'';
+    case 'student':{const s=rec.studentId&&student(rec.studentId);return s?s.name:''}case 'at':return rec.at||'';default:return String(e[k]??'')}}
+function cabCell(rec,e,k,i){const M=rec.man||{},man=Object.prototype.hasOwnProperty.call(M,k)?' <span class="badge b-info" title="Đã sửa tay">tay</span>':'';
+  switch(k){case 'name':return `<a class="link" onclick="cabEdit('${rec.id}')">${esc(e.name)}</a>${man}`;
+    case 'kq':return (e.ok?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-warn">Chưa đạt</span>')+(e.manOk?' <span class="badge b-info">tay</span>':'')+(e.diff&&!e.manOk?' <span class="small muted" title="Một máy đạt, máy kia chưa">1 máy đạt</span>':'');
+    case 'm1':case 'm2':{const v=rec.src[k];return v?`<span class="badge ${v.ok?'b-ok':'b-warn'}">${v.ok?'Đạt':'Chưa'}</span> <span class="small">${esc(v.t)} · ${esc(v.nd)} ND</span>`:'<span class="muted small">—</span>'}
+    case 'note':return `<span class="${e.ok?'':'muted'}">${esc(e.note)}</span>${man}`;
+    case 'student':{const s=rec.studentId&&student(rec.studentId);return s?`<a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a>`:`<a class="link small" onclick="cabEdit('${rec.id}')" style="color:var(--warn)">Chưa khớp – chọn</a>`}
+    case 'by':return e.edited?'<span class="badge b-info">Sửa tay</span>':`<span class="small">${esc(CAB_M[e.best]||'—')}</span>`;
+    default:return esc(cabText(rec,e,k,i))+man}}
+function cabRows(){const q=UI.q;let L=(S.cab||[]).filter(r=>!CR.courses.length||CR.courses.includes(r.courseId)).map(r=>({r,e:cabEff(r)}));
+  if(q)L=L.filter(({r,e})=>qmatch(q,e.name,e.ma,fmt(e.dob),(course(r.courseId)||{}).name,e.note));
+  return L.sort((a,b)=>((course(a.r.courseId)||{}).name||'').localeCompare((course(b.r.courseId)||{}).name||'','vi',{numeric:true})||givenKey(a.e.name).localeCompare(givenKey(b.e.name),'vi',{sensitivity:'base'}))}
+const CAB_F=[['all','Tất cả',()=>1],['ok','Đạt',x=>x.e.ok],['no','Chưa đạt',x=>!x.e.ok],['diff','1 máy đạt – máy kia chưa',x=>x.e.diff],['man','Đã sửa tay',x=>x.e.edited],['unl','Chưa khớp học viên',x=>!x.r.studentId]];
+function cabPanel(){cabAutoLink();const all=cabRows(),f=CAB_F.find(x=>x[0]===CU.f)||CAB_F[0],L=all.filter(f[2]),V=cabView(),cols=V.order.filter(c=>!V.hide.includes(c.k));
+  const inC=CR.courses.length?S.students.filter(s=>CR.courses.includes(s.courseId)):[],noData=inC.filter(s=>!cabOfS(s)).length;
+  return `<div class="card"><div class="card-h" style="flex-wrap:wrap;gap:.5rem"><h3>Duyệt Cabin</h3>
+   <span class="sub">Nhập file của 2 máy; đạt ở 1 máy là đạt. Kết quả dùng cho phần III. Tiến độ đào tạo.</span><span class="spacer"></span>
+   <button class="btn" onclick="cabColsModal()">${ic('gear')} Cột hiển thị</button><button class="btn" onclick="cabExportView()">${ic('download')} Xuất bảng đang xem</button>
+   <button class="btn" onclick="cabExportForm()">${ic('download')} Xuất theo mẫu chuẩn</button><button class="btn btn-primary" onclick="cabPick()">${ic('upload')} Nhập file cabin</button></div>
+   <div class="row mb" style="flex-wrap:wrap;gap:.4rem">${CAB_F.map(([k,l,fn])=>`<button class="btn btn-sm ${CU.f===k?'btn-primary':''}" onclick="CU.f='${k}';renderPage()">${l} <span class="badge" style="margin-left:.3rem">${all.filter(fn).length}</span></button>`).join('')}
+   ${CR.courses.length&&noData?`<span class="small muted" style="align-self:center;margin-left:.4rem">· ${noData} học viên của khoá đang lọc chưa có trong file cabin</span>`:''}</div>
+   ${(S.cab||[]).length?`<div class="table-wrap" style="max-height:66vh"><table><thead><tr>${cols.map(c=>`<th class="nowrap" draggable="true" data-k="${esc(c.k)}" ondragstart="CU.drag=this.dataset.k" ondragover="event.preventDefault()" ondrop="event.preventDefault();cabDrop(this.dataset.k)" style="cursor:grab" title="Kéo để đổi vị trí cột">${esc(c.h)}</th>`).join('')}<th></th></tr></thead><tbody>
+   ${L.slice(0,CU.limit).map(({r,e},i)=>`<tr>${cols.map(c=>`<td class="${['name','ma','t','kq','m1','m2','student','course','dob'].includes(c.k)?'nowrap':''}">${cabCell(r,e,c.k,i)}</td>`).join('')}<td class="nowrap"><button class="btn btn-sm btn-icon btn-ghost" title="Sửa" onclick="cabEdit('${r.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá" onclick="cabDel('${r.id}')">${ic('trash')}</button></td></tr>`).join('')||`<tr><td colspan="${cols.length+1}"><div class="empty">Không có học viên phù hợp.</div></td></tr>`}
+   </tbody></table></div>${L.length>CU.limit?`<div class="row mt" style="justify-content:center"><button class="btn" onclick="CU.limit+=300;renderPage()">Hiện thêm · còn ${L.length-CU.limit}</button></div>`:''}`
+   :`<div class="empty">Chưa có dữ liệu cabin. Bấm <b>Nhập file cabin</b> và chọn file Excel xuất từ máy 1, máy 2 (có thể chọn nhiều file cùng lúc).</div>`}</div>`}
+function cabDrop(t){const k=CU.drag;CU.drag=null;if(!k||k===t)return;const V=cabView(),o=V.order.map(c=>c.k).filter(x=>x!==k);o.splice(o.indexOf(t),0,k);setCabView(o,V.hide);renderPage()}
+function cabDel(id){const r=S.cab.find(x=>x.id===id);confirmBox(`Xoá dữ liệu cabin của <b>${esc(r.name)}</b>?`,()=>{S.cab=S.cab.filter(x=>x.id!==id);cabDirty();save();renderPage()})}
+
+/* ---------- sửa tay ---------- */
+function cabEdit(id){const r=S.cab.find(x=>x.id===id),e=cabEff(r),M=r.man||{};
+  const studs=S.students.filter(s=>!r.courseId||s.courseId===r.courseId).sort((a,b)=>givenKey(a.name).localeCompare(givenKey(b.name),'vi'));
+  openModal({title:'Cabin – '+esc(e.name),wide:true,body:`
+   <div class="table-wrap mb"><table><thead><tr><th>Máy</th><th>Tổng thời gian</th><th>Số nội dung</th><th>Ghi chú trong file</th><th>File</th><th>Nhập lúc</th></tr></thead><tbody>
+   ${['m1','m2'].map(m=>{const v=r.src[m];return v?`<tr><td><b>${CAB_M[m]}</b>${e.best===m&&!e.edited?' <span class="badge b-acc">đang dùng</span>':''}</td><td>${esc(v.t)}</td><td>${esc(v.nd)}</td><td><span class="badge ${v.ok?'b-ok':'b-warn'}">${esc(v.note||'—')}</span></td><td class="small">${esc(v.file||'')}</td><td class="small nowrap">${esc(v.at||'')}</td></tr>`:`<tr><td><b>${CAB_M[m]}</b></td><td colspan="5" class="muted small">Chưa có trong file nào</td></tr>`}).join('')}</tbody></table></div>
+   <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    ${field('Họ và tên',inp('cb_name',e.name))}${field('Mã học viên',inp('cb_ma',e.ma))}${field('Ngày sinh',inp('cb_dob',e.dob,'date'))}
+    ${field('Tổng thời gian đào tạo',inp('cb_t',e.t,'text','placeholder="VD: 02h11p hoặc 02:00:48"'))}${field('Tổng số nội dung đào tạo',inp('cb_nd',e.nd))}${field('Ghi chú',inp('cb_note',e.note))}
+    ${field('Kết quả chung',sel('cb_ok',[['auto','Tự động theo file ('+(e.autoOk?'Đạt':'Chưa đạt')+')'],['1','Đạt (sửa tay)'],['0','Chưa đạt (sửa tay)']],e.manOk?(M.ok?'1':'0'):'auto'))}
+    ${field('Khoá',sel('cb_c',[['','— Không gán —'],...[...S.courses].sort((a,b)=>String(b.khaiGiang).localeCompare(String(a.khaiGiang))).map(c=>[c.id,c.name])],r.courseId))}
+    ${field('Học viên trong hệ thống',sel('cb_s',[['','— Chưa khớp —'],...studs.map(s=>[s.id,s.name+(s.dob?' · '+fmt(s.dob):'')])],r.studentId||''))}</div>
+   <p class="small muted" style="margin-bottom:0">Ô nào bạn sửa khác số liệu trong file sẽ được ghi là <b>sửa tay</b> và luôn được ưu tiên, kể cả khi nhập file mới.${e.edited?' <a class="link" onclick="cabUnman(\''+r.id+'\')">Bỏ toàn bộ sửa tay, quay về số liệu file</a>':''}</p>`,
+   onOk:()=>{const base=cabEff({...r,man:{}}),nm={},val={name:$v('cb_name'),ma:$v('cb_ma'),dob:$v('cb_dob'),t:$v('cb_t'),nd:$v('cb_nd'),note:$v('cb_note')};
+     if(!val.name){toast('Nhập họ và tên','warn');return false}
+     for(const k in val){if(String(val[k])!==String(base[k]??''))nm[k]=val[k]}
+     const ok=$v('cb_ok');if(ok!=='auto')nm.ok=ok==='1';r.man=nm;r.courseId=$v('cb_c');r.studentId=$v('cb_s');r.at=cabNow();cabDirty();save();renderPage()}})}
+function cabUnman(id){const r=S.cab.find(x=>x.id===id);r.man={};cabDirty();save();closeModal();renderPage();toast('Đã quay về số liệu trong file','ok')}
+
+/* ---------- cột hiển thị ---------- */
+function cabColsModal(){openModal({title:'Cột hiển thị – Cabin',body:`<div id="cabColsBody">${cabColsBody()}</div>`,footer:`<div class="modal-f"><button class="btn btn-ghost" onclick="setCabView(CABC.map(c=>c.k),CAB_DEF_HIDE.slice());cabColsRefresh()">Mặc định</button><span class="spacer"></span><button class="btn btn-primary" onclick="closeModal()">Xong</button></div>`})}
+function cabColsBody(){const V=cabView();
+  return `<p class="small muted" style="margin-top:0">Bỏ chọn để ẩn cột. Kéo thả (ở đây hoặc trên tiêu đề bảng) hoặc dùng mũi tên để đổi thứ tự. Cột có nhãn <b>từ file</b> là cột có trong file Excel cabin.</p>
+  <div class="row mb"><button class="btn btn-sm" onclick="setCabView(cabView().order.map(c=>c.k),[]);cabColsRefresh()">Hiện tất cả</button></div>
+  ${V.order.map((c,i)=>`<div class="list-item colrow" draggable="true" data-k="${esc(c.k)}" ondragstart="CU.drag=this.dataset.k" ondragover="event.preventDefault()" ondrop="event.preventDefault();cabDrop(this.dataset.k);cabColsRefresh()" style="padding:.4rem .3rem;cursor:grab">
+   <span class="muted" style="width:1rem;text-align:center">⋮⋮</span><label class="row" style="flex:1;gap:.5rem;cursor:pointer"><input type="checkbox" ${V.hide.includes(c.k)?'':'checked'} onchange="cabColToggle('${esc(c.k)}')"> ${esc(c.h)} ${c.sys?'<span class="badge b-info">từ hệ thống</span>':'<span class="badge">từ file</span>'}</label>
+   <button class="btn btn-sm btn-icon btn-ghost" ${i?'':'disabled'} onclick="cabColMove('${esc(c.k)}',-1)">▲</button><button class="btn btn-sm btn-icon btn-ghost" ${i<V.order.length-1?'':'disabled'} onclick="cabColMove('${esc(c.k)}',1)">▼</button></div>`).join('')}`}
+function cabColsRefresh(){const b=document.getElementById('cabColsBody');if(b)b.innerHTML=cabColsBody();renderPage()}
+function cabColToggle(k){const V=cabView();setCabView(V.order.map(c=>c.k),V.hide.includes(k)?V.hide.filter(x=>x!==k):[...V.hide,k]);cabColsRefresh()}
+function cabColMove(k,d){const V=cabView(),o=V.order.map(c=>c.k),i=o.indexOf(k),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];setCabView(o,V.hide);cabColsRefresh()}
+
+/* ---------- xuất Excel ---------- */
+function cabExportView(){const f=CAB_F.find(x=>x[0]===CU.f)||CAB_F[0],L=cabRows().filter(f[2]),V=cabView(),cols=V.order.filter(c=>!V.hide.includes(c.k));if(!L.length){toast('Không có dòng nào để xuất','warn');return}
+  writeXlsx([['Cabin',[cols.map(c=>c.h),...L.map(({r,e},i)=>cols.map(c=>cabText(r,e,c.k,i)))],cols.map(c=>c.k==='name'?28:c.k==='ma'?24:c.k==='note'?24:14)]],`Cabin_BangLoc_${TODAY}.xlsx`)}
+function cabExportForm(){const ids=[...new Set((S.cab||[]).map(r=>r.courseId))];if(!ids.length){toast('Chưa có dữ liệu cabin','warn');return}
+  const cs=S.courses.filter(c=>ids.includes(c.id)).sort((a,b)=>String(b.khaiGiang).localeCompare(String(a.khaiGiang)));const def=CR.courses.find(id=>ids.includes(id))||(cs[0]||{}).id||'';
+  const optC=[...cs.map(c=>[c.id,c.name+' · KG '+fmt(c.khaiGiang)]),...(ids.includes('')?[['','(Chưa gán khoá)']]:[])];
+  openModal({title:'Xuất theo mẫu chuẩn (báo cáo cabin)',ok:'Xuất Excel',body:`<div class="form-grid">
+   ${field('Khoá',sel('cx_c',optC,def,'onchange="cabFormFill()"'),true)}
+   ${field('Tên khoá trên tiêu đề',inp('cx_n',''))}${field('Nơi lập (dòng ký cuối trang)',inp('cx_p','Tp.Hồ Chí Minh'))}
+   ${field('Ngày khai giảng',inp('cx_kg','','date'))}${field('Ngày bế giảng',inp('cx_bg','','date'))}
+   ${field('Danh sách',sel('cx_w',[['both','Cả 2 sheet: Đủ điều kiện + Chưa đủ điều kiện'],['ok','Chỉ người đã đạt'],['no','Chỉ người chưa đạt']],'both'),true)}
+   ${field('Tổng thời gian',sel('cx_t',[['raw','Giữ nguyên như file của từng máy'],['hm','Đồng nhất dạng 02h11p']],'raw'),true)}</div>
+   <p class="small muted" style="margin-bottom:0">Tên khoá, ngày khai giảng và bế giảng lấy từ khoá học (Báo cáo 1); sửa ở đây chỉ áp dụng cho file xuất. Bố cục, font Times New Roman, viền, độ rộng cột giữ như file mẫu chuẩn.</p>`,
+   onOk:()=>{const cid=$v('cx_c'),w=$v('cx_w'),hm=$v('cx_t')==='hm',meta={name:$v('cx_n'),kg:$v('cx_kg'),bg:$v('cx_bg'),place:$v('cx_p')||'Tp.Hồ Chí Minh'};
+     const L=(S.cab||[]).filter(r=>r.courseId===cid).map(r=>({r,e:cabEff(r)})).sort((a,b)=>givenKey(a.e.name).localeCompare(givenKey(b.e.name),'vi',{sensitivity:'base'}));
+     const sh=[];if(w!=='no')sh.push(['Sheet1',L.filter(x=>x.e.ok)]);if(w!=='ok')sh.push(['Chưa đủ điều kiện',L.filter(x=>!x.e.ok)]);
+     if(!sh.some(s=>s[1].length)){toast('Khoá này không có học viên phù hợp','warn');return false}
+     cabWriteForm(sh,meta,hm)}});setTimeout(cabFormFill,80)}
+function cabFormFill(){const c=course($v('cx_c'))||{};const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||''};set('cx_n',c.name);set('cx_kg',c.khaiGiang);set('cx_bg',c.beGiang)}
+function cabWriteForm(sheets,meta,hm){if(typeof XLSX==='undefined'){toast('Chưa tải được thư viện Excel (cần Internet).','bad');return}
+  const wb=XLSX.utils.book_new(),enc=XLSX.utils.encode_cell,TNR='Times New Roman',BD={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};
+  const st=(sz,b,h,v,wrap,border,it)=>({font:{name:TNR,sz,bold:!!b,italic:!!it},alignment:{horizontal:h,vertical:v,wrapText:!!wrap},...(border?{border:BD}:{})});
+  const yr=TODAY.slice(0,4);
+  sheets.forEach(([name,rows])=>{const ws={},put=(r,c,v,s,num)=>{ws[enc({r,c})]=num?{t:'n',v,s}:{t:'s',v:String(v??''),s}};
+    put(0,0,'TRUNG TÂM GDNN LÁI XE THÁI BÌNH',st(12,1,'center','center'));put(0,3,'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',st(12,1,'center','top'));
+    put(1,0,'BAN ĐÀO TẠO',st(12,0,'center','top'));put(1,3,'Độc lập - Tự do - Hạnh phúc',st(12,1,'center','top'));
+    put(3,0,`BÁO CÁO KẾT QUẢ ĐÀO TẠO LÁI XE TRÊN CABIN HỌC LÁI XE\n Ô TÔ CỦA KHÓA HỌC ${meta.name}${meta.kg||meta.bg?` (${meta.kg?fmt(meta.kg):'...'} - ${meta.bg?fmt(meta.bg):'...'})`:''}`,st(16,1,'center',undefined,1));
+    put(6,0,'I. Thông tin quá trình đào tạo',st(16,1,'left',undefined,1));
+    ['STT','Họ và tên','Mã học viên','Ngày sinh','Tổng thời gian đào tạo','Tổng số nội dung đào tạo (Theo QCVN 106:2020/\nBGTVT)','Ghi chú (Đáp ứng hoặc không đáp ứng)'].forEach((h,j)=>put(8,j,h,st(13,1,'center','center',j>=4,1)));
+    rows.forEach(({r,e},i)=>{const R=9+i;put(R,0,i+1,st(12,0,'center','center',1,1),1);put(R,1,e.name,st(13,0,'left','center',1,1));put(R,2,e.ma,st(13,0,'center','center',1,1));
+      put(R,3,e.dob?fmt(e.dob):'',st(13,0,'center','center',1,1));put(R,4,hm&&e.mins?cabHM(e.mins):e.t,st(13,0,'center','center',1,1));put(R,5,e.nd,st(13,0,'center','center',1,1));
+      put(R,6,(r.man||{}).note!=null?e.note:(e.ok?'Đáp ứng':'Không đáp ứng'),st(13,0,'center','center',1,1))});
+    const F=9+rows.length;put(F,3,`${meta.place}, ngày     tháng      năm ${yr}`,st(14,0,'center','center',0,0,1));put(F+1,3,'NGƯỜI LẬP BẢNG',st(13,1,'center','center'));
+    ws['!merges']=['A1:C1','D1:G1','A2:C2','D2:G2','A4:G4','A5:G5','C6:G6','A7:G7',`D${F+1}:G${F+1}`,`D${F+2}:G${F+2}`].map(x=>XLSX.utils.decode_range(x));
+    ws['!cols']=[6.57,38,35.43,16,14.71,14.57,15.57,21.86].map(w=>({width:w}));
+    const hr=[null,null,14.25,39.75,21,12.75,17.25,11.25,106.5];ws['!rows']=[...hr.map(h=>h?{hpt:h}:{}),...rows.map(()=>({hpt:27.75})),{hpt:21},{hpt:21}];
+    ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:F+1,c:7}});ws['!margins']={left:0.42,right:0.16,top:0.17,bottom:0.27,header:0.17,footer:0.05};
+    XLSX.utils.book_append_sheet(wb,ws,name)});
+  const tag=sheets.length>1?'':sheets[0][0]==='Sheet1'?'_DuDieuKien':'_ChuaDuDieuKien';
+  offerFile(`BaoCaoKhoaHoc_${String(meta.name||'Cabin').replace(/[^\w.-]+/g,'_')}${tag}.xlsx`,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true})]))}
 
 /* ===================== SCHEDULE ===================== */
 function pgSchedule(){
@@ -1865,6 +2083,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [20,'2026-12-05','Duyệt Cabin: nhập file báo cáo cabin của 2 máy, tự gộp người đạt (đạt ở 1 máy là đạt), lọc trùng và cập nhật người chưa đạt khi nhập file mới, sửa tay, ẩn/hiện và đổi vị trí cột, xuất đúng mẫu báo cáo chuẩn (Đủ / Chưa đủ điều kiện); liên kết phần III. Tiến độ đào tạo'],
  [19,'2026-12-03','Đọc mã đơn vị hành chính trong BC1 (34 tỉnh, 3.321 phường/xã sau sắp xếp 2025): tự ghép địa chỉ đầy đủ phường/xã, tỉnh; tra cứu mã trong Cài đặt; mẫu biểu thêm mã {phuong_xa} {tinh_thanh} {ma_dvhc}'],
  [18,'2026-12-03','Sửa lỗi "Không tải được dữ liệu (unavailable)" trên Cloudflare: máy chủ trả dữ liệu theo từng trang nhỏ, không vượt giới hạn; chỉ báo lỗi một lần và tự kết nối lại'],
  [17,'2026-12-03','Mẫu biểu in: tải file mẫu Word/Excel có mã {…}, phần mềm điền dữ liệu khoá / học viên / kỳ sát hạch và xuất đúng mẫu'],
@@ -2062,7 +2281,7 @@ async function sampleXlsx(sc){try{await needLib('xlsx')}catch(e){toast(e.message
   sp.cols.forEach((c,i)=>ws.getColumn(i+1).width=[6,10,26,14,10,30,16][i]||16);if(!sp.list)ws.getColumn(1).width=80;
   offerFile(`ViDu_MauBieu_${{khoa:'KhoaHoc',hv:'HocVien',ky:'KySatHach'}[sc]}.xlsx`,new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 
-function restore(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(d.v!==1||!d.courses)throw 0;const pr=S.settings;['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=d[k]||[]);if(d.bc1files)S.bc1files=d.bc1files;if(d.forms)S.forms=d.forms;if(d.dat)S.dat={cfg:Object.assign(DAT_DEF(),d.dat.cfg||{}),files:d.dat.files||[],sess:d.dat.sess||[]};S.settings=Object.assign({},pr,{req:Object.assign({},DEFAULT_REQ,(d.settings||{}).req||{})});save();applySettings();renderPage();toast('Khôi phục thành công','ok')}catch(_){toast('File sao lưu không hợp lệ','bad')}};r.readAsText(i.files[0])};i.click()}
+function restore(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(d.v!==1||!d.courses)throw 0;const pr=S.settings;['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=d[k]||[]);if(d.bc1files)S.bc1files=d.bc1files;if(d.forms)S.forms=d.forms;if(d.dat)S.dat={cfg:Object.assign(DAT_DEF(),d.dat.cfg||{}),files:d.dat.files||[],sess:d.dat.sess||[]};S.cab=d.cab||[];cabDirty();S.settings=Object.assign({},pr,{req:Object.assign({},DEFAULT_REQ,(d.settings||{}).req||{})});save();applySettings();renderPage();toast('Khôi phục thành công','ok')}catch(_){toast('File sao lưu không hợp lệ','bad')}};r.readAsText(i.files[0])};i.click()}
 
 /* ===================== WIP ===================== */
 function pgWip(name,icon){return `<div class="card wip-hero"><div class="big">${ic('tool')}</div><h2 style="margin:.2rem 0">${name}</h2><p class="muted">Phân hệ đang được phát triển. Trước mắt hệ thống tập trung vào <b>Phòng Đào tạo</b>.</p><a class="btn btn-primary mt" href="#process">${ic('grad')} Tới Phòng Đào tạo</a></div>`}
