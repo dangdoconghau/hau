@@ -1,0 +1,95 @@
+# Nhật ký cập nhật – TB Đào tạo
+
+Ghi lại các thay đổi của phần mềm bằng lời dễ hiểu. Bản mới nhất ở trên cùng. Danh sách đầy đủ, có cả các bản cũ, xem trong phần mềm ở **Cài đặt → Phiên bản**.
+
+Trang web: https://hau.dangconghauu.workers.dev
+
+---
+
+## v23 – 07/12/2026: Rà soát toàn bộ thao tác, sửa khoảng 45 lỗi
+
+Đội AI rà soát toàn bộ trang web gồm 2 người kiểm thử, 1 người soát code và 1 lập trình viên sửa 4 đợt. Sau mỗi đợt đều soát và thử lại; lần thử cuối đạt 10/10.
+
+> **Quan trọng khi cập nhật:** bản này đổi cách lưu danh sách học viên. Sau khi cập nhật, **mọi người cần tải lại trang trên tất cả các máy**, kể cả tab đang mở trên điện thoại, để không còn máy nào chạy bản cũ.
+
+### Bảo vệ dữ liệu
+- **Khôi phục từ file sao lưu:** trước khi ghi đè, phần mềm hiện số khoá, học viên, kỳ sát hạch, cabin có trong file để bạn xác nhận. Phần mềm **tự tải bản sao lưu dữ liệu hiện tại** trước khi ghi đè; nếu không tải được thì hỏi lại.
+- **Xoá khoá học:** xoá luôn học viên, lịch DAT và dữ liệu cabin của khoá. **Kết quả sát hạch vẫn giữ** để tra cứu, chỉ bỏ liên kết. Hộp xác nhận ghi rõ số lượng sẽ xoá.
+- **Xoá học viên:** hộp xác nhận nêu số buổi học, kết quả thi và cabin liên quan.
+- **Nhập lại BC1 bằng Excel** hoặc **nhập lại kết quả sát hạch** không còn nhân đôi học viên hay dòng kết quả. Phần đã ghép tay được giữ nguyên.
+- **Số CCCD** đọc từ Excel giữ đúng số 0 ở đầu.
+- **Gỡ được ghép nhầm:** chọn "— Chưa ghép —" thì phần mềm không tự ghép lại nữa.
+- **Sửa kết quả kỳ thi cũ** không làm học viên đã đỗ kỳ sau bị quay về bước "Thi lại".
+- Nút **"Tạo dữ liệu mẫu"** và **"Xoá dữ liệu"** luôn hỏi lại và nói rõ những gì sẽ mất. "Xoá dữ liệu" giữ lại giáo viên, xe và danh sách xe DAT.
+- Khi đang sửa mà người khác vừa thay đổi hoặc xoá đúng bản ghi đó, phần mềm báo "Dữ liệu đã thay đổi, mở lại để sửa" thay vì lưu nhầm.
+
+### Kiểm tra khi nhập liệu
+- **Ngày tháng:** chặn ngày không có thật hoặc năm sai (ví dụ năm 20277). Chặn ngày bế giảng trước ngày khai giảng. Các mốc kế hoạch đào tạo phải nằm trong khoá học. Kỳ sát hạch bắt buộc có ngày.
+- **Thêm học viên:**
+  - CCCD phải đủ 12 số (hoặc 9 số CMND cũ).
+  - Ngày sinh không được ở tương lai.
+  - Các ô số không nhận số âm.
+  - **Nếu trùng** mã học viên, CCCD hoặc họ tên + ngày sinh với người đã có, phần mềm hiện hộp hỏi với 2 nút **"Mở hồ sơ cũ"** hoặc **"Vẫn thêm"** (ví dụ khi học viên học lại ở khoá khác).
+  - Đổi khoá thì bước quy trình tự theo khoá mới.
+- **Lịch DAT:**
+  - Bắt buộc có giờ bắt đầu và giờ kết thúc; giờ kết thúc phải sau giờ bắt đầu; km không âm.
+  - Đổi giờ sau khi đã xác nhận trùng lịch thì phần mềm cảnh báo lại.
+  - Bấm Lưu nhiều lần liên tiếp chỉ tạo 1 buổi.
+- **Giáo viên, xe:**
+  - Báo khi để trống tên hoặc biển số; chặn trùng biển số.
+  - Xoá giáo viên hoặc xe đang có lịch thì báo số buổi bị ảnh hưởng. Buổi học cũ hiện "(đã xoá)" thay vì tự đổi sang người hay xe khác.
+- **Báo cáo 1:**
+  - Ngày gửi để trống thì báo; ngày gửi bất thường thì hỏi lại.
+  - "Đặt lại: Chưa gửi" đưa khoá về bước 1.
+  - Nhập BC1 bằng file XML cũng kiểm tra ngày.
+- **Cabin:** ô "Tổng thời gian" chỉ nhận dạng 02h11p, 02:00:48 hoặc số phút. Khi nhập file, phần mềm không tự gán vào khoá khác hạng.
+- **Hộp hỏi lại:** bấm **Huỷ** (hoặc phím **Esc**) thì quay về form, còn nguyên dữ liệu đã gõ.
+
+### Tìm kiếm và tiện dùng
+- Tìm học viên chính xác hơn: gõ "Vũ Tiến" chỉ ra người có cả hai chữ trong họ tên, không ra người ở xã Vũ Thư.
+- Ô "Tìm khoá…" có nút ✕ để xoá nhanh. Bộ lọc ở trang Khoá học và trang Quy trình không còn dính vào nhau.
+- Ô chọn "Học viên trong hệ thống" có ô gõ để lọc nhanh.
+- Thêm thí sinh vào kỳ sát hạch: mặc định chỉ hiện học viên của các khoá dự thi; có công tắc "Hiện tất cả khoá".
+- Kết quả "Đạt sát hạch" hiện đúng ở phiếu thí sinh và ở ô tìm thí sinh (trước đây có chỗ hiện nhầm "Chưa thi").
+- Để tab mở qua đêm, sáng hôm sau phần mềm tự nhận ngày mới.
+
+### Điện thoại
+- Mọi hộp thoại vừa màn hình điện thoại, nút Lưu luôn thấy và bấm được.
+- Trang Cài đặt không còn bị tràn ngang.
+- Bảng lọc theo cột không tự đóng khi bàn phím điện thoại bật lên.
+
+### Lưu dữ liệu chung (đám mây)
+- Khi mất mạng hoặc lưu không được, góc trên hiện **"Chưa lưu được"** (màu đỏ). Có mạng lại thì lần lưu sau tự ghi tiếp.
+- Danh sách học viên của mỗi khoá được lưu thành nhiều phần nhỏ, nên khoá đông người (trên 100) vẫn lưu được an toàn.
+- Các trang chạy nhanh hơn khi có nhiều học viên.
+
+### Giới hạn còn lại và việc để sau
+- Nếu 2 người sửa 2 học viên **cùng một khoá vào đúng cùng một lúc**, sửa đổi của người lưu trước có thể bị mất. Khắc phục hẳn cần đổi cách lưu sang từng học viên riêng (việc lớn, làm đợt sau nếu cần).
+- Còn vài điểm nhỏ:
+  - Form nhập BC1 bằng XML chưa chặn ngày bế giảng trước khai giảng.
+  - Chữ xanh lá hơi nhạt ở giao diện sáng.
+  - Tiêu đề trang trên điện thoại bị cắt bớt khi hiện trạng thái lưu.
+- Chưa thử trên Cloudflare thật và điện thoại thật; đã thử bằng máy chủ giả lập trên máy.
+
+---
+
+## v22 – 06/12/2026: Ghép học viên thống nhất, sửa lỗi gõ tiếng Việt
+- Mọi mục (BC1, DAT, Cabin, Kỳ sát hạch) ghép học viên theo cùng một quy tắc: **mã học viên → CCCD → họ tên + ngày sinh**.
+  - Không ghép khi mã, CCCD hoặc ngày sinh mâu thuẫn, để tránh nhầm anh em sinh đôi hay người trùng tên.
+  - Trùng nhiều người thì đưa vào **"Cần xác nhận"** để chọn tay.
+- Sửa lỗi gõ tiếng Việt trên điện thoại trong các ô tìm kiếm (ví dụ "Tống" bị thành "TôgTôn").
+
+## v21 – 05/12/2026: 5 giao diện
+- Thêm 5 giao diện: Cực quang, Đại dương, Hoàng hôn, Neon, Tối giản.
+  - Mỗi giao diện có màu sắc và hiệu ứng chuyển động riêng, có cả bản tối và bản sáng.
+  - Chọn ở nút bảng màu trên thanh trên cùng hoặc trong Cài đặt. Chỉ đổi giao diện, dữ liệu giữ nguyên.
+
+## v20.1 – 05/12/2026
+- Duyệt Cabin: thay bộ lọc "1 máy đạt – máy kia chưa" bằng 2 nút **Máy 1** và **Máy 2**.
+
+## v20 – 05/12/2026: Duyệt Cabin
+- **Nhập file:** nhập file báo cáo cabin của 2 máy; đạt ở một máy là đạt.
+- **Nhập lại:** nhập file mới thì lọc trùng và cập nhật người chưa đạt, giữ nguyên người đã đạt.
+- **Chỉnh sửa:** sửa tay từng học viên; ẩn, hiện và đổi vị trí cột.
+- **Xuất file:** xuất đúng mẫu báo cáo chuẩn, gồm 2 danh sách Đủ / Chưa đủ điều kiện.
+- **Phiếu thí sinh:** kết quả dùng cho phần III. Tiến độ đào tạo.

@@ -158,6 +158,7 @@ Display preferences (theme, font size) are stored per user in `localStorage` (`_
   - A new feature gets the next whole number (`20`, `21`, …).
   - A small update or fix to the current feature (a label, a filter, a tweak) gets a point version written as a string: `'20.1'`, `'20.2'`, … The user asked for this.
 - **Commits:** messages follow the pattern `vN: <short Vietnamese summary>` (for example `v20.1: …`).
+- **User-facing change log:** `NHAT-KY-CAP-NHAT.md` is a plain-Vietnamese log for the user, newest version first. Add an entry with every release: what changed, what the user must do (for example reload every device), and known limits. The user asked for this. It is not served (`*.md` is in `.assetsignore`).
 - **Deploy:** pushing to `main` on GitHub (`dangdoconghau/hau`) makes Cloudflare Workers Builds redeploy automatically.
 - **claude.ai artifact:** the same `index.html` is also published as a claude.ai artifact. Republish it with the artifact tools, setting `base_version` to the live version.
 - **Git tags:** pushing tags is blocked (403).
