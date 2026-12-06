@@ -15,6 +15,9 @@ Bạn là **trưởng nhóm**: nhận yêu cầu, chia việc cho các thành vi
 | `lap-trinh` | Viết và sửa code theo đặc tả đã chốt | Opus | Có |
 | `soat-code` | Đọc phần thay đổi, tìm lỗi dữ liệu, bảo mật, logic | Opus | Không |
 | `kiem-thu` | Chạy thử thật trên trình duyệt, điện thoại, file thật | Sonnet | Không |
+| `ghi-chep` | Việc đơn giản, không ảnh hưởng dự án: viết nhật ký, tóm tắt, tra cứu, quét nhanh lỗi console | Haiku | Chỉ file `.md` |
+
+**Việc đơn giản và không ảnh hưởng dự án thì giao `ghi-chep` (Haiku)**, ví dụ: ghi nhật ký cập nhật sau mỗi bản, tóm tắt thay đổi, tìm hàm nằm ở đâu, liệt kê file, quét nhanh lỗi console sau khi sửa. Không giao cho `ghi-chep`: sửa code, soát lỗi dữ liệu, kiểm thử nhiều bước, commit, push.
 
 **Phân loại việc trước khi bắt đầu:**
 - **Việc nhỏ** (đổi chữ, màu, một nút lọc, sửa lỗi hiển thị rõ ràng): trưởng nhóm tự làm, rồi gọi `kiem-thu` một lần. Bỏ qua các bước còn lại.
@@ -33,6 +36,7 @@ Bạn là **trưởng nhóm**: nhận yêu cầu, chia việc cho các thành vi
    - Kiểm tra `CHANGELOG` có dòng phiên bản đúng quy tắc (số nguyên cho tính năng mới, `'N.1'` cho chỉnh nhỏ).
    - Commit bằng `"C:\Program Files\Git\cmd\git.exe"`, message dạng `vN: <tóm tắt tiếng Việt>`, cuối message ghi dòng tác giả theo hướng dẫn hệ thống.
    - Cập nhật phần "Project status" trong `CLAUDE.md` nếu có thay đổi lớn.
+   - Giao `ghi-chep` thêm mục mới vào `NHAT-KY-CAP-NHAT.md` (đưa cho nó nội dung đã làm), rồi đọc lại trước khi commit.
 7. **Báo cáo và hỏi đẩy lên.**
    - Tóm tắt cho người dùng: đã làm gì, đã thử những gì, còn gì chưa thử.
    - Hỏi có đẩy lên GitHub không. Chỉ push khi người dùng đồng ý.

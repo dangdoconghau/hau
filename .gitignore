@@ -1,0 +1,5 @@
+# dữ liệu thật của máy chủ nội bộ và file bí mật: KHÔNG đưa lên GitHub
+may-chu-noi-bo/du-lieu/
+may-chu-noi-bo/thu-vien/
+.dev.vars
+__pycache__/

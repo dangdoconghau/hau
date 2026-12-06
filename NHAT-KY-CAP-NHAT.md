@@ -6,6 +6,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 ---
 
+## Máy chủ nội bộ – 07/12/2026 (không đổi phần mềm, thêm cách chạy mới)
+
+Chạy được **1 máy chủ + nhiều máy con trong mạng nội bộ**, không cần Internet hay Cloudflare. Xem thư mục `may-chu-noi-bo`, hướng dẫn từng bước trong `may-chu-noi-bo\HUONG-DAN.md`.
+- Máy chủ chỉ cần Python 3. Bấm đúp `CHAY-MAY-CHU.bat`, đặt mật khẩu chung; máy chủ in ra địa chỉ để các máy con mở trên trình duyệt.
+- Dùng chung dữ liệu: ai sửa thì các máy khác thấy sau vài giây. Tự sao lưu mỗi lần mở máy chủ.
+- Dữ liệu tách riêng với trang trên Cloudflare; chuyển qua lại bằng Sao lưu / Khôi phục.
+
+---
+
 ## v23 – 07/12/2026: Rà soát toàn bộ thao tác, sửa khoảng 45 lỗi
 
 Đội AI rà soát toàn bộ trang web gồm 2 người kiểm thử, 1 người soát code và 1 lập trình viên sửa 4 đợt. Sau mỗi đợt đều soát và thử lại; lần thử cuối đạt 10/10.

@@ -44,11 +44,13 @@ The project defines an AI team in `.claude/`. `.assetsignore` keeps these files 
   - `lap-trinh`: code.
   - `soat-code`: diff review, read-only.
   - `kiem-thu`: browser testing, read-only.
+  - `ghi-chep`: secretary on Haiku for simple, low-risk jobs: writing `NHAT-KY-CAP-NHAT.md`, summaries, lookups, quick console-error sweeps. It edits only `.md` files, never code, and never commits or pushes. The user asked that simple jobs that do not affect the project go to Haiku.
 - **Workflow:** the skill `/phat-trien` runs analyse → ask the user → build → review and test in parallel → fix → commit → ask before pushing.
 - **Who edits:** only `lap-trinh` and `thiet-ke` edit `index.html`, and never at the same time.
 - **Models (the user chose these):**
   - Opus: `lap-trinh` and `soat-code`, which do the hard work.
   - Sonnet: `phan-tich`, `thiet-ke` and `kiem-thu`.
+  - Haiku: `ghi-chep`.
   - Small tweaks skip the full workflow. The lead makes the change and runs only `kiem-thu`.
 
 ## Working with this user
@@ -70,6 +72,12 @@ The project defines an AI team in `.claude/`. `.assetsignore` keeps these files 
   - The D1 table `docs(k, v, d, ver)` stores each value `v` as a raw JSON string. The server builds the sync response by string concatenation and does not run `JSON.parse` on stored values. Keep it that way to stay under Workers CPU limits.
 - `worker.js` and `wrangler.jsonc`: the Worker entry point. It routes `/api/*` to the function above and serves everything else as static assets. `.assetsignore` keeps server files and `*.md` from being served.
 - `HUONG-DAN-CLOUDFLARE.md`: the user-facing deploy guide, in Vietnamese.
+- `may-chu-noi-bo/`: the LAN server for offices without Cloudflare (one server PC, several client PCs).
+  - `server.py` is Python standard library only. It serves `index.html` and implements the same `/api/ping`, `/api/sync`, `/api/write` contract as `functions/api/[[path]].js`, on SQLite (`du-lieu/du-lieu.db`, backed up at every start). Keep the two servers in step when the API changes.
+  - The shared password is in `du-lieu/mat-khau.txt` (created on first run). `du-lieu/` and `thu-vien/` are git-ignored; never commit them.
+  - `--tai-thu-vien` downloads the CDN scripts into `thu-vien/`, and the server rewrites the page to use them when the LAN has no Internet.
+  - Batch files: `CHAY-MAY-CHU.bat`, `MO-CONG-TUONG-LUA.bat` (firewall rule, needs admin), `TAI-THU-VIEN-DUNG-KHI-KHONG-CO-INTERNET.bat`. User guide: `HUONG-DAN.md`. `.assetsignore` keeps the folder off the Cloudflare site.
+  - Tested over the PC's LAN IP with two browser tabs as clients: login, wrong password, live sync, restart persistence.
 
 ## Storage architecture (read before touching data code)
 
