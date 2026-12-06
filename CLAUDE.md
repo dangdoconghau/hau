@@ -8,6 +8,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 There is no build step, package.json, linter or committed test suite. The entire app is one file, `index.html`, about 2,000 very long lines: CSS at the top, then one `<script>` block.
 
+## Project status (read first)
+
+As of 2026-12-06 the live version is **v22**.
+
+- **Live site:** https://hau.dangconghauu.workers.dev. It runs on the Cloudflare Worker `hau` with D1 database `tb-daotao` and secret `APP_PASS`.
+- **Main repo:** `dangdoconghau/hau`. The local checkout is `C:\Users\Window\Desktop\hau`. This repo is the only copy to develop.
+- **Abandoned copy:** `Desktop\daotao-laixe`, published at `dangdoconghau.github.io/daotaothaibinh` with Worker `daotaothaibinh-api`. Its D1 database was deleted, so it is broken. Do not develop it, and do not mix its code in except by copying whole sections.
+
+Recent releases (full list in `CHANGELOG` in `index.html`):
+
+| Version | Change |
+|---|---|
+| v20 | **Duyệt Cabin.** Imports cabin report Excel files from 2 machines. A row is Máy 1 when the time looks like `02:00:48` and Máy 2 when it looks like `02h11p`. A student who passes on either machine has passed. Re-imports dedupe rows and never downgrade a pass. Supports manual edits and a column picker, and exports to the standard report form. Data lives in collection `cabin/<courseId>`. |
+| v20.1 | The cabin filters are now Máy 1 / Máy 2. |
+| v21 | **5 skins** (`data-skin` 1–5 plus the default), CSS only. Each has dark and light variants and its own animations. They are switched from the palette button in the topbar or in Settings, and saved per viewer. |
+| v22 | **Shared student matching** (`findStudent`; see below). Fixed Vietnamese typing on phones in the search boxes (`keepFocusRender`). |
+
+Open items and ideas the user has raised:
+
+- Import and export Excel for "Lý thuyết trực tuyến". This waits for the user's sample file. Manual entry already works.
+- A dedicated "Cần xác nhận" page that collects every ambiguous student match. For now these only appear as a dashboard alert.
+- A possible future data source is the HueLMS online-theory site. The user must log in themselves; never type their password.
+- Sample cabin files are in `C:\Users\Window\Desktop\cabin\K26C1008`. The import should give 32 students: 29 pass and 3 fail.
+
+## Working with this user
+
+- Write to the user in Vietnamese, plainly, without jargon. They run a driving-school training office and are not a developer.
+- Ask before you push to GitHub, because a push is a deploy. Asking is enough; after they confirm, push and check that the live site serves the new version.
+- They want to be asked questions while a feature is being designed. When a rule is a business decision, such as how to match students, use AskUserQuestion with a recommended option.
+- Follow the versioning rule in the Versioning section below: `vN` for new features, `'N.1'` for small tweaks.
+- Several people use the app on phones, so test at 375px width.
+
 ## Files
 
 - `index.html`: the whole app.
@@ -77,6 +109,15 @@ Display preferences (theme, font size) are stored per user in `localStorage` (`_
   - The original file is stored and can be exported as Excel.
 - `STUDENTS / CANDIDATES`.
 - `DUYỆT DAT`: DAT driving-session review.
+- `DUYỆT CABIN` (`cab*` functions, state `S.cab`):
+  - Parsing is done by `cabParseWb`, merging by `cabApply`, and the per-student effective values come from `cabEff`, where a manual override in `man` wins.
+  - The standard-form export is `cabWriteForm`.
+  - `trainOf()` reads the cabin result through `cabOfS(s)`, so it shows in phần III of the student card.
+- `GIAO DIỆN 1–5` (CSS block plus `SKINS`, `setSkin` and `skinPop`):
+  - Decorative layers are `body::before` and `body::after`, and they animate only `transform` and `opacity`.
+  - `[data-anim=off]` and `prefers-reduced-motion` turn them off.
+  - Floating layers (table headers, dropdowns) must keep a solid background in translucent skins.
+  - Don't override the per-step colours on progress bars.
 - `SCHEDULE`.
 - `EXAMS`: imports exam results.
 - `MẪU BIỂU IN` (print templates):
@@ -109,5 +150,12 @@ There are no tests in the repo. Changes are verified with ad-hoc Node and Playwr
 1. Load `index.html` from a local file or a local server. The app then runs in `local` mode.
 2. Drive the UI, for example by importing a sample BC1 XML file.
 3. Assert on the DOM or on `S`.
+
+**On the user's Windows PC:**
+
+- **No Node.** Serve the folder with `python -I -m http.server <port> --bind 127.0.0.1 --directory <repo>`, open it in the built-in browser pane, and drive the app with `javascript_tool`. Without a backend at `/api/ping` the app runs in `local` mode.
+- **Seeding and cleanup.** `loadSample()` seeds demo data. Clear `localStorage` afterwards.
+- **Phone typing.** Simulate Vietnamese IME input by dispatching `compositionstart`, then `input` events with `isComposing:true`, then `compositionend`.
+- **Git.** Use `C:\Program Files\Git\cmd\git.exe`; its credentials are cached in Git Credential Manager. This PC has no default browser. If a push asks to sign in, run the push in the user's terminal with `-c credential.gitHubAuthModes=device -c credential.guiPrompt=false` and give them the device code.
 
 Chromium and Playwright are preinstalled in the cloud session, so `require('playwright')` works. To test Cloudflare mode, run the Worker locally with `npx wrangler dev`, which uses a local D1 database. Set `APP_PASS` in `.dev.vars`. The repo has no `.gitignore`, so never commit `.dev.vars`.
