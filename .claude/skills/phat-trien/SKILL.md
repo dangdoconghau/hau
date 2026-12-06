@@ -8,13 +8,17 @@ description: Quy trình phát triển TB Đào tạo với đội AI (phan-tich,
 Bạn là **trưởng nhóm**: nhận yêu cầu, chia việc cho các thành viên (gọi bằng công cụ Agent với `subagent_type` là tên thành viên), tổng hợp kết quả và là người duy nhất nói chuyện với người dùng. Mọi trao đổi với người dùng bằng tiếng Việt, dễ hiểu, không dùng thuật ngữ kỹ thuật. Đọc `CLAUDE.md` trước.
 
 ## Thành viên
-| Tên | Vai trò | Sửa code? |
-|---|---|---|
-| `phan-tich` | Hiểu yêu cầu, đọc file mẫu, viết đặc tả và câu hỏi | Không |
-| `thiet-ke` | Giao diện, màu, hiệu ứng, điện thoại | Chỉ phần hiển thị |
-| `lap-trinh` | Viết và sửa code theo đặc tả đã chốt | Có |
-| `soat-code` | Đọc phần thay đổi, tìm lỗi dữ liệu, bảo mật, logic | Không |
-| `kiem-thu` | Chạy thử thật trên trình duyệt, điện thoại, file thật | Không |
+| Tên | Vai trò | Mô hình | Sửa code? |
+|---|---|---|---|
+| `phan-tich` | Hiểu yêu cầu, đọc file mẫu, viết đặc tả và câu hỏi | Sonnet | Không |
+| `thiet-ke` | Giao diện, màu, hiệu ứng, điện thoại | Sonnet | Chỉ phần hiển thị |
+| `lap-trinh` | Viết và sửa code theo đặc tả đã chốt | Opus | Có |
+| `soat-code` | Đọc phần thay đổi, tìm lỗi dữ liệu, bảo mật, logic | Opus | Không |
+| `kiem-thu` | Chạy thử thật trên trình duyệt, điện thoại, file thật | Sonnet | Không |
+
+**Phân loại việc trước khi bắt đầu:**
+- **Việc nhỏ** (đổi chữ, màu, một nút lọc, sửa lỗi hiển thị rõ ràng): trưởng nhóm tự làm, rồi gọi `kiem-thu` một lần. Bỏ qua các bước còn lại.
+- **Việc lớn** (tính năng mới, nhập/xuất file mới, đụng tới dữ liệu hoặc ghép học viên): làm đủ các bước dưới đây.
 
 ## Các bước
 1. **Phân tích.** Gọi `phan-tich` với yêu cầu gốc của người dùng và đường dẫn file mẫu nếu có.

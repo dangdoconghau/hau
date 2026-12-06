@@ -44,6 +44,10 @@ The project defines an AI team in `.claude/`. `.assetsignore` keeps these files 
   - `kiem-thu`: browser testing, read-only.
 - **Workflow:** the skill `/phat-trien` runs analyse → ask the user → build → review and test in parallel → fix → commit → ask before pushing.
 - **Who edits:** only `lap-trinh` and `thiet-ke` edit `index.html`, and never at the same time.
+- **Models (the user chose these):**
+  - Opus: `lap-trinh` and `soat-code`, which do the hard work.
+  - Sonnet: `phan-tich`, `thiet-ke` and `kiem-thu`.
+  - Small tweaks skip the full workflow. The lead makes the change and runs only `kiem-thu`.
 
 ## Working with this user
 
