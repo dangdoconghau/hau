@@ -32,6 +32,19 @@ Open items and ideas the user has raised:
 - A possible future data source is the HueLMS online-theory site. The user must log in themselves; never type their password.
 - Sample cabin files are in `C:\Users\Window\Desktop\cabin\K26C1008`. The import should give 32 students: 29 pass and 3 fail.
 
+## AI team
+
+The project defines an AI team in `.claude/`. `.assetsignore` keeps these files off the website.
+
+- **Agents** live in `.claude/agents/`:
+  - `phan-tich`: analysis and questions.
+  - `thiet-ke`: UI.
+  - `lap-trinh`: code.
+  - `soat-code`: diff review, read-only.
+  - `kiem-thu`: browser testing, read-only.
+- **Workflow:** the skill `/phat-trien` runs analyse → ask the user → build → review and test in parallel → fix → commit → ask before pushing.
+- **Who edits:** only `lap-trinh` and `thiet-ke` edit `index.html`, and never at the same time.
+
 ## Working with this user
 
 - Write to the user in Vietnamese, plainly, without jargon. They run a driving-school training office and are not a developer.
