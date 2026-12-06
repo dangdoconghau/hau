@@ -10,7 +10,7 @@ There is no build step, package.json, linter or committed test suite. The entire
 
 ## Project status (read first)
 
-As of 2026-12-06 the live version is **v22**.
+As of 2026-12-07 the latest version is **v23**.
 
 - **Live site:** https://hau.dangconghauu.workers.dev. It runs on the Cloudflare Worker `hau` with D1 database `tb-daotao` and secret `APP_PASS`.
 - **Main repo:** `dangdoconghau/hau`. The local checkout is `C:\Users\Window\Desktop\hau`. This repo is the only copy to develop.
@@ -24,12 +24,14 @@ Recent releases (full list in `CHANGELOG` in `index.html`):
 | v20.1 | The cabin filters are now Máy 1 / Máy 2. |
 | v21 | **5 skins** (`data-skin` 1–5 plus the default), CSS only. Each has dark and light variants and its own animations. They are switched from the palette button in the topbar or in Settings, and saved per viewer. |
 | v22 | **Shared student matching** (`findStudent`; see below). Fixed Vietnamese typing on phones in the search boxes (`keepFocusRender`). |
+| v23 | **Full QA pass by the AI team**, about 45 fixes. Covers input validation (`isoOk`, `badDate`, `parseDate`, `normCccd`/`ccKey`), re-fetching records by id inside `onOk` (`goneMsg`), `noLink`, delete and restore confirmations, the 375px modal CSS, `openModal` double-click guard, nested confirm dialogs that return to the form, the "Chưa lưu được" sync status, and size-based roster chunks. |
 
 Open items and ideas the user has raised:
 
 - Import and export Excel for "Lý thuyết trực tuyến". This waits for the user's sample file. Manual entry already works.
 - A dedicated "Cần xác nhận" page that collects every ambiguous student match. For now these only appear as a dashboard alert.
 - A possible future data source is the HueLMS online-theory site. The user must log in themselves; never type their password.
+- Known limit: two people editing different students of the same course at the same moment can overwrite each other, because a course's roster is saved as whole docs. Per-student docs would fix this.
 - Sample cabin files are in `C:\Users\Window\Desktop\cabin\K26C1008`. The import should give 32 students: 29 pass and 3 fail.
 
 ## AI team
@@ -80,7 +82,7 @@ The global state `S` is persisted by `save()` in one of three modes, chosen in `
 In both `db` modes, `toDocs(S)` splits state into documents keyed `collection/id`. The allowed collections are listed in `COLS`.
 
 - **Document layout:**
-  - Students are grouped into `roster/<courseId>`.
+  - Students are stored in size-limited chunks `roster/<courseId>-<n>` (`ROSTER_MAX`, at most 60 per chunk). `rosterStudents` still reads the old single-doc `roster/<courseId>` format, and the next save migrates it. After a release that changes the doc layout, tell the user to reload the app on every device.
   - Sessions are grouped by month into `sessions/<yyyy-mm>`.
   - Exam results are split into chunks of 120 as `examres/<examId>-<n>`.
   - DAT rows are split into `datsess/*`.
