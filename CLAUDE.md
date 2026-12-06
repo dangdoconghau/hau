@@ -61,6 +61,15 @@ Display preferences (theme, font size) are stored per user in `localStorage` (`_
 - **Shared helpers** include `openModal`, `toast`, `ic(name)` (icons), `fmt` (dates) and `norm` (strips Vietnamese accents for search).
 - The script is organized into banner-commented sections, `/* ===== NAME ===== */`. Grep for them to navigate.
 
+### Matching students across modules
+
+- `findStudent(q)` in the `GHÉP HỌC VIÊN` section is the single matcher used by BC1, DAT (`datMatch`), Cabin (`cabLink`) and Exams (`matchStudent`). Use it for any new import.
+  - Order: DAT code → `maDK` (Mã học viên, MA_DK in BC1; the cabin files call it "Mã học viên") → CCCD → name + date of birth → name only, and name only is used only when exactly one student in the given course matches.
+  - It never links when `maDK`, CCCD or date of birth conflict. Several matches return `{s:null, amb:[...]}` and nothing is linked automatically. The user decided this to avoid mixing up twins and people with the same name.
+  - Manual pickers use `stuOptions(q, currentId)`, which lists the ambiguous candidates first with date of birth, CCCD, course and address.
+  - Lookups go through an index (`stuIdx`). It is reset in `save()` and `rebuild()`.
+- `renderPage()` keeps the focused `input[data-f]` element in place (`keepFocusRender`) instead of re-creating it. Re-creating it broke Vietnamese composition on phone keyboards. Search boxes must keep a stable `data-f` and DOM position.
+
 ### Sections
 
 - `COURSES (BC1)`:
