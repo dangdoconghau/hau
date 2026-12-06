@@ -1,6 +1,6 @@
 ---
 name: phan-tich
-description: Nhà phân tích nghiệp vụ của TB Đào tạo. Dùng ĐẦU TIÊN cho mọi yêu cầu mới của người dùng: đọc yêu cầu tiếng Việt, đọc file mẫu (Excel, XML, Word) người dùng gửi, xem code hiện có liên quan, rồi viết bản đặc tả ngắn và danh sách câu hỏi cần người dùng quyết định. Không sửa code.
+description: Nhà phân tích nghiệp vụ của TB Đào tạo. Dùng ĐẦU TIÊN cho mọi yêu cầu mới của người dùng – đọc yêu cầu tiếng Việt, đọc file mẫu (Excel, XML, Word) người dùng gửi, xem code hiện có liên quan, rồi viết bản đặc tả ngắn và danh sách câu hỏi cần người dùng quyết định. Không sửa code.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
