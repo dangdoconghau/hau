@@ -14,6 +14,18 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.7 – 07/12/2026: Danh sách thả xuống mới
+
+**Thay đổi:**
+- Các ô chọn (Tất cả bước, Tất cả hạng, chọn khoá, chọn học viên…) khi mở ra giờ là một khung bo tròn theo màu của giao diện đang dùng, thay cho danh sách xám mặc định của máy.
+- Mục đang chọn được tô màu nhấn và có dấu ✓; rê chuột lên mục nào thì mục đó sáng lên; mũi tên trên ô xoay ngược khi mở; khung hiện ra mượt.
+- Giao diện kính (1 Cực quang, 9 Kính mờ) có khung kính mờ; giao diện Neon có viền phát sáng; giao diện 6–8 tô mục đang chọn bằng màu thứ hai.
+
+**Giới hạn:** cần Chrome, Edge hoặc Cốc Cốc bản mới. Trên trình duyệt cũ và iPhone, danh sách vẫn là kiểu gốc của máy (vẫn nền đặc, chữ rõ như bản 25.6).
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25.6 – 07/12/2026: Sửa danh sách thả xuống bị mất chữ
 
 **Thay đổi:**
