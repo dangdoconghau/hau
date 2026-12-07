@@ -11,6 +11,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.4 – 07/12/2026: Nút thu/mở menu không che logo
+
+**Thay đổi:**
+- Khi menu trái thu gọn, nút tròn thu/mở chuyển xuống nằm giữa cột, ngay dưới logo, nên không che logo nữa. Khi mở rộng menu, nút trở lại mép phải, ngang logo.
+- Màu nút theo từng giao diện: nền pha màu nhấn, viền màu nhấn; ở các giao diện có menu màu (3 Hoàng hôn, 6, 7, 8) nút có viền trắng cho nổi. Rê chuột vào thì nút tô kín màu.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25.3 – 07/12/2026: Căn giữa logo khi menu thu gọn
 
 **Thay đổi:**
