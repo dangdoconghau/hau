@@ -563,9 +563,6 @@ html[data-theme=light]{--fxa:.6;--spot-dim:rgba(15,25,60,.13)}
 .fx-blob,.fx-glass{transform-origin:0 0;background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.06)),color-mix(in srgb,var(--accent) 24%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.18)}
 .fx-blob{transform-origin:50% 50%;animation:fxBlob calc(var(--dur)*1.8) cubic-bezier(.3,.7,.3,1) forwards}
 @keyframes fxBlob{from{opacity:.75;transform:scale(.9)}to{opacity:0;transform:scale(1.12,1.2)}}
-.fx-spotbox{overflow:hidden;opacity:0;transition:opacity var(--dur) var(--ease)}
-.fx-spotbox.on{opacity:1}
-.fx-spot{position:absolute;display:block;left:0;top:0;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 38%,rgba(255,255,255,.2)) 0,transparent 42%,var(--spot-dim) 70%);box-shadow:0 0 0 3000px var(--spot-dim);will-change:transform}
 /* kiểu 1: vệt tab bóng như kính */
 .seg-ind[data-tm="1"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(255,255,255,.12),0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* ô chọn kiểu phản hồi trong Cài đặt (mỗi ô có thanh nhỏ bấm thử) */
@@ -576,6 +573,7 @@ html[data-theme=light]{--fxa:.6;--spot-dim:rgba(15,25,60,.13)}
 .tap-pick:hover{background:var(--hover)}
 .tap-pick b{display:block;font-size:.8rem}.tap-pick span{display:block;font-size:.7rem;color:var(--muted)}
 .tap-demo{display:flex;width:100%}
+.tap-try{font-size:.7rem;color:var(--muted);padding:0 .2rem;margin-bottom:-.2rem}
 .tap-demo button{flex:1;min-width:0;min-height:36px;padding:.3rem .2rem;font-size:.74rem}
 html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tap-opt.on{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 18%,transparent)}
 /* tắt hiệu ứng trong Cài đặt: tắt cả lớp nền và vệt sáng (là ::before/::after) */
@@ -635,7 +633,7 @@ const IC={
  clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>',
  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
- gear:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.9.2-1.9 1.2-1.9H17a4 4 0 0 0 4-4c0-5.1-4-10.3-9-10.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',gear:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -998,7 +996,7 @@ function setSkin(n){document.getElementById('skinpop')?.remove();withFade(()=>{S
 function skinTiles(){const cur=+S.settings.skin||0;return `<div class="skin-grid">${SKINS.map(k=>`<button class="skin-tile ${cur===k.n?'on':''}" onclick="setSkin(${k.n})" title="${esc(k.sub)}"><div class="sw${k.r?' r631':''}" style="background-image:${k.sw}">${k.r?'':'<i></i><i></i>'}</div><b>${k.n?k.n+'. ':''}${esc(k.name)}</b><span>${esc(k.sub)}</span></button>`).join('')}</div>`}
 function skinPop(ev){ev.stopPropagation();const old=document.getElementById('skinpop');if(old){old.remove();return}
   const b=ev.currentTarget.getBoundingClientRect(),p=document.createElement('div');p.id='skinpop';p.className='pop skin-pop';p.style.width='300px';
-  p.innerHTML=`<div class="pop-t">Chọn giao diện</div>${skinTiles()}`;document.body.appendChild(p);
+  p.innerHTML=`<div class="pop-t">Chọn giao diện</div>${skinTiles()}<a class="btn" style="width:100%;margin-top:.5rem" href="#giaodien" onclick="document.getElementById('skinpop')?.remove()">${ic('palette')} Tất cả cài đặt giao diện</a>`;document.body.appendChild(p);
   p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,b.right-p.offsetWidth))+'px';p.style.top=Math.min(b.bottom+6,innerHeight-p.offsetHeight-8)+'px'}
 document.addEventListener('mousedown',e=>{const p=document.getElementById('skinpop');if(p&&!p.contains(e.target)&&!e.target.closest('#skinBtn'))p.remove()});
 /* giao diện 5: đốm sáng đi theo con trỏ trên thẻ */
@@ -1021,15 +1019,15 @@ document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&
   const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=2*Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y)),s=document.createElement('span');
   s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px`;b.appendChild(s);s.addEventListener('animationend',()=>s.remove());setTimeout(()=>s.remove(),1500)},{passive:true});
 /* ===================== PHẢN HỒI KHI BẤM (Cài đặt › Nút bấm & chuyển động › Kiểu phản hồi khi bấm) =====================
-   0 Mặc định (gợn sóng nút chính) · 1 Kính lỏng · 2 Neon · 3 Đàn hồi · 4 Sóng lan · 5 Đèn rọi · 6 Nổi lên.
+   0 Mặc định (gợn sóng nút chính) · 1 Kính lỏng · 2 Neon · 3 Đàn hồi · 4 Sóng lan · 6 Nổi lên (kiểu 5 Đèn rọi đã bỏ ở v24.2; máy đang lưu 5 tự về Mặc định).
    Chỉ hiển thị. Hiệu ứng tạm (quầng sáng, sóng, vệt kính, đèn rọi) nằm trong lớp #tapfx cố định, không nhận chuột,
    nên trang vẽ lại không làm mất; tự gỡ khi xong. Co / nảy / nhấc phần tử dùng Web Animations (chỉ transform),
    không để lại transform lâu dài. Phần tử bị vẽ lại sau cú bấm thì tìm lại theo "chữ ký" (onclick, href, chữ).
    Ô xem trước trong Cài đặt có data-tapm="n" để thử từng kiểu mà không đổi kiểu đang dùng. */
 const TAP_SEL='.nav-item,.tabs .tab,.seg button,.btn,.kpi';
-const TAP_OPTS=[[0,'Mặc định','Gợn sóng trên nút chính'],[1,'Kính lỏng','Mềm, trượt như bơ'],[2,'Neon','Phát sáng chỗ bấm'],[3,'Đàn hồi','Nảy, vui mắt'],[4,'Sóng lan','Nhiều vòng sóng'],[5,'Đèn rọi','Vùng sáng theo tay'],[6,'Nổi lên','Nhấc lên, tách ra']];
+const TAP_OPTS=[[0,'Mặc định','Gợn sóng trên nút chính'],[1,'Kính lỏng','Mềm, trượt như bơ'],[2,'Neon','Phát sáng chỗ bấm'],[3,'Đàn hồi','Nảy, vui mắt'],[4,'Sóng lan','Nhiều vòng sóng'],[6,'Nổi lên','Nhấc lên, tách ra']];
 const tapDur=()=>320/(+S.settings.animSpeed||1);
-function tapModeOf(el){if(!motionOn())return 0;const h=el&&el.closest&&el.closest('[data-tapm]');return h?+h.dataset.tapm:(+S.settings.tap||0)}
+function tapModeOf(el){if(!motionOn())return 0;const h=el&&el.closest&&el.closest('[data-tapm]');const m=h?+h.dataset.tapm:(+S.settings.tap||0);return TAP_OPTS.some(o=>o[0]===m)?m:0}
 function setTap(n){S.settings.tap=+n||0;savePrefs();applySettings();renderPage()}
 function tapDemo(b){[...b.parentElement.children].forEach(x=>x.classList.toggle('on',x===b));segSchedule(false)}
 function fxLayer(){let l=document.getElementById('tapfx');if(!l){l=document.createElement('div');l.id='tapfx';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l}
@@ -1058,7 +1056,6 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.targ
   if(m===1&&!from&&!el.closest('.tabs,.seg'))fxBox('fx-blob',r,getComputedStyle(el).borderRadius);
   else if(m===2){fxDot('fx-neon',x,y,Math.max(90,Math.min(200,h*2.8)));fxDot('fx-lens',x,y,Math.max(44,Math.min(120,h*1.3)))}
   else if(m===4){const d=Math.min(240,Math.max(r.width,h)*1.2+40);for(let i=0;i<3;i++)fxDot('fx-wave',x,y,d,i*Math.round(tapDur()*.35))}
-  else if(m===5){fxDot('fx-flash',x,y,Math.max(100,Math.min(200,h*3)));if(e.pointerType!=='mouse')lightAt(e,true)}
   /* kéo đi / không thành cú bấm: trả phần tử về như cũ */
   const end=()=>setTimeout(()=>{if(_tapP===p&&!p.clicked){anim.cancel();_tapP=null}},300);
   document.addEventListener('pointerup',end,{once:true,capture:true});document.addEventListener('pointercancel',()=>{if(_tapP===p){anim.cancel();_tapP=null}},{once:true,capture:true})},{capture:true,passive:true});
@@ -1080,21 +1077,6 @@ function fxTravel(f,t,rad,d){if(!t.width||!t.height)return;const g=fxBox('fx-gla
   g.animate([{transform:`translate(${f.left-t.left}px,${f.top-t.top}px) scale(${f.width/t.width},${f.height/t.height})`,opacity:.95,easing:'ease-in-out'},
     {transform:`translate(${ux-t.left+uw*.04}px,${uy-t.top}px) scale(${uw*.92/t.width},${uh/t.height})`,opacity:.95,offset:.45,easing:'ease-in-out'},
     {transform:'none',opacity:.95,offset:.8},{transform:'none',opacity:0}],{duration:d}).onfinish=()=>g.remove()}
-/* kiểu 5: vùng sáng đi theo con trỏ trên menu trái và các thanh tab / nút chọn; phần còn lại tối nhẹ.
-   Một khung cố định phủ đúng thanh đó (cắt bằng overflow), chấm sáng chỉ đổi transform. */
-let _lsp=null,_lsC=null,_lsR=null,_lsRaf=0,_lsE=null,_lsHide=0;
-function lightOff(){_lsC=null;_lsp&&_lsp.box.classList.remove('on')}
-/* chuột rời cửa sổ hoặc chuyển cửa sổ: tắt đèn rọi */
-document.addEventListener('mouseout',e=>{if(!e.relatedTarget)lightOff()});window.addEventListener('blur',()=>lightOff());
-function lightAt(e,touch){const c=e.target&&e.target.closest&&e.target.closest('.sidebar,.tabs,.seg');if(!c||tapModeOf(c)!==5){if(_lsC)lightOff();return}
-  if(!_lsp||!_lsp.box.isConnected){const box=document.createElement('div'),dot=document.createElement('span');box.className='fx-spotbox';dot.className='fx-spot';box.appendChild(dot);fxLayer().appendChild(box);_lsp={box,dot}}
-  if(c!==_lsC||touch){_lsC=c;const r=_lsR=c.getBoundingClientRect();_lsp.box.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(c).borderRadius}`;_lsp.box.classList.add('on')}
-  _lsp.dot.style.transform=`translate(${e.clientX-_lsR.left}px,${e.clientY-_lsR.top}px)`;
-  clearTimeout(_lsHide);if(touch)_lsHide=setTimeout(lightOff,700)}
-document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
-  if(!_lsC&&+S.settings.tap!==5&&!(e.target.closest&&e.target.closest('[data-tapm="5"]')))return;
-  _lsE=e;if(!_lsRaf)_lsRaf=requestAnimationFrame(()=>{_lsRaf=0;lightAt(_lsE)})},{passive:true});
-addEventListener('scroll',()=>{if(_lsC)lightOff()},{capture:true,passive:true});
 /* tab / nút chọn: một vệt nền (.seg-ind) trượt từ mục cũ sang mục mới. Trang vẽ lại toàn bộ sau mỗi lần bấm,
    nên nhớ vị trí cũ theo (trang, thứ tự nhóm tab) rồi trượt bằng transform (Web Animations, không ép tính lại bố cục).
    Đo trong requestAnimationFrame: đọc hết vị trí (getBoundingClientRect của thanh tab và mục đang bật) rồi mới ghi.
@@ -1159,7 +1141,7 @@ function applySettings(){
   /* cỡ chữ / cỡ nút đổi mà #content không vẽ lại: đo lại vệt tab ngay và sau khi hiệu ứng co giãn của tab (transition) chạy xong */
   segSchedule(true);clearTimeout(applySettings._t);applySettings._t=setTimeout(()=>segSchedule(true),320/(+s.animSpeed||1)+80);
 }
-function toggleTheme(){const cur=document.documentElement.dataset.theme;withFade(()=>{S.settings.theme=cur==='dark'?'light':'dark';save();applySettings();if(curPage==='caidat')renderPage()})}
+function toggleTheme(){const cur=document.documentElement.dataset.theme;withFade(()=>{S.settings.theme=cur==='dark'?'light':'dark';save();applySettings();if(curPage==='giaodien')renderPage()})}
 function setS(k,v){const go=()=>{S.settings[k]=v;save();applySettings();renderPage()};k==='theme'||k==='accent'?withFade(go):go()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.settings.theme==='auto')applySettings()});
 
@@ -1175,6 +1157,7 @@ function renderSidebar(){
   <button class="nav-item ${dtActive&&!UI.sideOpen.dt?'active':''}" onclick="UI.sideOpen.dt=!UI.sideOpen.dt;renderSidebar()">${ic('grad')}<span class="grow">Phòng Đào tạo</span>${ic('chevD','chev '+(UI.sideOpen.dt?'':'rot'))}</button>
   <div class="nav-sub ${UI.sideOpen.dt?'':'closed'}"><div>${NAV_DT.map(n=>`<a class="nav-item ${p===n[0]||(p==='course'&&n[0]==='courses')||(p==='exam'&&n[0]==='exams')?'active':''}" href="#${n[0]}" onclick="toggleSide(false)">${ic(n[2])}<span class="grow">${n[1]}</span></a>`).join('')}</div></div>
   <div class="nav-label">Hệ thống</div>
+  ${it('giaodien','Cài đặt giao diện','palette')}
   ${it('caidat','Cài đặt','gear')}
   <div class="side-foot">Dữ liệu dùng chung cho mọi người được chia sẻ trang. Nên sao lưu định kỳ trong <a class="link" href="#caidat">Cài đặt</a>.</div>`;
 }
@@ -1238,11 +1221,11 @@ const ST_SPEC={name:['ho va ten','ho ten','ho, ten','ten hoc vien'],dob:['ngay s
 
 /* ===================== ROUTER ===================== */
 let curPage='dashboard',curId=null;
-const TITLES={forms:['Mẫu biểu in','Phòng Đào tạo'],dashboard:['Tổng quan','Trang chủ'],process:['Quy trình khoá học','Phòng Đào tạo'],courses:['Khoá học – Báo cáo 1','Phòng Đào tạo'],course:['Chi tiết khoá học','Phòng Đào tạo / Khoá học'],schedule:['Thời khoá biểu','Phòng Đào tạo'],candidates:['Báo cáo thí sinh','Phòng Đào tạo'],dat:['Duyệt DAT','Phòng Đào tạo / Báo cáo thí sinh'],exams:['Kỳ sát hạch','Phòng Đào tạo'],exam:['Chi tiết kỳ sát hạch','Phòng Đào tạo / Kỳ sát hạch'],caidat:['Cài đặt','Hệ thống'],bgh:['Ban Giám hiệu','Lãnh đạo'],khtc:['Phòng Kế hoạch – Tài chính','Phòng chức năng'],ttkt:['Phòng Thanh tra, Khảo thí','Phòng chức năng']};
+const TITLES={forms:['Mẫu biểu in','Phòng Đào tạo'],dashboard:['Tổng quan','Trang chủ'],process:['Quy trình khoá học','Phòng Đào tạo'],courses:['Khoá học – Báo cáo 1','Phòng Đào tạo'],course:['Chi tiết khoá học','Phòng Đào tạo / Khoá học'],schedule:['Thời khoá biểu','Phòng Đào tạo'],candidates:['Báo cáo thí sinh','Phòng Đào tạo'],dat:['Duyệt DAT','Phòng Đào tạo / Báo cáo thí sinh'],exams:['Kỳ sát hạch','Phòng Đào tạo'],exam:['Chi tiết kỳ sát hạch','Phòng Đào tạo / Kỳ sát hạch'],caidat:['Cài đặt','Hệ thống'],giaodien:['Cài đặt giao diện','Hệ thống'],bgh:['Ban Giám hiệu','Lãnh đạo'],khtc:['Phòng Kế hoạch – Tài chính','Phòng chức năng'],ttkt:['Phòng Thanh tra, Khảo thí','Phòng chức năng']};
 function route(){newDay(true);const h=(location.hash||'#dashboard').slice(1);let pg=h,id=null;const k=h.indexOf('-');if(!TITLES[h]&&k>0){pg=h.slice(0,k);id=h.slice(k+1)}curPage=TITLES[pg]?pg:'dashboard';curId=id;renderSidebar();renderPage(true);window.scrollTo({top:0})}
 function renderPage(anim){
   const t=TITLES[curPage];document.getElementById('ptitle').textContent=t[0];document.getElementById('crumb').textContent=t[1];
-  const P={dashboard:pgDashboard,process:pgProcess,courses:pgCourses,course:pgCourse,schedule:pgSchedule,candidates:pgCandidates,dat:pgDat,exams:pgExams,exam:pgExam,caidat:pgSettings,forms:pgForms,bgh:()=>pgWip('Ban Giám hiệu','crown'),khtc:()=>pgWip('Phòng Kế hoạch – Tài chính','wallet'),ttkt:()=>pgWip('Phòng Thanh tra, Khảo thí','shield')};
+  const P={dashboard:pgDashboard,process:pgProcess,courses:pgCourses,course:pgCourse,schedule:pgSchedule,candidates:pgCandidates,dat:pgDat,exams:pgExams,exam:pgExam,caidat:pgSettings,giaodien:pgGiaoDien,forms:pgForms,bgh:()=>pgWip('Ban Giám hiệu','crown'),khtc:()=>pgWip('Phòng Kế hoạch – Tài chính','wallet'),ttkt:()=>pgWip('Phòng Thanh tra, Khảo thí','shield')};
   const html=P[curPage]();
   const el=document.getElementById('content'),neu=`<div class="${anim?'page':''}">${html}</div>`;
   /* Đang gõ trong ô tìm kiếm: giữ nguyên chính ô đó (không thay bằng ô mới) để bàn phím điện thoại
@@ -2839,6 +2822,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['24.2','2026-12-07','Tách trang riêng "Cài đặt giao diện" (menu trái, mục Hệ thống) gom chọn giao diện, màu, cỡ chữ, nút bấm, hiệu ứng; trang Cài đặt chỉ còn định mức và dữ liệu. Bỏ kiểu phản hồi Đèn rọi; ghi rõ thanh "Bấm thử"'],
  ['24.1','2026-12-07','Thêm tuỳ chọn "Kiểu phản hồi khi bấm" trong Cài đặt với 6 kiểu: Kính lỏng, Neon, Đàn hồi, Sóng lan, Đèn rọi, Nổi lên (có ô bấm thử); áp dụng cho menu, tab, nút, thẻ số liệu; lưu riêng từng máy, tắt được cùng hiệu ứng chuyển động'],
  [24,'2026-12-07','3 giao diện mới theo quy tắc màu 60-30-10 (6. Kem & Navy, 7. Băng & Đại dương, 8. Bạc hà & Tím), mỗi giao diện có bản sáng và tối; chuyển động khi thao tác cho mọi giao diện: đổi màu mượt, nút gợn sóng, vệt tab trượt, hộp thoại bật mở, thẻ số liệu trượt lên và đếm số, dấu tick bật lên. Tắt được trong Cài đặt'],
  [23,'2026-12-07','Rà soát toàn bộ thao tác (đội AI kiểm thử, sửa khoảng 45 lỗi): chặn ngày sai (năm 5 chữ số), bế giảng trước khai giảng, giờ trống, số âm, CCCD sai; thêm học viên trùng thì hỏi "Mở hồ sơ cũ / Vẫn thêm"; xoá khoá xoá cùng học viên, lịch, cabin, giữ kết quả sát hạch; Khôi phục hỏi lại và tự sao lưu trước; nhập lại BC1/kết quả thi không nhân đôi; CCCD giữ số 0 đầu; gỡ được ghép nhầm; hộp thoại vừa màn hình điện thoại; bấm Huỷ ở hộp hỏi quay về form đã gõ; trạng thái "Chưa lưu được" khi lỗi mạng; danh sách học viên lưu chia nhỏ an toàn hơn'],
@@ -2866,7 +2850,7 @@ const CHANGELOG=[
 const APP_VER={n:CHANGELOG[0][0],date:CHANGELOG[0][1]};
 function changelogHTML(){return `<div class="table-wrap"><table><thead><tr><th>Phiên bản</th><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>${CHANGELOG.map(([n,d,t])=>`<tr><td class="nowrap"><span class="badge ${n===APP_VER.n?'b-ok':''}">v${n}</span></td><td class="nowrap small">${d?fmt(d):'—'}</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`}
 function showChangelog(){openModal({title:`Phiên bản ${APP_VER.n} – lịch sử cập nhật`,wide:true,cancel:'Đóng',body:changelogHTML()})}
-function pgSettings(){const s=S.settings;
+function pgGiaoDien(){const s=S.settings;
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(s[k])===String(v)?'on':''}" onclick="setS('${k}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`).join('')}</div>`;
   return `<div class="grid g2" style="align-items:start">
   <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Chọn giao diện</h3><span class="sub">Chỉ đổi màu sắc và hiệu ứng chuyển động, dữ liệu giữ nguyên. Lưu riêng trên máy này. Mỗi giao diện có bản tối và sáng.</span></div>${skinTiles()}</div>
@@ -2882,10 +2866,15 @@ function pgSettings(){const s=S.settings;
    <div class="set-row"><div class="lab"><b>Bo góc</b><span>${s.radius}px</span></div><input type="range" min="0" max="22" value="${s.radius}" oninput="S.settings.radius=+this.value;applySettings();this.closest('.set-row').querySelector('span').textContent=this.value+'px'" onchange="save()"></div>
    <div class="set-row"><div class="lab"><b>Hiệu ứng chuyển động</b><span>Tắt nếu máy chậm</span></div><button class="switch ${s.anim?'on':''}" onclick="setS('anim',${!s.anim})"></button></div>
    <div class="set-row"><div class="lab"><b>Tốc độ hiệu ứng</b></div>${seg('animSpeed',[[0.6,'Chậm'],[1,'Vừa'],[1.6,'Nhanh']])}</div>
-   <div class="set-row"><div class="lab"><b>Kiểu phản hồi khi bấm</b><span>${s.anim?'Cảm giác khi bấm menu, tab, nút. Bấm thử thanh nhỏ trong từng ô, bấm tên kiểu để dùng.':'Đang tắt hiệu ứng chuyển động – bật lại để thấy phản hồi.'}</span></div>
-    <div class="tap-grid">${TAP_OPTS.map(([n,name,sub])=>{const on=(+s.tap||0)===n;return `<div class="tap-opt ${on?'on':''}" data-tapm="${n}"><button class="tap-pick" onclick="setTap(${n})"><b>${n?n+'. ':''}${name}</b><span>${on?'Đang dùng':sub}</span></button><div class="seg tap-demo"><button class="on" onclick="tapDemo(this)">Khoá</button><button onclick="tapDemo(this)">Lịch</button><button onclick="tapDemo(this)">Thi</button></div></div>`}).join('')}</div></div>
+   <div class="set-row"><div class="lab"><b>Kiểu phản hồi khi bấm</b><span>${s.anim?'Cảm giác khi bấm menu, tab, nút. Thanh "Bấm thử" trong mỗi ô chỉ để cảm nhận kiểu đó, không thay đổi gì. Bấm vào tên kiểu để chọn dùng.':'Đang tắt hiệu ứng chuyển động – bật lại để thấy phản hồi.'}</span></div>
+    <div class="tap-grid">${TAP_OPTS.map(([n,name,sub],i)=>{const on=(TAP_OPTS.some(o=>o[0]===+s.tap)?+s.tap:0)===n;return `<div class="tap-opt ${on?'on':''}" data-tapm="${n}"><button class="tap-pick" onclick="setTap(${n})"><b>${i?i+'. ':''}${name}</b><span>${on?'Đang dùng':sub}</span></button><span class="tap-try">Bấm thử:</span><div class="seg tap-demo" title="Thanh bấm thử, không làm thay đổi gì"><button class="on" onclick="tapDemo(this)">Một</button><button onclick="tapDemo(this)">Hai</button><button onclick="tapDemo(this)">Ba</button></div></div>`}).join('')}</div></div>
    <div class="set-row"><div class="lab"><b>Xem trước</b></div><div class="row"><button class="btn btn-primary">${ic('check')} Nút chính</button><button class="btn">Nút phụ</button><span class="badge b-ok">Đạt</span></div></div>
   </div>
+  </div>`;
+}
+function pgSettings(){
+  return `<div class="grid g2" style="align-items:start">
+  <div class="card" style="grid-column:1/-1"><div class="set-row" style="border:0;padding:0"><div class="lab"><b>Màu sắc, cỡ chữ, nút bấm, hiệu ứng</b><span>Đã chuyển sang trang riêng "Cài đặt giao diện".</span></div><a class="btn" href="#giaodien">${ic('palette')} Cài đặt giao diện</a></div></div>
   <div class="card"><div class="card-h"><h3>Định mức đào tạo theo hạng</h3><span class="sub">Dùng để đánh giá đủ giờ/km DAT – hãy đối chiếu với quy định hiện hành</span></div>
    <div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Cabin (giờ)</th><th>DAT (giờ)</th><th>DAT (km)</th><th>Thời gian khoá (ngày)</th></tr></thead><tbody>
    ${HANGS.map(h=>{const r=REQ(h);return `<tr><td>${hangChip(h)}</td>${['cabin','h','km','days'].map(k=>`<td><input class="input" style="width:90px;height:2rem" type="number" min="0" value="${r[k]}" onchange="const v=Math.max(0,+this.value||0);this.value=v;S.settings.req['${h}']={...REQ('${h}'),${k}:v};save();toast('Đã lưu định mức ${h}','ok')"></td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>

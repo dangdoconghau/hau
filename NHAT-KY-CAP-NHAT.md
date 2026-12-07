@@ -6,6 +6,17 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 ---
 
+## v24.2 – 07/12/2026: Trang riêng "Cài đặt giao diện"
+
+**Thay đổi:**
+- Có trang mới **Cài đặt giao diện** ở menu trái (mục Hệ thống), gom hết: chọn giao diện, chế độ sáng/tối, màu chủ đạo, cỡ chữ, mật độ, kiểu nút, hiệu ứng chuyển động, kiểu phản hồi khi bấm.
+- Trang **Cài đặt** giờ chỉ còn định mức đào tạo, dữ liệu (sao lưu, khôi phục…), mã đơn vị hành chính và phiên bản.
+- Nút bảng màu trên thanh trên cùng có thêm nút "Tất cả cài đặt giao diện".
+- Bỏ kiểu phản hồi **Đèn rọi**. Còn 5 kiểu: Kính lỏng, Neon, Đàn hồi, Sóng lan, Nổi lên. Máy nào đang dùng Đèn rọi sẽ tự về Mặc định.
+- Thanh nhỏ trong mỗi ô kiểu phản hồi có chữ **"Bấm thử"**: chỉ để cảm nhận kiểu đó, bấm vào không thay đổi gì.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v24.1 – 07/12/2026: Kiểu phản hồi khi bấm
 
 Thêm tuỳ chọn **Cài đặt → Nút bấm & chuyển động → "Kiểu phản hồi khi bấm"**, lấy cảm hứng từ video "6 kiểu phản hồi khi bấm". Mỗi kiểu có ô bấm thử ngay trong Cài đặt:
