@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-item.active{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text)}
 .nav-item.active::before{content:'';position:absolute;left:-.9rem;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
 .nav-item.active svg{color:var(--accent)}
-.nav-item svg{width:1.15rem;height:1.15rem;flex:none}
+.nav-item svg{width:1.3rem;height:1.3rem;flex:none;stroke-width:1.75}
 .nav-item .grow{flex:1}
 .nav-sub{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows var(--dur) var(--ease)}
 .nav-sub.closed{grid-template-rows:0fr}
@@ -597,7 +597,12 @@ html[data-side=mini] .side-tog svg{transform:rotate(180deg)}
   html[data-side=mini] .app{--side-w:var(--side-mini)}
   html[data-side=mini] .brand{padding-left:0;padding-right:0}
   html[data-side=mini] .brand>div:last-child,html[data-side=mini] .side-foot{opacity:0;visibility:hidden}
-  html[data-side=mini] .nav-item{padding-left:calc(50% - .575rem);padding-right:0;white-space:nowrap;overflow:hidden}
+  html[data-side=mini] .nav-item{width:46px;height:46px;margin:3px auto;padding:0 0 0 calc(23px - .75rem);border-radius:14px;white-space:nowrap;overflow:hidden}
+  html[data-side=mini] .nav-item svg{width:1.5rem;height:1.5rem;transition:transform var(--dur) var(--ease)}
+  html[data-side=mini] .nav-item:hover svg{transform:scale(1.08)}
+  html[data-side=mini] .sidebar .nav-item.active::before,html[data-side=mini] .sidebar .side-in .nav-sub .nav-item.active::before{display:none}
+  html[data-side=mini] .sidebar .nav-item.active{background:var(--accent);color:var(--acc-auto,#fff);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+  html[data-side=mini] .sidebar .nav-item.active svg{color:inherit}
   html[data-side=mini] .nav-item .grow{opacity:0}
   html[data-side=mini] .sidebar .side-in .nav-label{color:transparent}
   html[data-side=mini] .nav-label::after{opacity:1}
@@ -685,18 +690,18 @@ const STEPS=[
 ];
 const ACCENTS=['#2f7bff','#6366f1','#8b5cf6','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899'];
 const IC={
- home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+ home:'<path d="M15 21v-7a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v7"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  crown:'<path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/>',
  building:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/>',
  grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
- flow:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/>',
- book:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h6M8 12h6"/>',
- cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
- users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>',
- clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>',
+ flow:'<rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+ book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ cal:'<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
- palette:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.9.2-1.9 1.2-1.9H17a4 4 0 0 0 4-4c0-5.1-4-10.3-9-10.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',gear:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ palette:'<path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.7h2c3 0 5.6-2.5 5.6-5.5C22 6 17.5 2 12 2z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/>',gear:'<path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -712,7 +717,7 @@ const IC={
  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17v.5"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
  tool:'<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L11 18.8 8.2 16 16.6 7.6M4 20l4.2-4"/>',
  route:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
@@ -2882,6 +2887,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['25.1','2026-12-07','Vẽ lại biểu tượng menu trái theo phong cách hiện đại, to hơn; khi menu thu gọn mỗi mục là một ô vuông bo tròn, mục đang mở tô màu nhấn'],
  [25,'2026-12-07','Giao diện mới "9. Kính mờ": menu trái dạng kính nổi bo tròn, tự chọn màu nhấn và 6 nền chuyển màu (Xanh biển, Tím hồng, Hoàng hôn cam, Xanh lá bạc hà, Cực quang, Tối đêm), có bản sáng và tối. Mọi giao diện: nút thu gọn menu trái thành cột biểu tượng (Ctrl+B, rê chuột để xem tên mục, mỗi máy tự nhớ) và vệt sáng trượt theo mục đang rê chuột'],
  ['24.3','2026-12-07','Bỏ hẳn tuỳ chọn "Kiểu phản hồi khi bấm"; nút chính giữ gợn sóng như trước, tab vẫn trượt nhẹ'],
  ['24.2','2026-12-07','Tách trang riêng "Cài đặt giao diện" (menu trái, mục Hệ thống) gom chọn giao diện, màu, cỡ chữ, nút bấm, hiệu ứng; trang Cài đặt chỉ còn định mức và dữ liệu. Bỏ kiểu phản hồi Đèn rọi; ghi rõ thanh "Bấm thử"'],

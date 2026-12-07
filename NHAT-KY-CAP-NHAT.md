@@ -8,6 +8,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.1 – 07/12/2026: Biểu tượng menu mới
+
+**Thay đổi:**
+- Vẽ lại các biểu tượng ở menu trái (Tổng quan, Quy trình, Khoá học, Thời khoá biểu, Báo cáo thí sinh, Kỳ sát hạch, Mẫu biểu in, Cài đặt giao diện, Cài đặt) theo kiểu nét mảnh hiện đại, to hơn trước.
+- Khi menu thu gọn: mỗi mục là một ô vuông bo tròn, biểu tượng to hơn nữa; mục đang mở được tô màu nhấn cho dễ nhận ra.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25 – 07/12/2026: Giao diện "Kính mờ" và menu trái thu gọn được
 
 **Thay đổi:**
