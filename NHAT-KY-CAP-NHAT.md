@@ -7,6 +7,20 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+
+## v25 – 07/12/2026: Giao diện "Kính mờ" và menu trái thu gọn được
+
+**Thay đổi:**
+- **Giao diện mới "9. Kính mờ"**: menu trái dạng kính nổi, bo tròn, nhìn xuyên thấy nền màu phía sau. Có bản sáng và tối.
+- Với giao diện 9, vào **Cài đặt giao diện** để tự chọn **màu nhấn** và **nền phía sau lớp kính** (6 nền: Xanh biển, Tím hồng, Hoàng hôn cam, Xanh lá bạc hà, Cực quang, Tối đêm). Màu nhấn sáng (vàng, xanh nhạt) thì chữ trên nút tự chuyển sang màu tối cho dễ đọc.
+- **Thu gọn menu trái (mọi giao diện, trên máy tính):** bấm nút tròn nhỏ ở góc trên menu, hoặc nhấn **Ctrl + B**, hoặc bật "Thu gọn menu trái" trong Cài đặt giao diện. Menu chỉ còn biểu tượng, phần nội dung rộng hơn; rê chuột vào biểu tượng để xem tên mục. Mỗi máy tự nhớ menu đang thu hay mở.
+- Rê chuột trên menu có một vệt sáng trượt mượt theo mục. Tắt "Hiệu ứng chuyển động" thì vệt này cũng tắt.
+- Trên điện thoại: menu vẫn mở bằng nút ☰ như cũ.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
+**Giới hạn:** lớp kính mờ tốn sức máy hơn các giao diện khác; máy yếu thấy chậm thì chọn giao diện khác.
+
 ## v24.3 – 07/12/2026: Bỏ "Kiểu phản hồi khi bấm"
 
 **Thay đổi:**

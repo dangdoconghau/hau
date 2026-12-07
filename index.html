@@ -18,8 +18,10 @@ a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 .soft{--a-soft:color-mix(in srgb,var(--accent) 15%,transparent)}
 /* layout */
-.app{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
-.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg2);border-right:1px solid var(--border);padding:1.1rem .9rem;display:flex;flex-direction:column;gap:.25rem;z-index:40;transition:transform var(--dur) var(--ease)}
+.app{--side-w:268px;--side-mini:calc(1.8rem + 44px);display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh;transition:grid-template-columns var(--dur) var(--ease)}
+.sidebar{position:sticky;top:0;height:100vh;min-width:0;background:var(--bg2);border-right:1px solid var(--border);z-index:40;transition:transform var(--dur) var(--ease)}
+/* phần cuộn của menu (nút thu/mở và vệt rê chuột nằm ngoài, không bị vẽ lại khi đổi trang) */
+.side-in{position:relative;z-index:1;height:100%;overflow-y:auto;overflow-x:hidden;padding:1.1rem .9rem;display:flex;flex-direction:column;gap:.25rem;overscroll-behavior:contain}
 .brand{display:flex;align-items:center;gap:.75rem;padding:.3rem .5rem 1.1rem}
 .brand-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0a47c2,#1d74ff);display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(29,116,255,.35)}
 .brand b{display:block;font-size:.95rem;letter-spacing:.02em}
@@ -32,7 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-item.active svg{color:var(--accent)}
 .nav-item svg{width:1.15rem;height:1.15rem;flex:none}
 .nav-item .grow{flex:1}
-.nav-sub{overflow:hidden;display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dur) var(--ease)}
+.nav-sub{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows var(--dur) var(--ease)}
 .nav-sub.closed{grid-template-rows:0fr}
 .nav-sub>div{min-height:0;padding-left:1.15rem;border-left:1px dashed var(--border);margin-left:1.3rem}
 .nav-sub .nav-item{font-size:.86rem;padding:.48rem .7rem}
@@ -155,7 +157,7 @@ tbody tr{animation:rowIn calc(var(--dur)*.8) ease-out backwards}
 .st:first-child::before{display:none}
 .st.done .c{background:var(--ok);border-color:var(--ok);color:#fff}
 .st.done::before,.st.cur::before{background:var(--ok)}
-.st.cur .c{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
+.st.cur .c{background:var(--accent);border-color:var(--accent);color:var(--acc-auto,#fff);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
 .st.cur .t{color:var(--text);font-weight:600}
 .st.view .c{transform:scale(1.12)}
 .task{display:flex;gap:.7rem;align-items:flex-start;padding:.65rem .8rem;border-radius:10px;cursor:pointer;transition:background var(--dur)}
@@ -475,7 +477,7 @@ html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-foot{background:r
 html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-foot .link{color:var(--accent)}
 html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .brand-logo{background:var(--accent);box-shadow:none}
 html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .brand-logo svg{stroke:var(--acc-ink)}
-html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-in::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2)}
 /* 30%: tiêu đề, số KPI, tab / nút chọn đang bật */
 html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .topbar h1,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .card-h h3,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .modal-h h3,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .kpi .v,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .ph-sec{color:var(--sec)}
 html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .topbar h1{font-weight:800}
@@ -522,6 +524,96 @@ html[data-skin="1"] th{background:#1b1842}
 html[data-skin="1"][data-theme=light] th{background:#efecff}
 html[data-skin="1"] .combo-list,html[data-skin="1"] .pop,html[data-skin="1"] .toast{background:#17143a}
 html[data-skin="1"][data-theme=light] .combo-list,html[data-skin="1"][data-theme=light] .pop,html[data-skin="1"][data-theme=light] .toast{background:#ffffff}
+
+/* ---------- 9. KÍNH MỜ – menu kính nổi, nền chuyển màu tự chọn (JS đặt --gbase, --g1..3 theo GLASS_BG) ----------
+   backdrop-filter chỉ đặt cho menu trái và thanh trên cùng (không đặt cho thẻ, để menu thả xuống trong thẻ không bị che).
+   Thẻ, bảng: kính đục (nền trắng/tối trong suốt ít) đủ đọc số liệu. Lớp nổi (tiêu đề bảng, menu thả, hộp thoại): nền đặc --solid. */
+html[data-skin="9"]{--bg:#0a0f1e;--bg2:rgba(14,20,38,.52);--panel:rgba(15,21,40,.72);--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);--text:#f1f5ff;--muted:#b3bed6;--hover:rgba(255,255,255,.07);--shadow:0 14px 40px rgba(0,0,0,.4);--edge:rgba(255,255,255,.14);--solid:#141b30;--act:rgba(255,255,255,.14);--side-hl:rgba(255,255,255,.08);--acc-text:color-mix(in srgb,var(--accent) 68%,#fff);--acc-ink:var(--acc-auto,#fff);color-scheme:dark}
+html[data-skin="9"][data-theme=light]{--bg:#e8eef8;--bg2:rgba(255,255,255,.5);--panel:rgba(255,255,255,.78);--panel2:rgba(255,255,255,.58);--border:rgba(15,23,42,.13);--text:#0f172a;--muted:#3b475c;--hover:rgba(255,255,255,.5);--shadow:0 10px 30px rgba(30,40,80,.13);--edge:rgba(255,255,255,.78);--solid:#f7f9fd;--act:rgba(255,255,255,.8);--side-hl:rgba(255,255,255,.45);--acc-text:color-mix(in srgb,var(--accent) 60%,#000);--ok:#11692f;--warn:#8a4500;--bad:#b42020;--info:#0369a1;color-scheme:light}
+html[data-skin="9"] body::before{inset:0;background:var(--gbase,linear-gradient(135deg,#071a3a,#0b3557 50%,#06243a))}
+html[data-skin="9"] body::after{inset:-20%;background:radial-gradient(30% 28% at 22% 26%,color-mix(in srgb,var(--g1,#2563eb) 55%,transparent),transparent 70%),radial-gradient(28% 26% at 80% 30%,color-mix(in srgb,var(--g2,#0891b2) 45%,transparent),transparent 70%),radial-gradient(34% 30% at 55% 84%,color-mix(in srgb,var(--g3,#4f46e5) 42%,transparent),transparent 70%);animation:skDrift1 34s ease-in-out infinite}
+html[data-skin="9"][data-theme=light] body::after{opacity:.75}
+html[data-skin="9"] .sidebar,html[data-skin="9"] .topbar{backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+html[data-skin="9"] .sidebar{background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%),var(--bg2);border:1px solid var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge)}
+html[data-skin="9"] .side-in{border-radius:inherit}
+html[data-skin="9"] .topbar{background:var(--bg2);border-bottom-color:var(--edge)}
+html[data-skin="9"] .card{background:var(--panel);border-color:var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge)}
+html[data-skin="9"] .sidebar .nav-item{color:color-mix(in srgb,var(--text) 86%,transparent);border-radius:12px}
+html[data-skin="9"] .sidebar .nav-item:hover{color:var(--text)}
+html[data-skin="9"] .sidebar .nav-item.active{background:var(--act);color:var(--text);box-shadow:inset 0 0 0 1px var(--edge),0 4px 14px rgba(20,30,70,.12)}
+html[data-skin="9"] .sidebar .nav-item.active::before{display:none}
+html[data-skin="9"] .sidebar .nav-item.active svg{color:var(--acc-text)}
+html[data-skin="9"] .sidebar .nav-label,html[data-skin="9"] .brand small{color:var(--muted)}
+html[data-skin="9"] .side-foot{background:var(--panel2);border-color:var(--edge);color:var(--muted)}
+html[data-skin="9"] .side-hl{border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge)}
+html[data-skin="9"] .brand-logo{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff));box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+html[data-skin="9"] .btn-primary{color:var(--acc-ink)}
+html[data-skin="9"] .tab.on,html[data-skin="9"] .seg button.on,html[data-skin="9"] .th-f.on{color:var(--acc-ink)}
+html[data-skin="9"] .link,html[data-skin="9"][data-btn=soft] .btn-primary,html[data-skin="9"][data-btn=outline] .btn-primary{color:var(--acc-text)}
+html[data-skin="9"] .btn{border-color:var(--border)}
+html[data-skin="9"] th{background:var(--solid)}
+html[data-skin="9"] .combo-list,html[data-skin="9"] .pop,html[data-skin="9"] .toast,html[data-skin="9"] .modal{background:var(--solid)}
+html[data-skin="9"] .side-tog{background:var(--solid);border-color:var(--edge)}
+html[data-skin="9"] #sidetip{background:var(--solid);color:var(--text);box-shadow:0 6px 20px rgba(10,20,50,.22),inset 0 0 0 1px var(--edge)}
+/* menu kính nổi, cách mép 12px, bo 22px */
+@media (min-width:821px){
+  html[data-skin="9"] .app{--side-w:292px;--side-mini:calc(1.8rem + 44px + 24px)}
+  html[data-skin="9"] .sidebar{top:12px;margin:12px;height:calc(100vh - 24px);border-radius:22px}
+}
+@media (max-width:820px){
+  html[data-skin="9"] .sidebar{top:8px;left:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);border-radius:22px;transform:translateX(calc(-100% - 16px))}
+  html[data-skin="9"] .sidebar.open{transform:none}
+}
+/* ô chọn nền kính trong Cài đặt giao diện */
+.gbg-grid{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end}
+.gbg-sw{width:3.1rem;height:2.25rem;border-radius:10px;border:2px solid var(--border);cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform var(--dur) var(--ease),border-color var(--dur)}
+.gbg-sw::after{content:'';position:absolute;inset:22% 18%;border-radius:6px;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.gbg-sw:hover{transform:translateY(-2px)}
+.gbg-sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--panel) inset}
+
+/* ===================== THU GỌN MENU TRÁI (mọi giao diện, chỉ máy tính ≥ 821px) =====================
+   html[data-side=mini]: menu còn cột biểu tượng. Chiều rộng chuyển bằng transition của cột lưới (.app), vùng nội dung giãn theo.
+   Nhãn, tiêu đề nhóm, ghi chú cuối menu, tên trung tâm mờ dần; tiêu đề nhóm thành vạch ngang mảnh (giữ nguyên chiều cao, không giật).
+   Nhóm "Phòng Đào tạo": ẩn nút nhóm, các mục con hiện phẳng thành biểu tượng. Rê chuột / Tab vào biểu tượng thì hiện nhãn (#sidetip). */
+.brand>div:last-child{flex:none;width:calc(268px - 1.8rem - 1rem - 44px - .75rem)}
+.brand{transition:padding var(--dur) var(--ease)}
+.brand>div:last-child,.side-foot,.nav-item .grow,.nav-item .chev{transition:opacity var(--dur) var(--ease),visibility var(--dur)}
+.side-foot{flex:none;width:calc(268px - 1.8rem)}
+.nav-label{position:relative;transition:color var(--dur)}
+.nav-label::after{content:'';position:absolute;left:.55rem;right:.55rem;top:calc(50% + .25rem);height:1px;background:var(--side-line,var(--border));opacity:0;transition:opacity var(--dur)}
+html[data-skin="3"],html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]){--side-line:rgba(255,255,255,.28)}
+html[data-skin="9"]{--side-line:var(--border)}
+html.side-anim .nav-item{white-space:nowrap;overflow:hidden}
+.side-tog{position:absolute;z-index:3;top:calc(1.4rem + 9px);right:-13px;width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--border);color:var(--muted);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:transform var(--dur) var(--ease),color var(--dur),background var(--dur)}
+.side-tog::before{content:'';position:absolute;inset:-7px;border-radius:50%}
+.side-tog:hover{color:var(--text);transform:scale(1.1)}
+.side-tog:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.side-tog svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur) var(--ease)}
+html[data-side=mini] .side-tog svg{transform:rotate(180deg)}
+#sidetip{position:fixed;left:0;top:0;z-index:300;pointer-events:none;padding:.32rem .8rem;border-radius:99px;background:var(--text);color:var(--bg);font-size:.8rem;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .15s ease}
+#sidetip.on{opacity:1}
+@media (max-width:820px){.side-tog,#sidetip{display:none}}
+@media (min-width:821px){
+  html[data-side=mini] .app{--side-w:var(--side-mini)}
+  html[data-side=mini] .brand{padding-left:0;padding-right:0}
+  html[data-side=mini] .brand>div:last-child,html[data-side=mini] .side-foot{opacity:0;visibility:hidden}
+  html[data-side=mini] .nav-item{padding-left:calc(50% - .575rem);padding-right:0;white-space:nowrap;overflow:hidden}
+  html[data-side=mini] .nav-item .grow{opacity:0}
+  html[data-side=mini] .sidebar .side-in .nav-label{color:transparent}
+  html[data-side=mini] .nav-label::after{opacity:1}
+  html[data-side=mini] .nav-grp{display:none}
+  html[data-side=mini] .nav-sub,html[data-side=mini] .nav-sub.closed{grid-template-rows:1fr}
+  html[data-side=mini] .sidebar .side-in .nav-sub>div{margin-left:0;padding-left:0;border-left-color:transparent}
+  html[data-side=mini] .sidebar .side-in .nav-sub .nav-item.active::before{left:-.9rem}
+}
+/* vệt kính sáng trượt theo mục đang rê chuột (mọi giao diện). Chỉ transform/opacity; JS đo trong requestAnimationFrame */
+.side-hl{position:absolute;left:0;top:0;z-index:0;width:10px;height:10px;pointer-events:none;border-radius:10px;background:var(--side-hl,color-mix(in srgb,var(--text) 8%,transparent));opacity:0;transform-origin:0 0;transition:transform calc(var(--dur)*.85) var(--ease),opacity var(--dur) ease}
+.side-hl.snap{transition:opacity var(--dur) ease}
+.side-hl.on{opacity:1}
+html[data-skin="3"],html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]){--side-hl:rgba(255,255,255,.13)}
+html .sidebar.hl-on .nav-item:not(.active):hover{background:transparent}
+html[data-anim=off] .side-hl{display:none}
+@media (prefers-reduced-motion:reduce){.side-hl{display:none}}
 /* ===================== CHUYỂN ĐỘNG KHI THAO TÁC (mọi giao diện) =====================
    Chỉ transform/opacity. JS kèm theo ở mục "CHUYỂN ĐỘNG KHI THAO TÁC" trong script. */
 /* nút chính: gợn sóng từ điểm bấm */
@@ -703,7 +795,7 @@ function parseDate(v){
 /* Shared data lives in the artifact's db (one doc per course/exam/teacher/vehicle,
    students grouped per course in roster/<courseId>, DAT sessions per month in sessions/<yyyy-mm>).
    Display preferences (theme, font size…) are per viewer in localStorage. */
-const DEF_SETTINGS={skin:0,theme:'dark',accent:'#2f7bff',fontSize:15,radius:10,btnStyle:'solid',btnSize:'md',density:'comfortable',anim:true,animSpeed:1};
+const DEF_SETTINGS={skin:0,theme:'dark',accent:'#2f7bff',fontSize:15,radius:10,btnStyle:'solid',btnSize:'md',density:'comfortable',anim:true,animSpeed:1,glassBg:'bien',sideMini:false};
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(LS_KEY+'_prefs'))||{}}catch(e){return{}}}
 function savePrefs(){const{req,...p}=S.settings;try{localStorage.setItem(LS_KEY+'_prefs',JSON.stringify(p))}catch(e){}}
 function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPrefs(),{req:JSON.parse(JSON.stringify(DEFAULT_REQ))}),courses:[],students:[],teachers:[],vehicles:[],sessions:[],exams:[],dat:emptyDat(),bc1files:[],forms:[],cab:[]}}
@@ -961,8 +1053,22 @@ const SKINS=[
   /* 6–8: quy tắc 60-30-10 – ô mẫu là 3 dải màu theo đúng tỉ lệ (r:1) */
   {n:6,name:'Kem & Navy',sub:'Nền kem, menu navy, nút cam',accent:'#ff8a3d',accentL:'#f47b20',r:1,sw:'linear-gradient(90deg,#f7f1e3 0 60%,#1c285a 60% 90%,#f47b20 90%)'},
   {n:7,name:'Băng & Đại dương',sub:'Nền xanh băng, nút xanh ngọc',accent:'#3ddbb4',accentL:'#2cc4a0',r:1,sw:'linear-gradient(90deg,#e8f3fb 0 60%,#174a7c 60% 90%,#2cc4a0 90%)'},
-  {n:8,name:'Bạc hà & Tím',sub:'Nền bạc hà, menu tím, nút xoài',accent:'#ffb830',accentL:'#ffad1f',r:1,sw:'linear-gradient(90deg,#e6f5ec 0 60%,#4b2a8c 60% 90%,#ffad1f 90%)'}];
+  {n:8,name:'Bạc hà & Tím',sub:'Nền bạc hà, menu tím, nút xoài',accent:'#ffb830',accentL:'#ffad1f',r:1,sw:'linear-gradient(90deg,#e6f5ec 0 60%,#4b2a8c 60% 90%,#ffad1f 90%)'},
+  /* 9: kính mờ – màu nhấn do người dùng chọn (custom), nền sau lớp kính chọn trong GLASS_BG */
+  {n:9,name:'Kính mờ',sub:'Menu kính nổi, tự chọn màu và nền',custom:1,sw:'linear-gradient(135deg,#9ec5ff,#c4e4ff,#e2c6ff,#fdc4e1)'}];
 const skinOf=()=>SKINS[+S.settings.skin||0]||SKINS[0];
+/* nền phía sau lớp kính (giao diện 9): [nền chuyển màu, 3 màu đốm trôi] cho bản sáng (l) và tối (d) */
+const GLASS_BG=[
+  {k:'bien',name:'Xanh biển',l:['linear-gradient(135deg,#9ec5ff 0%,#c4e4ff 45%,#8fd8f0 100%)','#3b82f6','#22d3ee','#a78bfa'],d:['linear-gradient(135deg,#071a3a,#0b3557 50%,#06243a)','#2563eb','#0891b2','#4f46e5']},
+  {k:'tim',name:'Tím hồng',l:['linear-gradient(135deg,#e2c6ff,#f9c9e6 50%,#c9d2ff)','#a855f7','#ec4899','#6366f1'],d:['linear-gradient(135deg,#1f0b3d,#45124f 50%,#1a1446)','#7c3aed','#db2777','#4338ca']},
+  {k:'cam',name:'Hoàng hôn cam',l:['linear-gradient(135deg,#ffd3a5,#ffb1a1 50%,#fdc4e1)','#fb923c','#f43f5e','#f59e0b'],d:['linear-gradient(135deg,#3a1408,#5c1e2c 50%,#2c1238)','#ea580c','#be123c','#9333ea']},
+  {k:'bacha',name:'Xanh lá bạc hà',l:['linear-gradient(135deg,#bff3e0,#c8f5d9 45%,#bde3f7)','#10b981','#2dd4bf','#38bdf8'],d:['linear-gradient(135deg,#03261f,#06392f 50%,#052a36)','#059669','#0d9488','#0284c7']},
+  {k:'cuc',name:'Cực quang',l:['linear-gradient(135deg,#b5f1e6,#d6c8fd 50%,#fcd0e6)','#34d399','#8b5cf6','#f472b6'],d:['linear-gradient(135deg,#04161f,#16123c 50%,#0b2433)','#10b981','#7c3aed','#db2777']},
+  {k:'dem',name:'Tối đêm',l:['linear-gradient(135deg,#c7d0e3,#dde3ef 50%,#c3c9e0)','#64748b','#6366f1','#94a3b8'],d:['linear-gradient(135deg,#03050c,#0d1430 55%,#140c2a)','#1e3a8a','#4c1d95','#0f766e']}];
+const glassOf=()=>GLASS_BG.find(g=>g.k===S.settings.glassBg)||GLASS_BG[0];
+function setGlassBg(k){if(!GLASS_BG.some(g=>g.k===k))return;withFade(()=>{S.settings.glassBg=k;savePrefs();applySettings();renderPage()})}
+/* chữ trên nền màu nhấn: đen hay trắng tuỳ độ sáng màu (để nút chính luôn đọc rõ) */
+function inkOn(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return'#fff';const n=parseInt(m[1],16),ch=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});const L=.2126*ch[0]+.7152*ch[1]+.0722*ch[2];return(L+.05)/.0586>1.05/(L+.05)?'#0f172a':'#fff'}
 function setSkin(n){document.getElementById('skinpop')?.remove();withFade(()=>{S.settings.skin=+n||0;savePrefs();applySettings();renderPage()})}
 function skinTiles(){const cur=+S.settings.skin||0;return `<div class="skin-grid">${SKINS.map(k=>`<button class="skin-tile ${cur===k.n?'on':''}" onclick="setSkin(${k.n})" title="${esc(k.sub)}"><div class="sw${k.r?' r631':''}" style="background-image:${k.sw}">${k.r?'':'<i></i><i></i>'}</div><b>${k.n?k.n+'. ':''}${esc(k.name)}</b><span>${esc(k.sub)}</span></button>`).join('')}</div>`}
 function skinPop(ev){ev.stopPropagation();const old=document.getElementById('skinpop');if(old){old.remove();return}
@@ -1042,7 +1148,11 @@ function applySettings(){
   let th=s.theme;if(th==='auto')th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   r.dataset.theme=th;r.dataset.btn=s.btnStyle;r.dataset.density=s.density;r.dataset.anim=s.anim?'on':'off';
   const sk=skinOf();if(sk.n)r.dataset.skin=String(sk.n);else delete r.dataset.skin;
-  r.style.setProperty('--accent',sk.n?(th==='light'?sk.accentL:sk.accent):s.accent);r.style.setProperty('--fs',s.fontSize+'px');
+  const acc=sk.n&&!sk.custom?(th==='light'?sk.accentL:sk.accent):s.accent;
+  r.style.setProperty('--accent',acc);r.style.setProperty('--acc-auto',inkOn(acc));r.style.setProperty('--fs',s.fontSize+'px');
+  if(sk.n===9){const g=glassOf()[th==='light'?'l':'d'];r.style.setProperty('--gbase',g[0]);['--g1','--g2','--g3'].forEach((v,i)=>r.style.setProperty(v,g[i+1]))}
+  if(s.sideMini)r.dataset.side='mini';else delete r.dataset.side;sideTogSync();
+  const sb=document.getElementById('sidebar');sb&&sb.classList.toggle('hl-on',motionOn()&&matchMedia('(hover:hover)').matches);
   r.style.setProperty('--btn-r',s.radius+'px');r.style.setProperty('--card-r',Math.max(6,s.radius+6)+'px');
   r.style.setProperty('--btn-h',{sm:'2.1rem',md:'2.45rem',lg:'2.85rem'}[s.btnSize]||'2.45rem');
   r.style.setProperty('--dur',(0.32/s.animSpeed)+'s');
@@ -1057,14 +1167,17 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.s
 /* ===================== SIDEBAR ===================== */
 const NAV_DT=[['process','Quy trình khoá học','flow'],['courses','Khoá học – Báo cáo 1','book'],['schedule','Thời khoá biểu','cal'],['candidates','Báo cáo thí sinh','users'],['exams','Kỳ sát hạch','clip'],['forms','Mẫu biểu in','file']];
 function renderSidebar(){
-  const p=curPage==='dat'?'candidates':curPage;const it=(id,label,icon,extra='')=>`<a class="nav-item ${p===id?'active':''}" href="#${id}" onclick="toggleSide(false)">${ic(icon)}<span class="grow">${label}</span>${extra}</a>`;
+  const p=curPage==='dat'?'candidates':curPage;const it=(id,label,icon,extra='')=>`<a class="nav-item ${p===id?'active':''}" href="#${id}" onclick="toggleSide(false)" aria-label="${esc(label)}" data-tip="${esc(label)}">${ic(icon)}<span class="grow">${label}</span>${extra}</a>`;
   const dtActive=NAV_DT.some(n=>n[0]===p)||p==='course'||p==='exam';
-  document.getElementById('sidebar').innerHTML=`
+  /* khung tĩnh (nút thu/mở, vệt rê chuột) tạo một lần; mỗi lần đổi trang chỉ vẽ lại phần .side-in */
+  const sb=document.getElementById('sidebar');let inr=sb.querySelector(':scope>.side-in');
+  if(!inr){sb.innerHTML=`<button class="side-tog" id="sideTog" type="button" onclick="toggleMini()"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div class="side-hl" aria-hidden="true"></div><nav class="side-in" aria-label="Menu chính"></nav>`;inr=sb.querySelector(':scope>.side-in');sideTogSync();sideHlInit(sb,inr)}
+  inr.innerHTML=`
   <div class="brand"><div class="brand-logo">${logoSVG(30)}</div><div><b>THÁI BÌNH</b><small>Trung tâm GDNN Lái xe · <a onclick="showChangelog()" title="Phiên bản ${APP_VER.n} – cập nhật ${fmt(APP_VER.date)}. Bấm để xem lịch sử cập nhật" style="cursor:pointer;text-decoration:underline dotted">v${APP_VER.n}</a></small></div></div>
   ${it('dashboard','Tổng quan','home')}
   <div class="nav-label">Phòng chức năng</div>
-  <button class="nav-item ${dtActive&&!UI.sideOpen.dt?'active':''}" onclick="UI.sideOpen.dt=!UI.sideOpen.dt;renderSidebar()">${ic('grad')}<span class="grow">Phòng Đào tạo</span>${ic('chevD','chev '+(UI.sideOpen.dt?'':'rot'))}</button>
-  <div class="nav-sub ${UI.sideOpen.dt?'':'closed'}"><div>${NAV_DT.map(n=>`<a class="nav-item ${p===n[0]||(p==='course'&&n[0]==='courses')||(p==='exam'&&n[0]==='exams')?'active':''}" href="#${n[0]}" onclick="toggleSide(false)">${ic(n[2])}<span class="grow">${n[1]}</span></a>`).join('')}</div></div>
+  <button class="nav-item nav-grp ${dtActive&&!UI.sideOpen.dt?'active':''}" onclick="UI.sideOpen.dt=!UI.sideOpen.dt;renderSidebar()" aria-expanded="${UI.sideOpen.dt?'true':'false'}">${ic('grad')}<span class="grow">Phòng Đào tạo</span>${ic('chevD','chev '+(UI.sideOpen.dt?'':'rot'))}</button>
+  <div class="nav-sub ${UI.sideOpen.dt?'':'closed'}"><div>${NAV_DT.map(n=>`<a class="nav-item ${p===n[0]||(p==='course'&&n[0]==='courses')||(p==='exam'&&n[0]==='exams')?'active':''}" href="#${n[0]}" onclick="toggleSide(false)" aria-label="${esc(n[1])}" data-tip="${esc(n[1])}">${ic(n[2])}<span class="grow">${n[1]}</span></a>`).join('')}</div></div>
   <div class="nav-label">Hệ thống</div>
   ${it('giaodien','Cài đặt giao diện','palette')}
   ${it('caidat','Cài đặt','gear')}
@@ -1072,6 +1185,44 @@ function renderSidebar(){
 }
 function logoSVG(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path d="M6 14h52v14H40v58H28V28H6z"/><path d="M48 28h22a14 14 0 0 1 0 28H48zM48 56h26a15 15 0 0 1 0 30H48z" /><path d="M60 40h8M60 70h10"/></svg>`}
 function toggleSide(o){document.getElementById('sidebar').classList.toggle('open',o);document.getElementById('backdrop').classList.toggle('open',o)}
+/* ----- thu gọn / mở rộng menu trái (mọi giao diện, chỉ máy tính ≥ 821px). Lưu riêng từng máy (S.settings.sideMini) ----- */
+const _deskMq=matchMedia('(min-width:821px)'),sideMini=()=>!!S.settings.sideMini&&_deskMq.matches;
+function toggleMini(v){const s=S.settings;s.sideMini=v==null?!s.sideMini:!!v;savePrefs();sideTip(null);document.getElementById('sidebar')?.dispatchEvent(new Event('hlreset'));
+  const r=document.documentElement;r.classList.add('side-anim');clearTimeout(toggleMini._t);toggleMini._t=setTimeout(()=>r.classList.remove('side-anim'),(320/(+s.animSpeed||1))+120);
+  applySettings();if(curPage==='giaodien')renderPage()}
+function sideTogSync(){const b=document.getElementById('sideTog');if(!b)return;const l=S.settings.sideMini?'Mở rộng menu':'Thu gọn menu';b.setAttribute('aria-label',l);b.title=l+' (Ctrl+B)';b.setAttribute('aria-expanded',S.settings.sideMini?'false':'true')}
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||'').toLowerCase()!=='b'||!_deskMq.matches)return;if(e.target&&e.target.isContentEditable)return;e.preventDefault();toggleMini()});
+/* nhãn nổi (viên thuốc) khi menu thu gọn: rê chuột hoặc Tab vào biểu tượng. Chỉ đọc vị trí lúc hiện nhãn, không đụng lúc vẽ trang */
+function sideTip(a){let t=document.getElementById('sidetip');
+  if(!a||!sideMini()){if(t)t.classList.remove('on');return}
+  if(!t){t=document.createElement('div');t.id='sidetip';t.setAttribute('aria-hidden','true');document.body.appendChild(t)}
+  const r=a.getBoundingClientRect(),sr=document.getElementById('sidebar').getBoundingClientRect();
+  t.textContent=a.dataset.tip||'';t.style.transform=`translate(${Math.round(sr.right+12)}px,${Math.round(r.top+r.height/2)}px) translateY(-50%)`;t.classList.add('on')}
+/* vệt kính sáng trượt theo mục đang rê chuột. Đo trong requestAnimationFrame: đọc hết rồi mới ghi; chỉ transform/opacity.
+   Vệt nằm ngoài phần được vẽ lại (.side-in) nên đổi trang không làm nháy. */
+function sideHlInit(sb,inr){const hl=sb.querySelector(':scope>.side-hl');let tgt=null,raf=0,shown=false,bw=0,bh=0;
+  const run=()=>{raf=0;
+    if(!tgt||!tgt.isConnected||!sb.classList.contains('hl-on')){if(shown){hl.classList.remove('on');shown=false}return}
+    /* 1) chỉ đọc */
+    const s=sb.getBoundingClientRect(),r=tgt.getBoundingClientRect();if(!r.width||r.bottom<s.top||r.top>s.bottom){hl.classList.remove('on');shown=false;return}
+    const x=r.left-s.left-sb.clientLeft,y=r.top-s.top-sb.clientTop,w=r.width,h=r.height;
+    /* 2) chỉ ghi */
+    const fresh=!shown||!bw||Math.abs(w-bw)/bw>.25;
+    if(fresh){hl.classList.add('snap');hl.style.width=w+'px';hl.style.height=h+'px';bw=w;bh=h}
+    hl.style.transform=`translate(${x}px,${y}px) scale(${w/bw},${h/bh})`;
+    if(fresh)requestAnimationFrame(()=>hl.classList.remove('snap'));
+    if(!shown){hl.classList.add('on');shown=true}};
+  const go=()=>{if(!raf)raf=requestAnimationFrame(run)};
+  /* thu/mở menu: mục đổi chỗ, ẩn vệt và quên mục cũ để lần rê sau đo lại */
+  sb.addEventListener('hlreset',()=>{tgt=null;bw=0;if(shown){hl.classList.remove('on');shown=false}});
+  sb.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const a=e.target.closest&&e.target.closest('.nav-item');
+    if(!a)return; /* khe giữa các mục, tiêu đề nhóm: giữ vệt ở mục cũ để không chớp */
+    if(sideMini())sideTip(a);if(a===tgt)return;tgt=a;go()});
+  sb.addEventListener('pointerleave',()=>{tgt=null;go();sideTip(null)});
+  inr.addEventListener('scroll',()=>{tgt=null;go();sideTip(null)},{passive:true});
+  inr.addEventListener('focusin',e=>{const a=e.target.closest('.nav-item');if(a&&sideMini())sideTip(a)});
+  inr.addEventListener('focusout',()=>sideTip(null));
+  addEventListener('hashchange',()=>sideTip(null))}
 
 /* ===================== MODAL / TOAST ===================== */
 function openModal({title,body,ok='Lưu',onOk,wide=false,cancel='Huỷ',danger=false,footer}){
@@ -2731,6 +2882,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [25,'2026-12-07','Giao diện mới "9. Kính mờ": menu trái dạng kính nổi bo tròn, tự chọn màu nhấn và 6 nền chuyển màu (Xanh biển, Tím hồng, Hoàng hôn cam, Xanh lá bạc hà, Cực quang, Tối đêm), có bản sáng và tối. Mọi giao diện: nút thu gọn menu trái thành cột biểu tượng (Ctrl+B, rê chuột để xem tên mục, mỗi máy tự nhớ) và vệt sáng trượt theo mục đang rê chuột'],
  ['24.3','2026-12-07','Bỏ hẳn tuỳ chọn "Kiểu phản hồi khi bấm"; nút chính giữ gợn sóng như trước, tab vẫn trượt nhẹ'],
  ['24.2','2026-12-07','Tách trang riêng "Cài đặt giao diện" (menu trái, mục Hệ thống) gom chọn giao diện, màu, cỡ chữ, nút bấm, hiệu ứng; trang Cài đặt chỉ còn định mức và dữ liệu. Bỏ kiểu phản hồi Đèn rọi; ghi rõ thanh "Bấm thử"'],
  ['24.1','2026-12-07','Thêm tuỳ chọn "Kiểu phản hồi khi bấm" trong Cài đặt với 6 kiểu: Kính lỏng, Neon, Đàn hồi, Sóng lan, Đèn rọi, Nổi lên (có ô bấm thử); áp dụng cho menu, tab, nút, thẻ số liệu; lưu riêng từng máy, tắt được cùng hiệu ứng chuyển động'],
@@ -2766,7 +2918,9 @@ function pgGiaoDien(){const s=S.settings;
   <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Chọn giao diện</h3><span class="sub">Chỉ đổi màu sắc và hiệu ứng chuyển động, dữ liệu giữ nguyên. Lưu riêng trên máy này. Mỗi giao diện có bản tối và sáng.</span></div>${skinTiles()}</div>
   <div class="card"><div class="card-h"><h3>Giao diện</h3></div>
    <div class="set-row"><div class="lab"><b>Chế độ màu</b><span>Sáng, tối hoặc theo hệ điều hành</span></div>${seg('theme',[['dark','🌙 Tối'],['light','☀️ Sáng'],['auto','Tự động']])}</div>
-   <div class="set-row"><div class="lab"><b>Màu chủ đạo</b><span>${skinOf().n?`Đang theo giao diện ${skinOf().n}. ${esc(skinOf().name)} – chọn "Mặc định" để tự chọn màu`:'Áp dụng cho nút, menu, biểu đồ'}</span></div><div class="row" ${skinOf().n?'style="opacity:.4;pointer-events:none"':''}>${ACCENTS.map(a=>`<span class="swatch ${s.accent===a?'on':''}" style="background:${a}" onclick="setS('accent','${a}')"></span>`).join('')}<input type="color" value="${s.accent}" onchange="setS('accent',this.value)" style="width:2rem;height:2rem;border:0;background:none;cursor:pointer"></div></div>
+   <div class="set-row"><div class="lab"><b>${skinOf().custom?'Màu nhấn':'Màu chủ đạo'}</b><span>${skinOf().custom?'Màu nút chính, mục đang chọn, liên kết':skinOf().n?`Đang theo giao diện ${skinOf().n}. ${esc(skinOf().name)} – chọn "Mặc định" hoặc "9. Kính mờ" để tự chọn màu`:'Áp dụng cho nút, menu, biểu đồ'}</span></div><div class="row" ${skinOf().n&&!skinOf().custom?'style="opacity:.4;pointer-events:none" aria-disabled="true"':''}>${ACCENTS.map(a=>`<span class="swatch ${s.accent===a?'on':''}" style="background:${a}" onclick="setS('accent','${a}')"></span>`).join('')}<input type="color" value="${s.accent}" onchange="setS('accent',this.value)" style="width:2rem;height:2rem;border:0;background:none;cursor:pointer"></div></div>
+   ${skinOf().custom?`<div class="set-row"><div class="lab"><b>Nền phía sau lớp kính</b><span>${esc(glassOf().name)} – có bản sáng và tối theo chế độ màu</span></div><div class="gbg-grid">${GLASS_BG.map(g=>`<button class="gbg-sw ${glassOf().k===g.k?'on':''}" style="background:${g[document.documentElement.dataset.theme==='light'?'l':'d'][0]}" onclick="setGlassBg('${g.k}')" title="${esc(g.name)}" aria-label="Nền ${esc(g.name)}"></button>`).join('')}</div></div>`:''}
+   <div class="set-row"><div class="lab"><b>Thu gọn menu trái</b><span>Chỉ còn cột biểu tượng, rê chuột để xem tên. Phím tắt Ctrl+B. Chỉ trên máy tính</span></div><button class="switch ${s.sideMini?'on':''}" onclick="toggleMini()" aria-label="Thu gọn menu trái"></button></div>
    <div class="set-row"><div class="lab"><b>Cỡ chữ</b><span>${s.fontSize}px</span></div><input type="range" min="12" max="19" value="${s.fontSize}" oninput="S.settings.fontSize=+this.value;applySettings();this.closest('.set-row').querySelector('span').textContent=this.value+'px'" onchange="save()"></div>
    <div class="set-row"><div class="lab"><b>Mật độ hiển thị</b><span>Khoảng cách các dòng, ô</span></div>${seg('density',[['comfortable','Thoải mái'],['compact','Gọn']])}</div>
   </div>
