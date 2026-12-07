@@ -12,6 +12,16 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.5 – 07/12/2026: Nhãn màu dễ đọc hơn
+
+**Thay đổi:**
+- Các nhãn màu (bước quy trình như "2. Báo cáo 1 – chờ khai giảng", trạng thái kế hoạch, Đạt/Không đạt, Đã gửi/Chưa gửi, hạng B/C1, Tự động…) trước đây chữ cùng màu với nền nên khó đọc, nhất là ở giao diện tối.
+- Giờ chữ trên nhãn được làm sáng hơn ở chế độ tối và đậm hơn ở chế độ sáng, có thêm viền mảnh; chấm tròn vẫn giữ đúng màu để phân biệt từng loại.
+- Đã đo ở cả 10 giao diện, sáng và tối: mọi nhãn đạt độ tương phản từ 5:1 trở lên (mức dễ đọc chuẩn là 4,5:1).
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25.4 – 07/12/2026: Nút thu/mở menu không che logo
 
 **Thay đổi:**
