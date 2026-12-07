@@ -15,6 +15,21 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v26 – 07/12/2026: Kỳ sát hạch theo quy định cũ (trước 01/07/2026) và cột Mô phỏng
+
+**Thay đổi:**
+- Mỗi kỳ sát hạch có ô **"Kỳ theo quy định cũ (trước 01/07/2026)"** trong Sửa kỳ và trong hộp nhập file. Khi nhập file cho kỳ mới, ô được tích sẵn nếu file có cột Mô phỏng hoặc ngày kỳ (ngày trên tên file, ví dụ 17-06-2026) trước 01/07/2026. Bạn bỏ tích được.
+- **Kỳ theo quy định cũ:** kết quả lấy **nguyên cột "Kết quả sát hạch" trong file**, không tự tính lại. Bảng có thêm **cột Mô phỏng** (điểm và kết quả) nằm giữa Lý thuyết và Hình, có nhãn "Quy định cũ – kết quả theo file". Xuất Excel "Định dạng gốc" đủ 20 cột như file. Phiếu thí sinh và mẫu in (thẻ `{mo_phong}`) cũng có Mô phỏng.
+- **Kỳ từ 01/07/2026 (không tích):** tính như trước, không có cột Mô phỏng.
+- **Sửa lỗi cũ:** trước đây phần mềm bỏ qua phần Mô phỏng nên với file 17-06-2026 đã tính nhầm 6 người rớt thành Đạt. Giờ 148/148 thí sinh khớp đúng file (86 Đạt, 54 Rớt, 8 Vắng).
+- **Dữ liệu đã nhập:** lần đầu mở bản này, các kỳ cũ tự hiện đúng kết quả và cập nhật lại bước học viên; có thông báo số người được sửa. Bước nào bạn đã **tự sửa tay** thì giữ nguyên, thông báo nêu tên những người đó để bạn tự xem.
+- Đổi ô "quy định cũ" ở kỳ đã có kết quả thì phần mềm hỏi lại, nêu số người sẽ đổi Đạt/Rớt trước khi làm.
+
+**Bạn cần làm:** tải lại trang (Ctrl + F5) trên **tất cả** các máy và điện thoại ngay sau khi cập nhật, để không còn máy nào chạy bản cũ tính lại kết quả theo cách cũ.
+
+**Giới hạn:** chưa thử với file XML của Sở cho kỳ cũ (chưa có file mẫu).
+
 ## v25.7 – 07/12/2026: Danh sách thả xuống mới
 
 **Thay đổi:**

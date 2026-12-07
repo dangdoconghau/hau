@@ -10,7 +10,7 @@ There is no build step, package.json, linter or committed test suite. The entire
 
 ## Project status (read first)
 
-As of 2026-12-07 the latest version is **v25**.
+As of 2026-12-07 the latest version is **v26**.
 
 - **Live site:** https://hau.dangconghauu.workers.dev. It runs on the Cloudflare Worker `hau` with D1 database `tb-daotao` and secret `APP_PASS`.
 - **Main repo:** `dangdoconghau/hau`. The local checkout is `C:\Users\Window\Desktop\hau`. This repo is the only copy to develop.
@@ -27,6 +27,7 @@ Recent releases (full list in `CHANGELOG` in `index.html`):
 | v24 | **3 skins on the 60-30-10 colour rule** (6 Kem & Navy, 7 Băng & Đại dương, 8 Bạc hà & Tím), plus interaction motion for every skin: View Transition skin fade (`withFade`), button ripple, sliding tab indicator (`segSchedule`/`segRun`, measured in rAF), modal pop, toast slide, card stack and KPI count-up (`kpiCount`), tick pop. |
 | v24.2–24.3 | Display settings moved to their own page `#giaodien` (`pgGiaoDien`); `#caidat` keeps norms and data. The tap-feedback styles of v24.1 were removed at the user's request. |
 | v25 | **Skin 9 "Kính mờ"** (glassmorphism): user-chosen accent plus 6 gradient backgrounds (`GLASS_BG`, `s.glassBg`). **Collapsible sidebar for every skin** (`toggleMini`, `s.sideMini`, Ctrl+B, `data-side=mini`, tooltip `#sidetip`, desktop only ≥821px) and a hover highlight that glides over menu items (`sideHlInit`). The sidebar frame is built once; only `.side-in` re-renders. |
+| v26 | **Exams under the old rule (before 01/07/2026).** Per-exam checkbox `e.oldRule` (`exOld(e)`; legacy exams default to `date<2026-07-01`). Old-rule exams take the result text straight from the file's "Kết quả sát hạch" (`r.kq`), the formula (`kqFormulaOld`, `ndParts(nd,true)` with M) is only a fallback, and they show the Mô phỏng columns (`mpD`, `mpK`) between LT and Hình. A non-persisted flag `r._or` (set by `exFlagAll`) lets `kqText`/`rclass` avoid exam lookups. One-time migration `exMigAll` (deferred via `exMigSoon`, skips exams whose results have not all arrived) fixes steps only where `s.examResult.examId===e.id` and the user has not set the step by hand (`examResult.userStep`, set by `markUserStep`). |
 | v23 | **Full QA pass by the AI team**, about 45 fixes. Covers input validation (`isoOk`, `badDate`, `parseDate`, `normCccd`/`ccKey`), re-fetching records by id inside `onOk` (`goneMsg`), `noLink`, delete and restore confirmations, the 375px modal CSS, `openModal` double-click guard, nested confirm dialogs that return to the form, the "Chưa lưu được" sync status, and size-based roster chunks. |
 
 Open items and ideas the user has raised:
