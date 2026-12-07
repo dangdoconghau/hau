@@ -10,7 +10,7 @@ There is no build step, package.json, linter or committed test suite. The entire
 
 ## Project status (read first)
 
-As of 2026-12-07 the latest version is **v23**.
+As of 2026-12-07 the latest version is **v24**.
 
 - **Live site:** https://hau.dangconghauu.workers.dev. It runs on the Cloudflare Worker `hau` with D1 database `tb-daotao` and secret `APP_PASS`.
 - **Main repo:** `dangdoconghau/hau`. The local checkout is `C:\Users\Window\Desktop\hau`. This repo is the only copy to develop.
@@ -24,6 +24,7 @@ Recent releases (full list in `CHANGELOG` in `index.html`):
 | v20.1 | The cabin filters are now Máy 1 / Máy 2. |
 | v21 | **5 skins** (`data-skin` 1–5 plus the default), CSS only. Each has dark and light variants and its own animations. They are switched from the palette button in the topbar or in Settings, and saved per viewer. |
 | v22 | **Shared student matching** (`findStudent`; see below). Fixed Vietnamese typing on phones in the search boxes (`keepFocusRender`). |
+| v24 | **3 skins on the 60-30-10 colour rule** (6 Kem & Navy, 7 Băng & Đại dương, 8 Bạc hà & Tím), plus interaction motion for every skin: View Transition skin fade (`withFade`), button ripple, sliding tab indicator (`segSchedule`/`segRun`, measured in rAF), modal pop, toast slide, card stack and KPI count-up (`kpiCount`), tick pop. |
 | v23 | **Full QA pass by the AI team**, about 45 fixes. Covers input validation (`isoOk`, `badDate`, `parseDate`, `normCccd`/`ccKey`), re-fetching records by id inside `onOk` (`goneMsg`), `noLink`, delete and restore confirmations, the 375px modal CSS, `openModal` double-click guard, nested confirm dialogs that return to the form, the "Chưa lưu được" sync status, and size-based roster chunks. |
 
 Open items and ideas the user has raised:
@@ -140,7 +141,9 @@ Display preferences (theme, font size) are stored per user in `localStorage` (`_
   - Parsing is done by `cabParseWb`, merging by `cabApply`, and the per-student effective values come from `cabEff`, where a manual override in `man` wins.
   - The standard-form export is `cabWriteForm`.
   - `trainOf()` reads the cabin result through `cabOfS(s)`, so it shows in phần III of the student card.
-- `GIAO DIỆN 1–5` (CSS block plus `SKINS`, `setSkin` and `skinPop`):
+- `GIAO DIỆN 1–5` (CSS block plus `SKINS`, `setSkin` and `skinPop`; it now holds skins 1–8):
+  - Skins 6–8 follow the 60-30-10 rule. 60% is the light base, 30% the second colour (`--sec`, used for the sidebar, headings, KPIs and the active tab), and 10% the accent, which goes only on primary buttons and key links. Button text on the accent uses `--acc-ink`. The user chose bright accents with dark text, and the skin keeps the user's light/dark mode.
+  - Interaction motion must not force layout right after `renderPage`. Measure inside `requestAnimationFrame` and read all positions before writing any. The tab indicator once made tab switches 2× slower.
   - Decorative layers are `body::before` and `body::after`, and they animate only `transform` and `opacity`.
   - `[data-anim=off]` and `prefers-reduced-motion` turn them off.
   - Floating layers (table headers, dropdowns) must keep a solid background in translucent skins.

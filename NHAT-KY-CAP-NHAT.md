@@ -6,6 +6,38 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 ---
 
+## v24 – 07/12/2026: 3 giao diện mới theo quy tắc màu 60-30-10 và chuyển động khi thao tác
+
+Các giao diện mới lấy cảm hứng từ quy tắc phối màu 60-30-10: 60% là màu nền nhạt, 30% là màu đậm cho tiêu đề và menu, 10% là một màu nổi bật, chỉ dùng cho nút cần bấm.
+
+### 3 giao diện mới
+Chọn ở nút bảng màu trên thanh trên cùng, hoặc vào **Cài đặt → Chọn giao diện**.
+- **6. Kem & Navy:** nền kem, menu và tiêu đề màu xanh navy, nút màu cam.
+- **7. Băng & Đại dương:** nền xanh băng, xanh đại dương đậm, nút màu xanh ngọc.
+- **8. Bạc hà & Tím:** nền bạc hà, tím đậm, nút màu vàng xoài.
+- Mỗi giao diện đều có bản sáng và bản tối. Khi chọn giao diện, phần mềm giữ nguyên chế độ sáng/tối đang dùng; muốn đổi thì bấm nút mặt trời/mặt trăng. Chữ được chỉnh để đủ rõ trên nền.
+
+### Chuyển động khi thao tác (áp dụng cho mọi giao diện)
+- Đổi giao diện thì màu chuyển dần, không bị nhảy.
+- Nút hơi co lại và có gợn sóng khi bấm.
+- Vệt chọn tab trượt sang tab mới khi bấm.
+- Hộp thoại bật mở nhẹ; thông báo trượt vào và trượt ra.
+- Khi vào trang, các thẻ số liệu trượt lên lần lượt, con số đếm tăng nhanh.
+- Dấu tick bật lên khi đánh dấu.
+
+### Tắt chuyển động
+- Vào **Cài đặt → "Hiệu ứng chuyển động"** để tắt toàn bộ. Nên tắt nếu máy chậm.
+
+### Bạn cần làm gì
+- Chỉ đổi giao diện, dữ liệu giữ nguyên.
+- Muốn thấy bản mới, **tải lại trang** trên mọi máy (kể cả điện thoại).
+
+### Đã kiểm thử và giới hạn còn lại
+- Đã thử: 9 giao diện × sáng/tối không lỗi; màn hình điện thoại vừa khít; gõ tiếng Việt trong ô tìm kiếm vẫn đúng; đổi tab nhanh như bản cũ.
+- Chưa thử trên điện thoại thật.
+
+---
+
 ## Máy chủ nội bộ – 07/12/2026 (không đổi phần mềm, thêm cách chạy mới)
 
 Chạy được **1 máy chủ + nhiều máy con trong mạng nội bộ**, không cần Internet hay Cloudflare. Xem thư mục `may-chu-noi-bo`, hướng dẫn từng bước trong `may-chu-noi-bo\HUONG-DAN.md`.

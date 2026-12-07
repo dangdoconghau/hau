@@ -57,7 +57,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .page{animation:pageIn calc(var(--dur)*1.4) var(--ease) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.stagger>*{animation:fadeUp calc(var(--dur)*1.3) var(--ease) both}
+/* thẻ xếp chồng trượt lên lần lượt – chỉ khi vừa vào trang (.page), gõ tìm kiếm không chạy lại; "backwards" để hiệu ứng rê chuột vẫn chạy sau khi xong */
+.page .stagger>*{animation:cardStack calc(var(--dur)*1.4) var(--ease) backwards}
+@keyframes cardStack{from{opacity:0;transform:translateY(22px) scale(.95)}}
 .stagger>*:nth-child(2){animation-delay:calc(var(--dur)*.15)}.stagger>*:nth-child(3){animation-delay:calc(var(--dur)*.3)}.stagger>*:nth-child(4){animation-delay:calc(var(--dur)*.45)}.stagger>*:nth-child(5){animation-delay:calc(var(--dur)*.6)}.stagger>*:nth-child(n+6){animation-delay:calc(var(--dur)*.7)}
 /* cards */
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);padding:var(--pad);box-shadow:var(--shadow)}
@@ -81,7 +83,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn{height:var(--btn-h);padding:0 1rem;border-radius:var(--btn-r);border:1px solid var(--border);background:var(--panel2);display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.86rem;font-weight:600;white-space:nowrap;transition:transform var(--dur) var(--ease),background var(--dur),border-color var(--dur),box-shadow var(--dur),color var(--dur)}
 .btn svg{width:1.05rem;height:1.05rem}
 .btn:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
-.btn:active{transform:translateY(1px) scale(.98)}
+.btn:active{transform:scale(.97)}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent)}
 .btn-primary:hover{box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
 [data-btn=soft] .btn-primary{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);box-shadow:none;border-color:transparent}
@@ -113,7 +115,8 @@ td{padding:var(--row) .9rem;border-bottom:1px solid var(--border);vertical-align
 tbody tr{transition:background var(--dur)}
 tbody tr:hover{background:var(--hover)}
 tbody tr:last-child td{border-bottom:0}
-tbody tr{animation:fadeUp calc(var(--dur)*1.2) var(--ease) both}
+tbody tr{animation:rowIn calc(var(--dur)*.8) ease-out backwards}
+@keyframes rowIn{from{opacity:.25}}
 .nowrap{white-space:nowrap}
 .link{color:var(--accent);font-weight:600;cursor:pointer}
 .link:hover{text-decoration:underline}
@@ -192,14 +195,18 @@ tbody tr{animation:fadeUp calc(var(--dur)*1.2) var(--ease) both}
 .modal-b{padding:1.3rem;overflow:auto;flex:1 1 auto;min-height:0;min-width:0}
 .modal-f{padding:.9rem 1.3rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.6rem;flex:none;flex-wrap:wrap}
 @keyframes fadeIn{from{opacity:0}}
-@keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.overlay.out .modal{animation:popOut calc(var(--dur)*.7) var(--ease) forwards}
+@keyframes popOut{to{opacity:0;transform:scale(.96)}}
 .overlay.out{animation:fadeOut var(--dur) var(--ease) forwards}
 @keyframes fadeOut{to{opacity:0}}
 /* toast */
 #toasts{position:fixed;right:1.2rem;bottom:1.2rem;z-index:200;display:flex;flex-direction:column;gap:.5rem}
 .toast{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:.75rem 1rem;box-shadow:var(--shadow);font-size:.86rem;min-width:240px;animation:slideIn calc(var(--dur)*1.2) var(--ease)}
 .toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
-@keyframes slideIn{from{opacity:0;transform:translateX(30px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px) scale(.96)}}
+.toast.out{animation:toastOut calc(var(--dur)*.85) var(--ease) forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px) scale(.96)}}
 /* misc */
 .empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
 .empty .big{width:4.5rem;height:4.5rem;border-radius:22px;margin:0 auto 1rem;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
@@ -331,7 +338,6 @@ html[data-skin] body::before,html[data-skin] body::after{content:'';position:fix
 @keyframes skStripe{to{transform:translateX(100%)}}
 @keyframes skPop{0%{opacity:0;transform:translateY(14px) scale(.96)}100%{opacity:1;transform:none}}
 @keyframes skBlurIn{from{opacity:0;filter:blur(6px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
-html[data-skin] .stagger>*{animation-name:skPop}
 html[data-skin] .kpi .v{font-variant-numeric:tabular-nums}
 /* thanh tiến độ: vệt sáng chạy */
 html[data-skin] .progress>i,html[data-skin] .bar-row .track i{position:relative;overflow:hidden}
@@ -346,6 +352,10 @@ html[data-skin] .progress>i::after,html[data-skin] .bar-row .track i::after{cont
 .skin-tile .sw i+i{bottom:18px;right:40%;background:rgba(255,255,255,.35)}
 .skin-tile b{display:block;font-size:.8rem}.skin-tile span{font-size:.7rem;color:var(--muted)}
 .skin-pop .skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.skin-pop{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain}
+.skin-pop .skin-tile .sw{height:38px}
+/* ô mẫu giao diện 6–8: 3 dải màu theo tỉ lệ 60 – 30 – 10 */
+.skin-tile .sw.r631{animation:none;background-size:100% 100%}
 
 /* ---------- 1. CỰC QUANG – kính mờ trên nền cực quang chuyển động ---------- */
 html[data-skin="1"]{--bg:#0b0a1f;--bg2:rgba(16,14,44,.72);--panel:rgba(30,26,74,.55);--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.11);--text:#efedff;--muted:#a8a4d0;--hover:rgba(255,255,255,.07);--shadow:0 14px 40px rgba(4,0,30,.45)}
@@ -370,8 +380,9 @@ html[data-skin="2"][data-theme=light]{--bg:#eefafc;--bg2:#ffffff;--panel:#ffffff
 html[data-skin="2"] body::before{left:-10%;right:-10%;bottom:-30vh;height:70vh;background:radial-gradient(60% 50% at 30% 60%,rgba(6,182,212,.22),transparent 70%),radial-gradient(50% 45% at 75% 50%,rgba(16,185,129,.16),transparent 70%);animation:skDrift1 18s ease-in-out infinite}
 html[data-skin="2"] body::after{left:-10%;right:-10%;top:-30vh;height:55vh;background:radial-gradient(55% 50% at 70% 40%,rgba(59,130,246,.16),transparent 70%);animation:skDrift2 24s ease-in-out infinite}
 html[data-skin="2"] .kpi{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--ang),transparent 0 55%,var(--accent) 72%,#34d399 84%,transparent 96%) border-box;animation:skSpin 7s linear infinite}
-html[data-skin="2"] .stagger>.kpi{animation:skPop calc(var(--dur)*1.3) var(--ease) both,skSpin 7s linear infinite}
-html[data-skin="2"] .kpi:nth-child(2n){animation-duration:calc(var(--dur)*1.3),9s}
+html[data-skin="2"] .kpi:nth-child(2n){animation-duration:9s}
+html[data-skin="2"] .page .stagger>.kpi{animation:cardStack calc(var(--dur)*1.4) var(--ease) backwards,skSpin 7s linear infinite}
+html[data-skin="2"] .page .stagger>.kpi:nth-child(2n){animation-duration:calc(var(--dur)*1.4),9s}
 html[data-skin="2"] .kpi .ico{border-radius:50%}
 html[data-skin="2"] .brand-logo{background:linear-gradient(135deg,#0e7490,#06b6d4,#34d399)}
 html[data-skin="2"] .nav-item.active{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -440,11 +451,102 @@ html[data-skin="5"] .btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),
 html[data-skin="5"] .kpi:hover{transform:translateY(-3px) scale(1.01)}
 html[data-skin="5"] body::before{left:50%;top:-30vh;width:120vw;height:60vh;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%);animation:skPulse 8s ease-in-out infinite}
 
+/* ---------- 6–8. QUY TẮC 60 – 30 – 10 ----------
+   60% màu chính: nền trang, nền thẻ (bản rất nhạt), viền nhẹ.
+   30% màu thứ hai (--sec): thanh menu bên trái, tiêu đề, số liệu KPI, tab / nút chọn đang bật.
+   10% màu nhấn (--accent, đặt trong SKINS): CHỈ nút chính, liên kết, chấm thông báo. Chữ trên nút nhấn dùng --acc-ink (đậm) cho dễ đọc.
+   Bản tối: màu thứ hai làm nền, màu chính làm chữ. */
+html[data-skin="6"]{--bg:#f7f1e3;--bg2:#1c285a;--panel:#fffcf5;--panel2:#fbf5e8;--border:#e6dcc6;--text:#1f2645;--muted:#5b6079;--hover:rgba(28,40,90,.06);--shadow:0 8px 24px rgba(28,40,90,.08);--sec:#1c285a;--sec-ink:#ffffff;--acc-ink:#1c285a;--acc-text:#a8470b;--side-ink:#f7f1e3;--ok:#11692f;--warn:#924000;--bad:#b42020;--info:#0369a1;color-scheme:light}
+html[data-skin="6"][data-theme=dark]{--bg:#121a3e;--bg2:#0b1130;--panel:#19224b;--panel2:#1f2955;--border:#2d3868;--text:#f7f1e3;--muted:#b4b5c8;--hover:rgba(247,241,227,.06);--shadow:0 12px 30px rgba(3,6,20,.45);--sec:#f7f1e3;--sec-ink:#1c285a;--acc-ink:#121a3e;--acc-text:var(--accent);--side-ink:#f7f1e3;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc;color-scheme:dark}
+html[data-skin="7"]{--bg:#e8f3fb;--bg2:#174a7c;--panel:#f8fcff;--panel2:#eef6fc;--border:#cde0ef;--text:#12304f;--muted:#4c6781;--hover:rgba(23,74,124,.06);--shadow:0 8px 24px rgba(23,74,124,.08);--sec:#174a7c;--sec-ink:#ffffff;--acc-ink:#0d2c4d;--acc-text:#0a6e58;--side-ink:#e8f3fb;--ok:#11692f;--warn:#924000;--bad:#b42020;--info:#0369a1;color-scheme:light}
+html[data-skin="7"][data-theme=dark]{--bg:#0c2542;--bg2:#081b31;--panel:#112d4f;--panel2:#16365c;--border:#234a74;--text:#e8f3fb;--muted:#a3bdd4;--hover:rgba(232,243,251,.06);--shadow:0 12px 30px rgba(2,10,22,.45);--sec:#e8f3fb;--sec-ink:#174a7c;--acc-ink:#0c2542;--acc-text:var(--accent);--side-ink:#e8f3fb;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc;color-scheme:dark}
+html[data-skin="8"]{--bg:#e6f5ec;--bg2:#4b2a8c;--panel:#f9fdfa;--panel2:#f0f9f3;--border:#cde6d7;--text:#2a1b4d;--muted:#5d5875;--hover:rgba(75,42,140,.06);--shadow:0 8px 24px rgba(75,42,140,.08);--sec:#4b2a8c;--sec-ink:#ffffff;--acc-ink:#2a1650;--acc-text:#8a4b00;--side-ink:#e6f5ec;--ok:#11692f;--warn:#8a4500;--bad:#b42020;--info:#0369a1;color-scheme:light}
+html[data-skin="8"][data-theme=dark]{--bg:#1e1339;--bg2:#150c2b;--panel:#271a4a;--panel2:#2e2056;--border:#402d70;--text:#e6f5ec;--muted:#bcb3d6;--hover:rgba(230,245,236,.06);--shadow:0 12px 30px rgba(8,3,20,.5);--sec:#e6f5ec;--sec-ink:#4b2a8c;--acc-ink:#1e1339;--acc-text:var(--accent);--side-ink:#e6f5ec;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc;color-scheme:dark}
+/* 30%: thanh menu nền màu thứ hai, chữ sáng */
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar{border-right:0;color:var(--side-ink)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-item{color:color-mix(in srgb,var(--side-ink) 84%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-item.active{background:rgba(255,255,255,.14);color:#fff}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-item.active::before{background:var(--accent);width:4px}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-item.active svg{color:var(--accent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-label,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .brand small{color:color-mix(in srgb,var(--side-ink) 70%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar .nav-sub>div{border-left-color:rgba(255,255,255,.22)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-foot{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:color-mix(in srgb,var(--side-ink) 84%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-foot .link{color:var(--accent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .brand-logo{background:var(--accent);box-shadow:none}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .brand-logo svg{stroke:var(--acc-ink)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2)}
+/* 30%: tiêu đề, số KPI, tab / nút chọn đang bật */
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .topbar h1,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .card-h h3,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .modal-h h3,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .kpi .v,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .ph-sec{color:var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .topbar h1{font-weight:800}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .kpi .v{font-weight:800}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tabs{border-radius:22px} /* 1 hàng thì thành viên thuốc, xuống dòng trên điện thoại thì là khung bo tròn */
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tab{border-radius:99px}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .seg{border-radius:99px}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tab.on,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .seg button.on,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .th-f.on{background:var(--sec);color:var(--sec-ink);box-shadow:none}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .seg-ind{background:var(--sec);box-shadow:0 4px 12px color-mix(in srgb,var(--sec) 25%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tabs>.seg-ind{border-radius:99px}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .switch.on,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .progress>i{background:var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .hang,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .avatar,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .chip,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .empty .big{background:color-mix(in srgb,var(--sec) 10%,transparent);color:var(--sec);border-color:color-mix(in srgb,var(--sec) 25%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .chip button:hover{background:color-mix(in srgb,var(--sec) 20%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .ph-head{border-bottom-color:var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .st.cur .c{background:var(--sec);border-color:var(--sec);color:var(--sec-ink);box-shadow:0 0 0 5px color-mix(in srgb,var(--sec) 18%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tl-cur{background:color-mix(in srgb,var(--sec) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec) 35%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .day.today{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 12%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .combo-it.hi,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .combo-it:hover{background:color-mix(in srgb,var(--sec) 9%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .combo-it .ck,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .pop-it.on,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .icon-btn:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .fcode:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .add-day:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .dropzone:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .dropzone.drag{color:var(--sec);border-color:var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .pop-it.on{background:color-mix(in srgb,var(--sec) 10%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .dropzone:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .dropzone.drag{background:color-mix(in srgb,var(--sec) 5%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .input:focus,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .sbox:focus-within{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 16%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .top-search:focus-within{border-color:var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .btn:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .kpi:hover{border-color:color-mix(in srgb,var(--sec) 40%,var(--border))}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .skin-tile.on{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 18%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) th.drop{box-shadow:inset 3px 0 0 var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .card{box-shadow:var(--shadow)}
+/* 10%: màu nhấn chỉ cho nút chính (dạng viên thuốc), liên kết, chấm thông báo */
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--acc-ink);border-radius:99px;padding:0 1.15rem;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=soft] .btn-primary,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=outline] .btn-primary{color:var(--acc-text);box-shadow:none}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=soft] .btn-primary{background:color-mix(in srgb,var(--accent) 20%,transparent);border-color:transparent}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=outline] .btn-primary{background:transparent;border-color:var(--accent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=soft] .btn-primary:hover,html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=outline] .btn-primary:hover{background:var(--accent);color:var(--acc-ink)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-btn=gradient] .btn-primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#fff));border:0}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .link{color:var(--acc-text)}
+/* liên kết lặp lại trong bảng (tên học viên, mã khoá) dùng màu thứ hai để màu nhấn không tràn khắp bảng */
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) td .link{color:var(--sec)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .b-acc{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--acc-text)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .badge .dot{box-shadow:0 0 0 2px color-mix(in srgb,currentColor 18%,transparent)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"])[data-theme=light] .b-info{color:var(--info)}
+
 /* giao diện 1: các lớp nổi (tiêu đề bảng, menu thả xuống, thông báo) dùng nền đặc để chữ không chồng lên nhau */
 html[data-skin="1"] th{background:#1b1842}
 html[data-skin="1"][data-theme=light] th{background:#efecff}
 html[data-skin="1"] .combo-list,html[data-skin="1"] .pop,html[data-skin="1"] .toast{background:#17143a}
 html[data-skin="1"][data-theme=light] .combo-list,html[data-skin="1"][data-theme=light] .pop,html[data-skin="1"][data-theme=light] .toast{background:#ffffff}
+/* ===================== CHUYỂN ĐỘNG KHI THAO TÁC (mọi giao diện) =====================
+   Chỉ transform/opacity. JS kèm theo ở mục "CHUYỂN ĐỘNG KHI THAO TÁC" trong script. */
+/* nút chính: gợn sóng từ điểm bấm */
+.btn-primary{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.3;transform:scale(0);animation:ripple calc(var(--dur)*1.8) var(--ease) forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+/* tab / nút chọn: vệt nền của mục đang chọn trượt sang mục mới */
+.tabs,.seg{position:relative;isolation:isolate} /* luôn là khung toạ độ của vệt, thêm/bớt vệt không đổi bố cục */
+.has-ind>.tab,.has-ind>button{position:relative;z-index:1}
+.has-ind>.tab.on,.has-ind>button.on{background:transparent!important;box-shadow:none!important}
+.seg-ind{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:var(--btn-r);background:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent);transform-origin:0 0}
+.seg>.seg-ind{border-radius:0;box-shadow:none}
+html[data-skin="2"] .seg-ind{background:linear-gradient(135deg,var(--accent),#10b981)}
+html[data-skin="3"] .seg-ind{background:linear-gradient(135deg,#ff7a45,#ff4f8b)}
+html[data-skin="4"] .seg-ind{box-shadow:0 0 16px -2px var(--accent)}
+/* tick việc cần làm / hồ sơ: dấu tick bật lên */
+.task.tick-pop .box{animation:tickPop calc(var(--dur)*1.2) cubic-bezier(.34,1.56,.64,1)}
+.task.tick-pop .box svg{animation:tickSvg calc(var(--dur)*1.2) var(--ease)}
+@keyframes tickPop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:none}}
+@keyframes tickSvg{0%{opacity:0;transform:scale(.3)}}
+/* đổi giao diện / sáng – tối: chuyển màu mượt cả trang (View Transitions sẵn có của trình duyệt) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:ease}
+html[data-anim=off]::view-transition-old(root),html[data-anim=off]::view-transition-new(root){animation:none}
+/* hệ điều hành bật "giảm chuyển động": tắt mọi chuyển động ở mọi giao diện */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 /* tắt hiệu ứng trong Cài đặt: tắt cả lớp nền và vệt sáng (là ::before/::after) */
 html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 /* tắt hiệu ứng lặp khi hệ điều hành bật "giảm chuyển động" */
@@ -459,7 +561,7 @@ html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!import
       <div><div class="crumb" id="crumb"></div><h1 id="ptitle"></h1></div>
       <label class="top-search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gsearch" placeholder="Tìm học viên, CCCD…" onkeydown="if(event.key==='Enter'){UI.q=this.value;CR.tab='list';if(location.hash==='#candidates')renderPage();else location.hash='#candidates'}"></label>
       <span id="syncState" class="badge">Đang tải…</span>
-      <button class="icon-btn" id="skinBtn" onclick="skinPop(event)" aria-label="Chọn giao diện 1–5" title="Chọn giao diện"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.9.2-1.9 1.2-1.9H17a4 4 0 0 0 4-4c0-5.1-4-10.3-9-10.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
+      <button class="icon-btn" id="skinBtn" onclick="skinPop(event)" aria-label="Chọn giao diện" title="Chọn giao diện"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.9.2-1.9 1.2-1.9H17a4 4 0 0 0 4-4c0-5.1-4-10.3-9-10.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Đổi giao diện sáng/tối"></button>
       <button class="icon-btn" onclick="location.hash='#caidat'" aria-label="Cài đặt"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
     </header>
@@ -848,17 +950,21 @@ function seedState(){
 }
 
 /* ===================== SETTINGS / THEME ===================== */
-/* Giao diện 1–5: chỉ đổi màu sắc và chuyển động (CSS theo data-skin). Mỗi giao diện có màu chủ đạo riêng cho bản tối / sáng. */
+/* Giao diện 1–8: chỉ đổi màu sắc và chuyển động (CSS theo data-skin). Mỗi giao diện có màu chủ đạo riêng cho bản tối / sáng. */
 const SKINS=[
   {n:0,name:'Mặc định',sub:'Xanh dương gốc',sw:'linear-gradient(135deg,#080d1b,#16213c,#2f7bff)'},
   {n:1,name:'Cực quang',sub:'Kính mờ, nền cực quang trôi',accent:'#8b5cf6',accentL:'#7c3aed',sw:'linear-gradient(135deg,#1e1b4b,#7c3aed,#06b6d4,#ec4899)'},
   {n:2,name:'Đại dương',sub:'Viền gradient xoay',accent:'#06b6d4',accentL:'#0891b2',sw:'linear-gradient(135deg,#04131a,#0e7490,#06b6d4,#34d399)'},
   {n:3,name:'Hoàng hôn',sub:'Menu gradient, thẻ rực rỡ',accent:'#f97316',accentL:'#ea580c',sw:'linear-gradient(135deg,#ff7a45,#ff4f8b,#8b5cf6,#ff7a45)'},
   {n:4,name:'Neon',sub:'Lưới chuyển động, số phát sáng',accent:'#22d3ee',accentL:'#0284c7',sw:'linear-gradient(135deg,#05060a,#0891b2,#c026d3,#05060a)'},
-  {n:5,name:'Tối giản',sub:'Bento, đốm sáng theo chuột',accent:'#10b981',accentL:'#059669',sw:'linear-gradient(135deg,#09090b,#27272a,#10b981,#09090b)'}];
+  {n:5,name:'Tối giản',sub:'Bento, đốm sáng theo chuột',accent:'#10b981',accentL:'#059669',sw:'linear-gradient(135deg,#09090b,#27272a,#10b981,#09090b)'},
+  /* 6–8: quy tắc 60-30-10 – ô mẫu là 3 dải màu theo đúng tỉ lệ (r:1) */
+  {n:6,name:'Kem & Navy',sub:'Nền kem, menu navy, nút cam',accent:'#ff8a3d',accentL:'#f47b20',r:1,sw:'linear-gradient(90deg,#f7f1e3 0 60%,#1c285a 60% 90%,#f47b20 90%)'},
+  {n:7,name:'Băng & Đại dương',sub:'Nền xanh băng, nút xanh ngọc',accent:'#3ddbb4',accentL:'#2cc4a0',r:1,sw:'linear-gradient(90deg,#e8f3fb 0 60%,#174a7c 60% 90%,#2cc4a0 90%)'},
+  {n:8,name:'Bạc hà & Tím',sub:'Nền bạc hà, menu tím, nút xoài',accent:'#ffb830',accentL:'#ffad1f',r:1,sw:'linear-gradient(90deg,#e6f5ec 0 60%,#4b2a8c 60% 90%,#ffad1f 90%)'}];
 const skinOf=()=>SKINS[+S.settings.skin||0]||SKINS[0];
-function setSkin(n){S.settings.skin=+n||0;savePrefs();applySettings();renderPage();document.getElementById('skinpop')?.remove()}
-function skinTiles(){const cur=+S.settings.skin||0;return `<div class="skin-grid">${SKINS.map(k=>`<button class="skin-tile ${cur===k.n?'on':''}" onclick="setSkin(${k.n})" title="${esc(k.sub)}"><div class="sw" style="background-image:${k.sw}"><i></i><i></i></div><b>${k.n?k.n+'. ':''}${esc(k.name)}</b><span>${esc(k.sub)}</span></button>`).join('')}</div>`}
+function setSkin(n){document.getElementById('skinpop')?.remove();withFade(()=>{S.settings.skin=+n||0;savePrefs();applySettings();renderPage()})}
+function skinTiles(){const cur=+S.settings.skin||0;return `<div class="skin-grid">${SKINS.map(k=>`<button class="skin-tile ${cur===k.n?'on':''}" onclick="setSkin(${k.n})" title="${esc(k.sub)}"><div class="sw${k.r?' r631':''}" style="background-image:${k.sw}">${k.r?'':'<i></i><i></i>'}</div><b>${k.n?k.n+'. ':''}${esc(k.name)}</b><span>${esc(k.sub)}</span></button>`).join('')}</div>`}
 function skinPop(ev){ev.stopPropagation();const old=document.getElementById('skinpop');if(old){old.remove();return}
   const b=ev.currentTarget.getBoundingClientRect(),p=document.createElement('div');p.id='skinpop';p.className='pop skin-pop';p.style.width='300px';
   p.innerHTML=`<div class="pop-t">Chọn giao diện</div>${skinTiles()}`;document.body.appendChild(p);
@@ -868,6 +974,67 @@ document.addEventListener('mousedown',e=>{const p=document.getElementById('skinp
 let _spotRaf=0,_spotEv=null;
 document.addEventListener('pointermove',e=>{if(document.documentElement.dataset.skin!=='5'||e.pointerType==='touch')return;_spotEv=e;if(_spotRaf)return;
   _spotRaf=requestAnimationFrame(()=>{_spotRaf=0;const ev=_spotEv,c=ev.target&&ev.target.closest&&ev.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true});
+/* ===================== CHUYỂN ĐỘNG KHI THAO TÁC (chỉ hiển thị, mọi giao diện) =====================
+   Không đụng dữ liệu. Tắt khi Cài đặt tắt hiệu ứng hoặc hệ điều hành bật "giảm chuyển động". */
+const motionOn=()=>!!S.settings.anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* đổi giao diện / sáng – tối: chuyển màu mượt cả trang, không nháy */
+let _vt=null;
+function withFade(fn){if(!motionOn()||!document.startViewTransition){fn();return}let t;try{t=document.startViewTransition(fn)}catch(e){fn();return}_vt=t;t.finished.finally(()=>{if(_vt===t)_vt=null})}
+/* trong 0,3 giây chuyển màu, trình duyệt cho lớp ảnh chụp nhận cú bấm (đích là <html>): bỏ qua phần chuyển màu còn lại
+   rồi bấm lại đúng chỗ đó trên trang thật, để cú bấm không bị nuốt */
+document.addEventListener('click',e=>{if(!_vt||e.target!==document.documentElement)return;e.stopPropagation();e.preventDefault();
+  const t=_vt,x=e.clientX,y=e.clientY;try{t.skipTransition()}catch(_){}
+  t.finished.finally(()=>requestAnimationFrame(()=>{const el=document.elementFromPoint(x,y);if(!el||el===document.documentElement)return;const f=el.closest('input,select,textarea');if(f){f.focus();return}el.click()}))},true);
+/* nút chính: gợn sóng từ điểm bấm */
+document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('.btn-primary');if(!b||b.disabled||!motionOn())return;
+  const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=2*Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y)),s=document.createElement('span');
+  s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px`;b.appendChild(s);s.addEventListener('animationend',()=>s.remove());setTimeout(()=>s.remove(),1500)},{passive:true});
+/* tab / nút chọn: một vệt nền (.seg-ind) trượt từ mục cũ sang mục mới. Trang vẽ lại toàn bộ sau mỗi lần bấm,
+   nên nhớ vị trí cũ theo (trang, thứ tự nhóm tab) rồi trượt bằng transform (Web Animations, không ép tính lại bố cục).
+   Đo trong requestAnimationFrame: đọc hết vị trí (getBoundingClientRect của thanh tab và mục đang bật) rồi mới ghi.
+   Tắt hiệu ứng thì bỏ vệt, mục đang bật dùng nền như cũ. Nhóm có nhiều mục bật cùng lúc thì để nguyên. */
+const _segMem=new Map();let _segPg='',_segRaf=0,_segFreshQ=false;
+function segSchedule(fresh){if(fresh)_segFreshQ=true;if(!_segRaf)_segRaf=requestAnimationFrame(()=>{_segRaf=0;const f=_segFreshQ;_segFreshQ=false;segRun(f)})}
+function segRun(fresh){const roots=[document.getElementById('content'),document.getElementById('modal-root')].filter(Boolean);
+  if(!motionOn()){roots.forEach(r=>r.querySelectorAll('.seg-ind').forEach(i=>{i.parentElement.classList.remove('has-ind');i.remove()}));return}
+  const jobs=[];
+  /* 1) chỉ ĐỌC */
+  roots.forEach(root=>root.querySelectorAll('.tabs,.seg').forEach((c,i)=>{
+    const ons=c.querySelectorAll(':scope>.tab.on,:scope>button.on'),ind=c.querySelector(':scope>.seg-ind');
+    if(ons.length!==1){if(ind||c.classList.contains('has-ind'))jobs.push({c,drop:1});return}
+    const cr=c.getBoundingClientRect(),r=ons[0].getBoundingClientRect();
+    if(!r.width){if(ind)jobs.push({c,drop:1});return}
+    const p={x:Math.round((r.left-cr.left-c.clientLeft+c.scrollLeft)*100)/100,y:Math.round((r.top-cr.top-c.clientTop+c.scrollTop)*100)/100,w:r.width,h:r.height};
+    jobs.push({c,ind,p,key:root.id+'|'+_segPg+'|'+i+'|'+c.querySelectorAll(':scope>.tab,:scope>button').length})}));
+  /* 2) chỉ GHI */
+  const dur=Math.round(320/(+S.settings.animSpeed||1)*.95);
+  for(const j of jobs){const{c,p}=j;let ind=j.ind;
+    if(j.drop){ind&&ind.remove();c.classList.remove('has-ind');continue}
+    if(ind&&ind._p&&ind._p.x===p.x&&ind._p.y===p.y&&ind._p.w===p.w&&ind._p.h===p.h)continue;
+    const prev=fresh?null:(ind&&ind._p||_segMem.get(j.key));
+    if(!ind){ind=document.createElement('i');ind.className='seg-ind';ind.setAttribute('aria-hidden','true');c.appendChild(ind)}
+    c.classList.add('has-ind');ind._p=p;_segMem.set(j.key,p);
+    ind.style.width=p.w+'px';ind.style.height=p.h+'px';const to=`translate(${p.x}px,${p.y}px)`;ind.style.transform=to;
+    if(prev&&ind.animate&&(prev.x!==p.x||prev.y!==p.y||prev.w!==p.w||prev.h!==p.h))
+      ind.animate([{transform:`translate(${prev.x}px,${prev.y}px) scale(${prev.w/p.w},${prev.h/p.h})`},{transform:to}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'})}}
+/* số KPI đếm tăng nhanh từ 0 – chỉ khi vừa vào trang (không chạy lại khi gõ tìm kiếm / đồng bộ) */
+function kpiCount(root){root.querySelectorAll('.kpi .v').forEach(el=>{const m=/^(\d{1,7})(%?)$/.exec(el.textContent.trim());if(!m||+m[1]<2)return;
+  const to=+m[1],suf=m[2],D=Math.min(600,260+to*3),t0=performance.now();el.textContent='0'+suf;
+  const step=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/D));el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+/* tick việc cần làm / hồ sơ: nhớ ô vừa bấm, sau khi trang vẽ lại thì cho dấu tick bật lên */
+let _tick=null;
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.task[onclick]');_tick=t?{k:t.getAttribute('onclick'),on:t.classList.contains('on'),at:Date.now()}:null},true);
+function tickPop(){if(!_tick)return;if(Date.now()-_tick.at>1500){_tick=null;return}
+  const t=[...document.querySelectorAll('.task[onclick]')].find(x=>x.getAttribute('onclick')===_tick.k);if(!t)return;
+  if(!_tick.on&&t.classList.contains('on')&&motionOn()){t.classList.add('tick-pop');t.addEventListener('animationend',()=>t.classList.remove('tick-pop'),{once:true})}_tick=null}
+/* theo dõi #content và hộp thoại: mỗi lần vẽ lại thì đặt vệt tab, đếm số (nếu vừa vào trang), bật tick */
+(function(){const ct=document.getElementById('content'),mr=document.getElementById('modal-root');if(!ct||!window.MutationObserver)return;
+  const noise=m=>{const t=m.target;if(t.classList&&t.classList.contains('v'))return true;const ns=[...m.addedNodes,...m.removedNodes];return ns.length>0&&ns.every(n=>n.classList&&(n.classList.contains('ripple')||n.classList.contains('seg-ind')))};
+  const mo=new MutationObserver(ms=>{if(ms.every(noise))return;
+    let fresh=false;const pg=curPage+'|'+(curId||'');if(pg!==_segPg){_segPg=pg;fresh=true;if(motionOn()){const n=ct.firstElementChild;n&&n.classList.contains('page')&&kpiCount(n)}}
+    segSchedule(fresh);tickPop()});
+  mo.observe(ct,{childList:true,subtree:true});if(mr)mo.observe(mr,{childList:true,subtree:true});
+  addEventListener('resize',()=>segSchedule(true));document.fonts&&document.fonts.ready.then(()=>segSchedule(true))})();
 function applySettings(){
   const r=document.documentElement,s=S.settings;
   let th=s.theme;if(th==='auto')th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -878,9 +1045,11 @@ function applySettings(){
   r.style.setProperty('--btn-h',{sm:'2.1rem',md:'2.45rem',lg:'2.85rem'}[s.btnSize]||'2.45rem');
   r.style.setProperty('--dur',(0.32/s.animSpeed)+'s');
   document.getElementById('themeBtn').innerHTML=ic(th==='dark'?'sun':'moon');
+  /* cỡ chữ / cỡ nút đổi mà #content không vẽ lại: đo lại vệt tab ngay và sau khi hiệu ứng co giãn của tab (transition) chạy xong */
+  segSchedule(true);clearTimeout(applySettings._t);applySettings._t=setTimeout(()=>segSchedule(true),320/(+s.animSpeed||1)+80);
 }
-function toggleTheme(){const cur=document.documentElement.dataset.theme;S.settings.theme=cur==='dark'?'light':'dark';save();applySettings();if(curPage==='caidat')renderPage()}
-function setS(k,v){S.settings[k]=v;save();applySettings();renderPage()}
+function toggleTheme(){const cur=document.documentElement.dataset.theme;withFade(()=>{S.settings.theme=cur==='dark'?'light':'dark';save();applySettings();if(curPage==='caidat')renderPage()})}
+function setS(k,v){const go=()=>{S.settings[k]=v;save();applySettings();renderPage()};k==='theme'||k==='accent'?withFade(go):go()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.settings.theme==='auto')applySettings()});
 
 /* ===================== SIDEBAR ===================== */
@@ -915,7 +1084,7 @@ function openModal({title,body,ok='Lưu',onOk,wide=false,cancel='Huỷ',danger=f
 }
 function closeModal(){const o=document.querySelector('#modal-root .overlay');if(!o)return;o.querySelectorAll('button').forEach(b=>b.disabled=true);o.style.pointerEvents='none';o.classList.add('out');setTimeout(()=>o.remove(),S.settings.anim?250:0)}
 function confirmBox(msg,onYes,ok='Xoá'){openModal({title:'Xác nhận',body:`<p style="margin:0">${msg}</p>`,ok,danger:true,onOk:onYes})}
-function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity=0;setTimeout(()=>t.remove(),300)},2800)}
+function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},2800)}
 /* Escape: hộp hỏi lồng (có hành vi quay lại – modalCancelTo) thì làm như bấm Huỷ; hộp thường thì đóng */
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=document.querySelector('#modal-root .overlay');if(o&&o._back&&!o.classList.contains('out')){o._back();return}closeModal()});
 const $v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
@@ -2559,6 +2728,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [24,'2026-12-07','3 giao diện mới theo quy tắc màu 60-30-10 (6. Kem & Navy, 7. Băng & Đại dương, 8. Bạc hà & Tím), mỗi giao diện có bản sáng và tối; chuyển động khi thao tác cho mọi giao diện: đổi màu mượt, nút gợn sóng, vệt tab trượt, hộp thoại bật mở, thẻ số liệu trượt lên và đếm số, dấu tick bật lên. Tắt được trong Cài đặt'],
  [23,'2026-12-07','Rà soát toàn bộ thao tác (đội AI kiểm thử, sửa khoảng 45 lỗi): chặn ngày sai (năm 5 chữ số), bế giảng trước khai giảng, giờ trống, số âm, CCCD sai; thêm học viên trùng thì hỏi "Mở hồ sơ cũ / Vẫn thêm"; xoá khoá xoá cùng học viên, lịch, cabin, giữ kết quả sát hạch; Khôi phục hỏi lại và tự sao lưu trước; nhập lại BC1/kết quả thi không nhân đôi; CCCD giữ số 0 đầu; gỡ được ghép nhầm; hộp thoại vừa màn hình điện thoại; bấm Huỷ ở hộp hỏi quay về form đã gõ; trạng thái "Chưa lưu được" khi lỗi mạng; danh sách học viên lưu chia nhỏ an toàn hơn'],
  [22,'2026-12-06','Ghép học viên thống nhất ở mọi mục (BC1, DAT, Cabin, Kỳ sát hạch) theo Mã học viên → CCCD → Họ tên + ngày sinh; không ghép khi mã/CCCD/ngày sinh mâu thuẫn; trùng tên nhiều người thì đưa vào "Cần xác nhận" và chọn tay với đủ ngày sinh, CCCD, khoá, địa chỉ. Tìm thí sinh gom đúng người theo mã/CCCD. Sửa lỗi gõ tiếng Việt trên điện thoại trong các ô tìm kiếm (VD "Tống" thành "TôgTôn")'],
  [21,'2026-12-05','Thêm 5 giao diện (1. Cực quang, 2. Đại dương, 3. Hoàng hôn, 4. Neon, 5. Tối giản) có màu sắc và hiệu ứng chuyển động riêng, mỗi giao diện có bản tối và sáng; chọn ở nút bảng màu trên thanh trên cùng hoặc trong Cài đặt. Chỉ đổi giao diện, dữ liệu giữ nguyên'],
