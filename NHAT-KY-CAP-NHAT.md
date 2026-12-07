@@ -13,6 +13,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.6 – 07/12/2026: Sửa danh sách thả xuống bị mất chữ
+
+**Thay đổi:**
+- Ở một số giao diện (nhất là giao diện kính, nền trong suốt), khi bấm mở các ô chọn như "Tất cả bước", "Tất cả hạng", chọn khoá, chọn học viên… thì danh sách hiện ra bị trùng màu nên không thấy chữ.
+- Giờ danh sách luôn có nền đặc theo màu giao diện và chữ rõ (đã kiểm tra cả 10 giao diện, sáng và tối). Lựa chọn đang chọn được tô nhẹ màu nhấn.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25.5 – 07/12/2026: Nhãn màu dễ đọc hơn
 
 **Thay đổi:**

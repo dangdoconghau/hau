@@ -101,6 +101,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn-icon{width:calc(var(--btn-h)*.78);height:calc(var(--btn-h)*.78);padding:0;justify-content:center}
 /* forms */
 .input,select.input,textarea.input{height:var(--btn-h);padding:0 .8rem;border-radius:var(--btn-r);border:1px solid var(--border);background:var(--panel2);outline:0;font-size:.88rem;transition:border-color var(--dur),box-shadow var(--dur);min-width:0}
+/* danh sách thả xuống: các lựa chọn luôn nền đặc + chữ theo giao diện (nền ô chọn ở vài giao diện là trong suốt nên lựa chọn bị mất chữ) */
+select option,select optgroup{background-color:var(--opt-bg,var(--bg));color:var(--text)}
+select option:checked{background-color:color-mix(in srgb,var(--accent) 30%,var(--opt-bg,var(--bg)))}
+select option:disabled{color:var(--muted)}
 textarea.input{height:auto;padding:.6rem .8rem;resize:vertical}
 .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
 .field{display:flex;flex-direction:column;gap:.35rem}
@@ -2901,6 +2905,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['25.6','2026-12-07','Danh sách thả xuống (Tất cả bước, Tất cả hạng, chọn khoá…) khi mở ra luôn có nền đặc và chữ rõ ở mọi giao diện'],
  ['25.5','2026-12-07','Nhãn màu (bước quy trình, trạng thái, Đạt/Không đạt, hạng, Tự động…) dễ đọc hơn ở mọi giao diện: chữ đậm/sáng hơn, có viền mảnh; độ tương phản tối thiểu 5:1 ở cả 10 giao diện sáng và tối'],
  ['25.4','2026-12-07','Nút thu/mở menu: khi thu gọn nằm giữa cột ngay dưới logo (không che logo); màu nút theo từng giao diện'],
  ['25.3','2026-12-07','Logo nằm giữa cột khi menu trái thu gọn, thẳng hàng với các biểu tượng; nút thu/mở ngang tâm logo'],
