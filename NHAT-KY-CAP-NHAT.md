@@ -6,6 +6,21 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 ---
 
+## v24.1 – 07/12/2026: Kiểu phản hồi khi bấm
+
+Thêm tuỳ chọn **Cài đặt → Nút bấm & chuyển động → "Kiểu phản hồi khi bấm"**, lấy cảm hứng từ video "6 kiểu phản hồi khi bấm". Mỗi kiểu có ô bấm thử ngay trong Cài đặt:
+- **Mặc định:** gợn sóng trên nút chính như trước.
+- **1. Kính lỏng:** mảng kính mềm trượt và giãn tới chỗ bấm.
+- **2. Neon:** phát sáng ngay chỗ bấm.
+- **3. Đàn hồi:** nảy, vui mắt.
+- **4. Sóng lan:** 3 vòng sóng lan ra.
+- **5. Đèn rọi:** vùng sáng đi theo con chuột trên menu và thanh tab.
+- **6. Nổi lên:** mục được bấm nhấc lên, các mục bên cạnh dạt ra.
+
+Áp dụng cho menu trái, tab, nút và thẻ số liệu, với cả 9 giao diện. Lựa chọn lưu riêng trên từng máy; tắt "Hiệu ứng chuyển động" thì không kiểu nào chạy. Đã thử: mọi cú bấm vẫn có tác dụng ngay, đổi tab không chậm hơn, màn hình điện thoại không tràn, gõ tiếng Việt vẫn đúng. Chưa thử trên điện thoại thật.
+
+---
+
 ## v24 – 07/12/2026: 3 giao diện mới theo quy tắc màu 60-30-10 và chuyển động khi thao tác
 
 Các giao diện mới lấy cảm hứng từ quy tắc phối màu 60-30-10: 60% là màu nền nhạt, 30% là màu đậm cho tiêu đề và menu, 10% là một màu nổi bật, chỉ dùng cho nút cần bấm.
