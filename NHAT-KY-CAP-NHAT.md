@@ -10,6 +10,14 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.3 – 07/12/2026: Căn giữa logo khi menu thu gọn
+
+**Thay đổi:**
+- Khi menu trái thu gọn, logo trung tâm trước đây lệch sang trái. Giờ logo nằm giữa cột, thẳng hàng với các biểu tượng bên dưới; nút tròn thu/mở nằm ở mép menu, ngang tâm logo.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25.2 – 07/12/2026: Sửa ô biểu tượng bị cắt
 
 **Thay đổi:**

@@ -595,7 +595,9 @@ html[data-side=mini] .side-tog svg{transform:rotate(180deg)}
 @media (max-width:820px){.side-tog,#sidetip{display:none}}
 @media (min-width:821px){
   html[data-side=mini] .app{--side-w:var(--side-mini)}
-  html[data-side=mini] .brand{padding-left:0;padding-right:0}
+  html[data-side=mini] .brand{padding-left:0;padding-right:0;justify-content:center;gap:0}
+  /* chữ tên trung tâm không chiếm chỗ nữa để logo nằm đúng giữa cột */
+  html[data-side=mini] .brand>div:last-child{width:0;overflow:hidden;white-space:nowrap}
   html[data-side=mini] .brand>div:last-child,html[data-side=mini] .side-foot{opacity:0;visibility:hidden}
   html[data-side=mini] .nav-item{width:46px;height:46px;margin:3px auto;padding:0 0 0 calc(23px - .75rem);border-radius:14px;white-space:nowrap;overflow:hidden}
   html[data-side=mini] .nav-item svg{width:1.5rem;height:1.5rem;transition:transform var(--dur) var(--ease)}
@@ -2890,6 +2892,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['25.3','2026-12-07','Logo nằm giữa cột khi menu trái thu gọn, thẳng hàng với các biểu tượng; nút thu/mở ngang tâm logo'],
  ['25.2','2026-12-07','Sửa ô biểu tượng mục con (Khoá học, Thời khoá biểu…) bị cắt mất một mép khi menu thu gọn'],
  ['25.1','2026-12-07','Vẽ lại biểu tượng menu trái theo phong cách hiện đại, to hơn; khi menu thu gọn mỗi mục là một ô vuông bo tròn, mục đang mở tô màu nhấn'],
  [25,'2026-12-07','Giao diện mới "9. Kính mờ": menu trái dạng kính nổi bo tròn, tự chọn màu nhấn và 6 nền chuyển màu (Xanh biển, Tím hồng, Hoàng hôn cam, Xanh lá bạc hà, Cực quang, Tối đêm), có bản sáng và tối. Mọi giao diện: nút thu gọn menu trái thành cột biểu tượng (Ctrl+B, rê chuột để xem tên mục, mỗi máy tự nhớ) và vệt sáng trượt theo mục đang rê chuột'],
