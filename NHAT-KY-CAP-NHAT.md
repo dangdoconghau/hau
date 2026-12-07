@@ -9,6 +9,14 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v25.2 – 07/12/2026: Sửa ô biểu tượng bị cắt
+
+**Thay đổi:**
+- Khi menu trái thu gọn, ô tô màu của mục đang mở trong nhóm Phòng Đào tạo (Khoá học, Thời khoá biểu…) bị cắt mất một mép nên không còn vuông. Đã sửa: mọi ô giờ vuông đều, cách đều hai bên.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v25.1 – 07/12/2026: Biểu tượng menu mới
 
 **Thay đổi:**

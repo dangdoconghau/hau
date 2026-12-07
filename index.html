@@ -601,7 +601,7 @@ html[data-side=mini] .side-tog svg{transform:rotate(180deg)}
   html[data-side=mini] .nav-item svg{width:1.5rem;height:1.5rem;transition:transform var(--dur) var(--ease)}
   html[data-side=mini] .nav-item:hover svg{transform:scale(1.08)}
   html[data-side=mini] .sidebar .nav-item.active::before,html[data-side=mini] .sidebar .side-in .nav-sub .nav-item.active::before{display:none}
-  html[data-side=mini] .sidebar .nav-item.active{background:var(--accent);color:var(--acc-auto,#fff);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+  html[data-side=mini] .sidebar .nav-item.active{background:var(--accent);color:var(--acc-auto,#fff);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
   html[data-side=mini] .sidebar .nav-item.active svg{color:inherit}
   html[data-side=mini] .nav-item .grow{opacity:0}
   html[data-side=mini] .sidebar .side-in .nav-label{color:transparent}
@@ -609,6 +609,9 @@ html[data-side=mini] .side-tog svg{transform:rotate(180deg)}
   html[data-side=mini] .nav-grp{display:none}
   html[data-side=mini] .nav-sub,html[data-side=mini] .nav-sub.closed{grid-template-rows:1fr}
   html[data-side=mini] .sidebar .side-in .nav-sub>div{margin-left:0;padding-left:0;border-left-color:transparent}
+  /* chừa đủ chỗ cho ô 46px và bóng của nó: thu lề trong, không cắt nhóm mục con */
+  html[data-side=mini] .side-in{padding-left:6px;padding-right:6px}
+  html[data-side=mini] .nav-sub{overflow:visible}
   html[data-side=mini] .sidebar .side-in .nav-sub .nav-item.active::before{left:-.9rem}
 }
 /* vệt kính sáng trượt theo mục đang rê chuột (mọi giao diện). Chỉ transform/opacity; JS đo trong requestAnimationFrame */
@@ -2887,6 +2890,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['25.2','2026-12-07','Sửa ô biểu tượng mục con (Khoá học, Thời khoá biểu…) bị cắt mất một mép khi menu thu gọn'],
  ['25.1','2026-12-07','Vẽ lại biểu tượng menu trái theo phong cách hiện đại, to hơn; khi menu thu gọn mỗi mục là một ô vuông bo tròn, mục đang mở tô màu nhấn'],
  [25,'2026-12-07','Giao diện mới "9. Kính mờ": menu trái dạng kính nổi bo tròn, tự chọn màu nhấn và 6 nền chuyển màu (Xanh biển, Tím hồng, Hoàng hôn cam, Xanh lá bạc hà, Cực quang, Tối đêm), có bản sáng và tối. Mọi giao diện: nút thu gọn menu trái thành cột biểu tượng (Ctrl+B, rê chuột để xem tên mục, mỗi máy tự nhớ) và vệt sáng trượt theo mục đang rê chuột'],
  ['24.3','2026-12-07','Bỏ hẳn tuỳ chọn "Kiểu phản hồi khi bấm"; nút chính giữ gợn sóng như trước, tab vẫn trượt nhẹ'],
