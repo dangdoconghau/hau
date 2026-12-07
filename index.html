@@ -547,35 +547,6 @@ html[data-skin="4"] .seg-ind{box-shadow:0 0 16px -2px var(--accent)}
 html[data-anim=off]::view-transition-old(root),html[data-anim=off]::view-transition-new(root){animation:none}
 /* hệ điều hành bật "giảm chuyển động": tắt mọi chuyển động ở mọi giao diện */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
-/* ===================== PHẢN HỒI KHI BẤM (6 kiểu) – lớp hiệu ứng tạm #tapfx, chỉ transform/opacity ===================== */
-:root{--fxa:.9;--spot-dim:rgba(0,0,0,.22)}
-html[data-theme=light]{--fxa:.6;--spot-dim:rgba(15,25,60,.13)}
-#tapfx{position:fixed;inset:0;pointer-events:none;z-index:250;overflow:hidden}
-#tapfx>*{position:absolute;pointer-events:none}
-.fx-dot{border-radius:50%}
-.fx-neon{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 65%,#fff) 0,color-mix(in srgb,var(--accent) 45%,transparent) 30%,transparent 68%);animation:fxNeon calc(var(--dur)*1.7) ease-out forwards}
-@keyframes fxNeon{from{opacity:var(--fxa);transform:scale(.25)}to{opacity:0;transform:scale(1.15)}}
-.fx-lens{border:2px solid color-mix(in srgb,var(--accent) 85%,#fff);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 10px color-mix(in srgb,var(--accent) 40%,transparent);animation:fxLens calc(var(--dur)*1.3) var(--ease) forwards}
-@keyframes fxLens{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1)}}
-.fx-wave{border:2px solid color-mix(in srgb,var(--accent) 80%,transparent);animation:fxWave calc(var(--dur)*2.6) cubic-bezier(.2,.6,.3,1) backwards}
-@keyframes fxWave{from{opacity:.85;transform:scale(.06)}to{opacity:0;transform:scale(1)}}
-.fx-flash{background:radial-gradient(circle,rgba(255,255,255,.5),color-mix(in srgb,var(--accent) 22%,transparent) 40%,transparent 70%);animation:fxNeon calc(var(--dur)*1.4) ease-out forwards}
-.fx-blob,.fx-glass{transform-origin:0 0;background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.06)),color-mix(in srgb,var(--accent) 24%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.18)}
-.fx-blob{transform-origin:50% 50%;animation:fxBlob calc(var(--dur)*1.8) cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes fxBlob{from{opacity:.75;transform:scale(.9)}to{opacity:0;transform:scale(1.12,1.2)}}
-/* kiểu 1: vệt tab bóng như kính */
-.seg-ind[data-tm="1"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(255,255,255,.12),0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
-/* ô chọn kiểu phản hồi trong Cài đặt (mỗi ô có thanh nhỏ bấm thử) */
-.tap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.6rem;width:100%}
-.tap-opt{border:2px solid var(--border);border-radius:14px;background:var(--panel2);padding:.45rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
-.tap-opt.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
-.tap-pick{border:0;background:none;text-align:left;cursor:pointer;padding:.1rem .2rem;min-height:36px;border-radius:8px}
-.tap-pick:hover{background:var(--hover)}
-.tap-pick b{display:block;font-size:.8rem}.tap-pick span{display:block;font-size:.7rem;color:var(--muted)}
-.tap-demo{display:flex;width:100%}
-.tap-try{font-size:.7rem;color:var(--muted);padding:0 .2rem;margin-bottom:-.2rem}
-.tap-demo button{flex:1;min-width:0;min-height:36px;padding:.3rem .2rem;font-size:.74rem}
-html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .tap-opt.on{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 18%,transparent)}
 /* tắt hiệu ứng trong Cài đặt: tắt cả lớp nền và vệt sáng (là ::before/::after) */
 html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 /* tắt hiệu ứng lặp khi hệ điều hành bật "giảm chuyển động" */
@@ -1015,68 +986,9 @@ document.addEventListener('click',e=>{if(!_vt||e.target!==document.documentEleme
   const t=_vt,x=e.clientX,y=e.clientY;try{t.skipTransition()}catch(_){}
   t.finished.finally(()=>requestAnimationFrame(()=>{const el=document.elementFromPoint(x,y);if(!el||el===document.documentElement)return;const f=el.closest('input,select,textarea');if(f){f.focus();return}el.click()}))},true);
 /* nút chính: gợn sóng từ điểm bấm */
-document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('.btn-primary');if(!b||b.disabled||!motionOn()||tapModeOf(b)!==0)return;
+document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('.btn-primary');if(!b||b.disabled||!motionOn())return;
   const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=2*Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y)),s=document.createElement('span');
   s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px`;b.appendChild(s);s.addEventListener('animationend',()=>s.remove());setTimeout(()=>s.remove(),1500)},{passive:true});
-/* ===================== PHẢN HỒI KHI BẤM (Cài đặt › Nút bấm & chuyển động › Kiểu phản hồi khi bấm) =====================
-   0 Mặc định (gợn sóng nút chính) · 1 Kính lỏng · 2 Neon · 3 Đàn hồi · 4 Sóng lan · 6 Nổi lên (kiểu 5 Đèn rọi đã bỏ ở v24.2; máy đang lưu 5 tự về Mặc định).
-   Chỉ hiển thị. Hiệu ứng tạm (quầng sáng, sóng, vệt kính, đèn rọi) nằm trong lớp #tapfx cố định, không nhận chuột,
-   nên trang vẽ lại không làm mất; tự gỡ khi xong. Co / nảy / nhấc phần tử dùng Web Animations (chỉ transform),
-   không để lại transform lâu dài. Phần tử bị vẽ lại sau cú bấm thì tìm lại theo "chữ ký" (onclick, href, chữ).
-   Ô xem trước trong Cài đặt có data-tapm="n" để thử từng kiểu mà không đổi kiểu đang dùng. */
-const TAP_SEL='.nav-item,.tabs .tab,.seg button,.btn,.kpi';
-const TAP_OPTS=[[0,'Mặc định','Gợn sóng trên nút chính'],[1,'Kính lỏng','Mềm, trượt như bơ'],[2,'Neon','Phát sáng chỗ bấm'],[3,'Đàn hồi','Nảy, vui mắt'],[4,'Sóng lan','Nhiều vòng sóng'],[6,'Nổi lên','Nhấc lên, tách ra']];
-const tapDur=()=>320/(+S.settings.animSpeed||1);
-function tapModeOf(el){if(!motionOn())return 0;const h=el&&el.closest&&el.closest('[data-tapm]');const m=h?+h.dataset.tapm:(+S.settings.tap||0);return TAP_OPTS.some(o=>o[0]===m)?m:0}
-function setTap(n){S.settings.tap=+n||0;savePrefs();applySettings();renderPage()}
-function tapDemo(b){[...b.parentElement.children].forEach(x=>x.classList.toggle('on',x===b));segSchedule(false)}
-function fxLayer(){let l=document.getElementById('tapfx');if(!l){l=document.createElement('div');l.id='tapfx';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l}
-function fxAdd(cls,css,delay){const s=document.createElement('span');s.className=cls;s.style.cssText=css+(delay?`;animation-delay:${delay}ms`:'');fxLayer().appendChild(s);
-  const kill=()=>s.remove();s.addEventListener('animationend',kill);setTimeout(kill,2500+(delay||0));return s}
-const fxDot=(cls,x,y,d,delay)=>fxAdd('fx-dot '+cls,`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px`,delay);
-const fxBox=(cls,r,rad)=>fxAdd(cls,`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${rad}`);
-const tapSig=el=>[el.tagName,el.getAttribute('onclick')||'',el.getAttribute('href')||'',el.textContent.trim().slice(0,60)].join('|');
-/* khung hình co (lúc nhấn) và nhả (sau khi bấm); phần tử lớn (thẻ KPI) thì biên độ nhỏ hơn */
-function tapKF(m,big){const a=big?.35:1,s=(k,k2)=>`scale(${(1-(1-k)*a).toFixed(3)},${(1-(1-(k2??k))*a).toFixed(3)})`,E='ease-in-out';
-  const P={1:s(.95,.9),2:s(.97),3:s(.88),4:s(.97),5:s(.97),6:`translateY(${-2*a}px) ${s(1.02)}`}[m];if(!P)return null;
-  const sh='0 14px 26px rgba(0,0,0,.22)';
-  const R={1:[{transform:P,offset:0,easing:E},{transform:s(1.04,1.06),offset:.45,easing:E},{transform:s(.99,1),offset:.75,easing:E},{transform:'none',offset:1}],
-    3:[{transform:P,offset:0,easing:E},{transform:s(1.1),offset:.32,easing:E},{transform:s(.96),offset:.58,easing:E},{transform:s(1.02),offset:.8,easing:E},{transform:'none',offset:1}],
-    6:[{transform:P,offset:0,easing:E},{transform:`translateY(${-7*a}px) ${s(1.04)}`,boxShadow:sh,offset:.3,easing:E},{transform:`translateY(${-5*a}px) ${s(1.03)}`,boxShadow:sh,offset:.7,easing:E},{transform:'none',offset:1}]}[m]
-    ||[{transform:P,offset:0},{transform:'none',offset:1}];
-  return{press:P,rel:R,dur:{1:1.9,3:2.3,6:2.6}[m]||.8}}
-let _tapP=null;
-document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target&&e.target.closest&&e.target.closest(TAP_SEL);if(!el||el.disabled)return;
-  const m=tapModeOf(el);if(!m)return;
-  const r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY,h=r.height,kf=tapKF(m,r.width>220||h>70);
-  if(_tapP)_tapP.anim.cancel();
-  const anim=el.animate([{transform:'none'},{transform:kf.press}],{duration:tapDur()*.35,easing:'ease-out',fill:'forwards'});
-  let from=null;if(m===1&&el.matches('#sidebar a.nav-item')){const a=document.querySelector('#sidebar a.nav-item.active');if(a&&a!==el)from=a.getBoundingClientRect()}
-  const p=_tapP={el,anim,m,kf,from};
-  if(m===1&&!from&&!el.closest('.tabs,.seg'))fxBox('fx-blob',r,getComputedStyle(el).borderRadius);
-  else if(m===2){fxDot('fx-neon',x,y,Math.max(90,Math.min(200,h*2.8)));fxDot('fx-lens',x,y,Math.max(44,Math.min(120,h*1.3)))}
-  else if(m===4){const d=Math.min(240,Math.max(r.width,h)*1.2+40);for(let i=0;i<3;i++)fxDot('fx-wave',x,y,d,i*Math.round(tapDur()*.35))}
-  /* kéo đi / không thành cú bấm: trả phần tử về như cũ */
-  const end=()=>setTimeout(()=>{if(_tapP===p&&!p.clicked){anim.cancel();_tapP=null}},300);
-  document.addEventListener('pointerup',end,{once:true,capture:true});document.addEventListener('pointercancel',()=>{if(_tapP===p){anim.cancel();_tapP=null}},{once:true,capture:true})},{capture:true,passive:true});
-document.addEventListener('click',e=>{const p=_tapP;if(!p||p.clicked||!p.el.contains(e.target))return;p.clicked=true;p.sig=tapSig(p.el);
-  /* đợi trang / menu vẽ lại xong (hashchange chạy sau cú bấm) rồi mới nảy phần tử mới */
-  requestAnimationFrame(()=>requestAnimationFrame(()=>tapRelease(p)))},true);
-function tapRelease(p){if(_tapP===p)_tapP=null;
-  const t=p.el.isConnected?p.el:[...document.querySelectorAll(TAP_SEL)].find(x=>tapSig(x)===p.sig);
-  const d=tapDur()*p.kf.dur;if(t)t.animate(p.kf.rel,{duration:d});p.anim.cancel();if(!t)return;
-  if(p.m===6)tapPush(t,d);
-  if(p.m===1&&p.from)fxTravel(p.from,t.getBoundingClientRect(),getComputedStyle(t).borderRadius,d)}
-/* kiểu 6: các mục bên cạnh dạt ra rồi về chỗ */
-function tapPush(t,d){const par=t.parentElement;if(!par)return;const ax=t.classList.contains('nav-item')?'Y':'X';let dir=-1;
-  for(const x of par.children){if(x===t){dir=1;continue}if(!x.matches(TAP_SEL))continue;
-    x.animate([{transform:'none'},{transform:`translate${ax}(${dir*5}px)`,offset:.3},{transform:'none'}],{duration:d*.8,easing:'ease-in-out'})}}
-/* kiểu 1 trên menu trái: vệt kính trượt và kéo giãn từ mục cũ sang mục mới rồi tan */
-function fxTravel(f,t,rad,d){if(!t.width||!t.height)return;const g=fxBox('fx-glass',t,rad);
-  const ux=Math.min(f.left,t.left),uy=Math.min(f.top,t.top),uw=Math.max(f.right,t.right)-ux,uh=Math.max(f.bottom,t.bottom)-uy;
-  g.animate([{transform:`translate(${f.left-t.left}px,${f.top-t.top}px) scale(${f.width/t.width},${f.height/t.height})`,opacity:.95,easing:'ease-in-out'},
-    {transform:`translate(${ux-t.left+uw*.04}px,${uy-t.top}px) scale(${uw*.92/t.width},${uh/t.height})`,opacity:.95,offset:.45,easing:'ease-in-out'},
-    {transform:'none',opacity:.95,offset:.8},{transform:'none',opacity:0}],{duration:d}).onfinish=()=>g.remove()}
 /* tab / nút chọn: một vệt nền (.seg-ind) trượt từ mục cũ sang mục mới. Trang vẽ lại toàn bộ sau mỗi lần bấm,
    nên nhớ vị trí cũ theo (trang, thứ tự nhóm tab) rồi trượt bằng transform (Web Animations, không ép tính lại bố cục).
    Đo trong requestAnimationFrame: đọc hết vị trí (getBoundingClientRect của thanh tab và mục đang bật) rồi mới ghi.
@@ -1093,7 +1005,7 @@ function segRun(fresh){const roots=[document.getElementById('content'),document.
     const cr=c.getBoundingClientRect(),r=ons[0].getBoundingClientRect();
     if(!r.width){if(ind)jobs.push({c,drop:1});return}
     const p={x:Math.round((r.left-cr.left-c.clientLeft+c.scrollLeft)*100)/100,y:Math.round((r.top-cr.top-c.clientTop+c.scrollTop)*100)/100,w:r.width,h:r.height};
-    jobs.push({c,ind,p,tm:tapModeOf(c),key:root.id+'|'+_segPg+'|'+i+'|'+c.querySelectorAll(':scope>.tab,:scope>button').length})}));
+    jobs.push({c,ind,p,key:root.id+'|'+_segPg+'|'+i+'|'+c.querySelectorAll(':scope>.tab,:scope>button').length})}));
   /* 2) chỉ GHI */
   const dur=Math.round(320/(+S.settings.animSpeed||1)*.95);
   for(const j of jobs){const{c,p}=j;let ind=j.ind;
@@ -1101,15 +1013,12 @@ function segRun(fresh){const roots=[document.getElementById('content'),document.
     if(ind&&ind._p&&ind._p.x===p.x&&ind._p.y===p.y&&ind._p.w===p.w&&ind._p.h===p.h)continue;
     const prev=fresh?null:(ind&&ind._p||_segMem.get(j.key));
     if(!ind){ind=document.createElement('i');ind.className='seg-ind';ind.setAttribute('aria-hidden','true');c.appendChild(ind)}
-    c.classList.add('has-ind');ind._p=p;ind.dataset.tm=j.tm;_segMem.set(j.key,p);
+    c.classList.add('has-ind');ind._p=p;_segMem.set(j.key,p);
     ind.style.width=p.w+'px';ind.style.height=p.h+'px';const to=`translate(${p.x}px,${p.y}px)`;ind.style.transform=to;
     if(prev&&ind.animate&&(prev.x!==p.x||prev.y!==p.y||prev.w!==p.w||prev.h!==p.h))
-      segSlide(ind,prev,p,to,j.tm,dur)}}
-/* kiểu phản hồi 1: vệt kéo giãn mềm qua cả hai mục; 3: trượt quá đà rồi bật về; còn lại: trượt thường */
-function segSlide(ind,prev,p,to,tm,dur){const from=`translate(${prev.x}px,${prev.y}px) scale(${prev.w/p.w},${prev.h/p.h})`;ind.dataset.tm=tm;
-  if(tm===1){const ux=Math.min(prev.x,p.x),uw=Math.max(prev.x+prev.w,p.x+p.w)-ux,my=(prev.y+p.y)/2+p.h*.06;
-    ind.animate([{transform:from,easing:'ease-in-out'},{transform:`translate(${ux}px,${my}px) scale(${uw/p.w},.88)`,offset:.45,easing:'ease-in-out'},{transform:to}],{duration:dur*1.6});return}
-  ind.animate([{transform:from},{transform:to}],{duration:tm===3?dur*1.5:dur,easing:tm===3?'cubic-bezier(.34,1.56,.64,1)':'cubic-bezier(.2,.8,.2,1)'})}
+      segSlide(ind,prev,p,to,dur)}}
+function segSlide(ind,prev,p,to,dur){const from=`translate(${prev.x}px,${prev.y}px) scale(${prev.w/p.w},${prev.h/p.h})`;
+  ind.animate([{transform:from},{transform:to}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'})}
 /* số KPI đếm tăng nhanh từ 0 – chỉ khi vừa vào trang (không chạy lại khi gõ tìm kiếm / đồng bộ) */
 function kpiCount(root){root.querySelectorAll('.kpi .v').forEach(el=>{const m=/^(\d{1,7})(%?)$/.exec(el.textContent.trim());if(!m||+m[1]<2)return;
   const to=+m[1],suf=m[2],D=Math.min(600,260+to*3),t0=performance.now();el.textContent='0'+suf;
@@ -1131,7 +1040,7 @@ function tickPop(){if(!_tick)return;if(Date.now()-_tick.at>1500){_tick=null;retu
 function applySettings(){
   const r=document.documentElement,s=S.settings;
   let th=s.theme;if(th==='auto')th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-  r.dataset.theme=th;r.dataset.btn=s.btnStyle;r.dataset.density=s.density;r.dataset.anim=s.anim?'on':'off';r.dataset.tap=String(+s.tap||0);
+  r.dataset.theme=th;r.dataset.btn=s.btnStyle;r.dataset.density=s.density;r.dataset.anim=s.anim?'on':'off';
   const sk=skinOf();if(sk.n)r.dataset.skin=String(sk.n);else delete r.dataset.skin;
   r.style.setProperty('--accent',sk.n?(th==='light'?sk.accentL:sk.accent):s.accent);r.style.setProperty('--fs',s.fontSize+'px');
   r.style.setProperty('--btn-r',s.radius+'px');r.style.setProperty('--card-r',Math.max(6,s.radius+6)+'px');
@@ -2822,6 +2731,7 @@ function templateExam(){writeExamXlsx(EXC,[
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['24.3','2026-12-07','Bỏ hẳn tuỳ chọn "Kiểu phản hồi khi bấm"; nút chính giữ gợn sóng như trước, tab vẫn trượt nhẹ'],
  ['24.2','2026-12-07','Tách trang riêng "Cài đặt giao diện" (menu trái, mục Hệ thống) gom chọn giao diện, màu, cỡ chữ, nút bấm, hiệu ứng; trang Cài đặt chỉ còn định mức và dữ liệu. Bỏ kiểu phản hồi Đèn rọi; ghi rõ thanh "Bấm thử"'],
  ['24.1','2026-12-07','Thêm tuỳ chọn "Kiểu phản hồi khi bấm" trong Cài đặt với 6 kiểu: Kính lỏng, Neon, Đàn hồi, Sóng lan, Đèn rọi, Nổi lên (có ô bấm thử); áp dụng cho menu, tab, nút, thẻ số liệu; lưu riêng từng máy, tắt được cùng hiệu ứng chuyển động'],
  [24,'2026-12-07','3 giao diện mới theo quy tắc màu 60-30-10 (6. Kem & Navy, 7. Băng & Đại dương, 8. Bạc hà & Tím), mỗi giao diện có bản sáng và tối; chuyển động khi thao tác cho mọi giao diện: đổi màu mượt, nút gợn sóng, vệt tab trượt, hộp thoại bật mở, thẻ số liệu trượt lên và đếm số, dấu tick bật lên. Tắt được trong Cài đặt'],
@@ -2866,8 +2776,6 @@ function pgGiaoDien(){const s=S.settings;
    <div class="set-row"><div class="lab"><b>Bo góc</b><span>${s.radius}px</span></div><input type="range" min="0" max="22" value="${s.radius}" oninput="S.settings.radius=+this.value;applySettings();this.closest('.set-row').querySelector('span').textContent=this.value+'px'" onchange="save()"></div>
    <div class="set-row"><div class="lab"><b>Hiệu ứng chuyển động</b><span>Tắt nếu máy chậm</span></div><button class="switch ${s.anim?'on':''}" onclick="setS('anim',${!s.anim})"></button></div>
    <div class="set-row"><div class="lab"><b>Tốc độ hiệu ứng</b></div>${seg('animSpeed',[[0.6,'Chậm'],[1,'Vừa'],[1.6,'Nhanh']])}</div>
-   <div class="set-row"><div class="lab"><b>Kiểu phản hồi khi bấm</b><span>${s.anim?'Cảm giác khi bấm menu, tab, nút. Thanh "Bấm thử" trong mỗi ô chỉ để cảm nhận kiểu đó, không thay đổi gì. Bấm vào tên kiểu để chọn dùng.':'Đang tắt hiệu ứng chuyển động – bật lại để thấy phản hồi.'}</span></div>
-    <div class="tap-grid">${TAP_OPTS.map(([n,name,sub],i)=>{const on=(TAP_OPTS.some(o=>o[0]===+s.tap)?+s.tap:0)===n;return `<div class="tap-opt ${on?'on':''}" data-tapm="${n}"><button class="tap-pick" onclick="setTap(${n})"><b>${i?i+'. ':''}${name}</b><span>${on?'Đang dùng':sub}</span></button><span class="tap-try">Bấm thử:</span><div class="seg tap-demo" title="Thanh bấm thử, không làm thay đổi gì"><button class="on" onclick="tapDemo(this)">Một</button><button onclick="tapDemo(this)">Hai</button><button onclick="tapDemo(this)">Ba</button></div></div>`}).join('')}</div></div>
    <div class="set-row"><div class="lab"><b>Xem trước</b></div><div class="row"><button class="btn btn-primary">${ic('check')} Nút chính</button><button class="btn">Nút phụ</button><span class="badge b-ok">Đạt</span></div></div>
   </div>
   </div>`;

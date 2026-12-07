@@ -6,6 +6,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 ---
 
+
+## v24.3 – 07/12/2026: Bỏ "Kiểu phản hồi khi bấm"
+
+**Thay đổi:**
+- Bỏ hẳn tuỳ chọn **Kiểu phản hồi khi bấm** (Kính lỏng, Neon, Đàn hồi, Sóng lan, Nổi lên) khỏi trang Cài đặt giao diện.
+- Khi bấm, phần mềm trở lại như bản v24: nút chính có gợn sóng nhẹ, tab có vệt trượt sang mục mới.
+
+**Bạn cần làm:** tải lại trang trên mỗi máy.
+
 ## v24.2 – 07/12/2026: Trang riêng "Cài đặt giao diện"
 
 **Thay đổi:**
