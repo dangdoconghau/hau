@@ -18,6 +18,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v28.1 – 08/12/2026: Xuất DS ĐẠT / CHƯA ĐẠT thẳng từ file huelms
+
+**Thay đổi:**
+- Khi nhập file huelms mà học viên trong file **chưa có trong phần mềm** (chưa nhập BC1 của khoá), trước đây hộp chỉ báo "Không khớp" và không có gì xảy ra. Nay hộp nhập có nút **"Xuất DS ĐẠT / CHƯA ĐẠT từ file này"**: phần mềm tính kết quả ngay từ file (hệ thống báo Đạt và đủ 70%) rồi xuất 2 file giống mẫu. Bạn chỉ cần gõ mã khoá, ngày, nơi ký.
+- Cách này **không lưu gì** vào dữ liệu học viên. Khi đã nhập BC1 của khoá, nhập lại file huelms để lưu kết quả cho từng học viên.
+
+**Bạn cần làm:** tải lại trang (Ctrl + F5) trên mỗi máy.
+
 ## v28 – 08/12/2026: Đọc file huelms, bảng môn theo hạng, xuất DS ĐẠT / CHƯA ĐẠT ONL
 
 **Thay đổi:**

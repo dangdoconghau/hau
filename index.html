@@ -2656,11 +2656,14 @@ function ltPreviewH(P){window._ltH=P;const AMB=P.amb.slice(0,30),nMon=Object.key
   const rtH=ltN(ltCfgH(fhH||'B').ratio*100)+'%';
   const sysTxt=x=>ltStTxt(x.ht)?`<span class="badge ${ltSt(x.ht)?'b-ok':'b-bad'}">${esc(ltStTxt(x.ht))}</span>`:'<span class="muted">—</span>';
   const tb=(h,b)=>`<div class="table-wrap mb" style="max-height:260px"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`;
-  openModal({title:'Nhập file huelms – LT online',wide:true,ok:'Nhập dữ liệu',body:`<p class="small muted" style="margin-top:0">File <b>${esc(P.file)}</b> · nhận ra <b>danh sách học viên tải từ huelms</b>${P.fh?` · ${esc(P.fh.txt)}${fhH?` (hạng ${esc(ltHN(fhH))})`:' (không rõ hạng)'}`:''} · nhận được ${nMon} môn${miss.length?` – <b>thiếu: ${esc(miss.join(', '))}</b>`:''}.
+  const canSave=P.ok.length+P.amb.length>0,noneOk=!P.ok.length;
+  openModal({title:'Nhập file huelms – LT online',wide:true,ok:'Nhập dữ liệu',
+   footer:`<div class="modal-f" style="flex-wrap:wrap"><button class="btn" onclick="closeModal()">Huỷ</button><button class="btn ${noneOk?'btn-primary':''}" onclick="ltDsAskFile()">${ic('download')} Xuất DS ĐẠT / CHƯA ĐẠT từ file này</button><button class="btn ${noneOk?'':'btn-primary'}" id="modalOk" ${canSave?'':'disabled title="Không có học viên nào ghép được"'}>${canSave?'Nhập dữ liệu':'Không có gì để lưu'}</button></div>`,body:`
+   ${noneOk?`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span><b>Học viên trong file chưa có trong phần mềm (chưa nhập BC1 của khoá).</b> Bạn vẫn có thể xuất danh sách ĐẠT / CHƯA ĐẠT ngay từ file; khi đã nhập BC1, hãy nhập lại file này để lưu kết quả vào học viên.</span></div>`:''}<p class="small muted" style="margin-top:0">File <b>${esc(P.file)}</b> · nhận ra <b>danh sách học viên tải từ huelms</b>${P.fh?` · ${esc(P.fh.txt)}${fhH?` (hạng ${esc(ltHN(fhH))})`:' (không rõ hạng)'}`:''} · nhận được ${nMon} môn${miss.length?` – <b>thiếu: ${esc(miss.join(', '))}</b>`:''}.
     <b>File huelms không có giờ giáo trình / kiểm tra</b>: môn đạt khi hệ thống báo Đạt và tổng giờ ≥ tỷ lệ × giờ tối đa theo bảng môn của hạng học viên. Ghép học viên theo mã đăng ký, CCCD, rồi họ tên + ngày sinh; trùng nhiều người thì không tự ghép. Nhập lại sẽ ghi đè lần nhập huelms trước, giữ số giáo trình / ôn luyện / kiểm tra đã có (học viên có cả hai thì xét theo nguồn nhập sau cùng – lần này là huelms).</p>
    ${CC.length?`<p class="small" style="margin:0 0 .5rem">${ic('book')} Khoá của đa số học viên ghép được: <b>${esc(cName(CC[0][0]))}</b> (${CC[0][1]}/${P.ok.length})${CC.length>1?` <span class="badge b-warn">${ic('alert')} Học viên rải ra ${CC.length} khoá: ${esc(CC.map(([id,n])=>cName(id)+' '+n).join(' · '))}</span>`:''}</p>`:''}
    <div class="row mb" style="flex-wrap:wrap;gap:.4rem"><span class="badge b-ok">Ghép được ${P.ok.length}</span><span class="badge b-bad">Không khớp ${P.none.length}</span><span class="badge b-warn">Cần xác nhận ${P.amb.length}</span>${P.bad.length?`<span class="badge b-bad">Số sai ${P.bad.length}</span>`:''}
-    <span class="badge b-ok">Sau khi nhập: Đạt ${nOk}</span><span class="badge b-bad">Chưa đạt ${R.length-nOk}</span>${nDif?`<span class="badge b-warn" title="Hệ thống báo một đằng, tính theo tỷ lệ một nẻo">Lệch hệ thống ${nDif}</span>`:''}${offH.length?`<span class="badge b-warn">Khác hạng của file ${offH.length}</span>`:''}${dups.length?`<span class="badge b-warn">${dups.length} học viên bị ghép từ 2 dòng trở lên (lấy dòng sau)</span>`:''}</div>
+    ${R.length?`<span class="badge b-ok">Sau khi nhập: Đạt ${nOk}</span><span class="badge b-bad">Chưa đạt ${R.length-nOk}</span>`:''}${nDif?`<span class="badge b-warn" title="Hệ thống báo một đằng, tính theo tỷ lệ một nẻo">Lệch hệ thống ${nDif}</span>`:''}${offH.length?`<span class="badge b-warn">Khác hạng của file ${offH.length}</span>`:''}${dups.length?`<span class="badge b-warn">${dups.length} học viên bị ghép từ 2 dòng trở lên (lấy dòng sau)</span>`:''}</div>
    ${noSt.length?`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span>Môn không có cột "Trạng thái đạt": <b>${esc(noSt.join(', '))}</b> – hệ thống chưa báo Đạt nên các môn này sẽ <b>không đạt</b>.</span></div>`:''}
    ${P.ovr<0?`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span>Không thấy cột trạng thái chung ("Trạng thái đạt" ngoài các môn) – chỉ xét theo từng môn.</span></div>`:''}
    ${odd.length?`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span>Chữ trạng thái lạ (không phải Đạt / Chưa đạt) – coi là chưa đạt: ${esc(odd.slice(0,10).map(([t,w])=>`"${t}" (${w.length} ô, VD ${w[0]})`).join('; '))}${odd.length>10?'…':''}</span></div>`:''}
@@ -2687,9 +2690,16 @@ function ltDsNote(L){if(!L.det)return 'Chưa có số liệu';const T=[],G=[],K=
   const parts=[];if(T.length)parts.push('Thiếu: '+T.join('; '));if(G.length)parts.push('Chưa đủ giáo trình: '+G.join(', '));if(K.length)parts.push('Chưa kiểm tra: '+K.join(', '));
   if(Y.length)parts.push('HT báo chưa đạt: '+Y.join(', '));if(M.length)parts.push('File không có môn: '+M.join(', '));if(L.htBad&&!L.fail.length)parts.push('HT báo chưa đạt');return parts.join(' · ')}
 /* số giờ một môn cho cột F–L: đúng con số đã dùng để xét (huelms → tổng huelms; giáo trình… → tổng tự tính); môn file không có → trống */
-function ltDsHours(s,L){const d=s.ltd||{};return LT_DS_K.map(k=>{const x=L.mons.find(y=>y.k===k);if(x)return x.miss?'':r2h(x.tong);const v=d[k];return v&&v.tot!=null&&v.tot!==''?r2h(+v.tot):''})}
+function ltDsHours(d,L){d=d||{};return LT_DS_K.map(k=>{const x=L.mons.find(y=>y.k===k);if(x)return x.miss?'':r2h(x.tong);const v=d[k];return v&&v.tot!=null&&v.tot!==''?r2h(+v.tot):''})}
+/* dòng chung cho ltDsBook: {name, ma, L (kết quả ltEval), d (số liệu dạng s.ltd), tdat, line} – dùng cho cả học viên đã ghép lẫn dòng file huelms */
+const ltDsRowS=([s,L])=>({name:(s.ltd&&s.ltd.hn)||s.name||'',ma:s.maDK||'',L,d:s.ltd||{},tdat:(s.ltd&&s.ltd.tdat)||''});
+/* một dòng file huelms → số liệu dạng s.ltd (cùng cấu trúc ltMergeH lưu) để ltEval xét đúng như khi đã ghép */
+const ltHRowD=x=>Object.assign({src:'huelms'},x.ht?{ht:x.ht}:{},x.htRaw?{htRaw:x.htRaw}:{},JSON.parse(JSON.stringify(x.d)));
+function ltDsFileRows(P){const h=P.fh&&P.fh.h,C=ltCfgH(h&&ltHasTab(h)?h:'B');
+  return[...P.ok,...P.amb,...P.none].sort((a,b)=>a.line-b.line).map(x=>{const d=ltHRowD(x);return{name:x.name,ma:x.maDK||'',L:ltEval(d,C),d,tdat:x.tdat||'',line:x.line}})}
+const LTDS={file:null}; /* hộp xuất đang lấy dòng từ file huelms (không ghép, không lưu) */
 function ltDsScope(v){buildCX();return(v?S.students.filter(s=>s.courseId===v):filteredCandidates()).map(s=>[s,ltOf(s)])}
-function ltDsAsk(){buildCX();const FL=filteredCandidates(),cs=new Set(FL.map(s=>s.courseId).filter(Boolean));
+function ltDsAsk(){LTDS.file=null;buildCX();const FL=filteredCandidates(),cs=new Set(FL.map(s=>s.courseId).filter(Boolean));
   S.students.forEach(s=>{if(s.ltd&&s.courseId)cs.add(s.courseId)});
   const CL=[...cs].map(course).filter(Boolean).sort((a,b)=>String(b.khaiGiang||'').localeCompare(String(a.khaiGiang||''))||a.name.localeCompare(b.name,'vi'));
   /* chọn sẵn: 1 khoá đang lọc → khoá đó; đang xem nhiều khoá → khoá có số liệu LT nhập gần nhất */
@@ -2709,19 +2719,34 @@ function ltDsFill(v){const c=v?course(v):null,FL=v?[]:filteredCandidates(),one=[
   set('ltds_code',cc?(cc.code||cc.name):'');set('ltds_from',cc?cc.khaiGiang:'');ltDsCount()}
 function ltDsSplit(){const R=ltDsScope($v('ltds_sc')),inc=!!(document.getElementById('ltds_none')||{}).checked,nm=s=>(s.ltd&&s.ltd.hn)||s.name,ho=s=>s.ltd&&s.ltd.ho,srt=L=>L.sort((a,b)=>{const x=ho(a[0]),y=ho(b[0]);return x&&y&&x!==y?x-y:givenKey(nm(a[0])).localeCompare(givenKey(nm(b[0])),'vi',{sensitivity:'base'})}); /* thứ tự dòng của file huelms (ho), không có thì theo tên */
   return{dat:srt(R.filter(([,L])=>L.det&&L.ok)),chua:srt(R.filter(([,L])=>L.det?!L.ok:inc)),none:R.filter(([,L])=>!L.det).length}}
-function ltDsCount(){const e=document.getElementById('ltds_n');if(!e)return;const X=ltDsSplit();
+function ltDsCount(){const e=document.getElementById('ltds_n');if(!e)return;const X=ltDsX();
   e.innerHTML=`<span class="badge b-ok">DS ĐẠT ${X.dat.length}</span><span class="badge b-bad">DS CHƯA ĐẠT ${X.chua.length}</span>${X.none?`<span class="badge b-warn">Chưa có số liệu ${X.none}${(document.getElementById('ltds_none')||{}).checked?' (đưa vào CHƯA ĐẠT)':' (không xuất)'}</span>`:''}`}
 async function ltDsGo(kind){const M={code:$v('ltds_code'),from:$v('ltds_from'),to:$v('ltds_to'),place:$v('ltds_place')||'Thái Bình',sign:$v('ltds_sign')};
   if(!M.code){toast('Nhập mã khoá cho dòng tiêu đề','warn');return}
   for(const[k,l]of[['from','Từ ngày'],['to','Đến ngày'],['sign','Ngày ký']])if(!isoOk(M[k])){toast(`${l} chưa đúng`,'warn');return}
   if(M.from>M.to){toast('Từ ngày phải trước Đến ngày','warn');return}
-  const X=ltDsSplit(),K=kind==='both'?['dat','chua']:[kind];if(K.every(k=>!X[k].length)){toast('Không có học viên nào để xuất','warn');return}
-  if(M.place!==ltPlace()){ltCfgSave(ltStored(),M.place);save()}
+  const X=ltDsX(),K=kind==='both'?['dat','chua']:[kind];if(K.every(k=>!X[k].length)){toast('Không có học viên nào để xuất','warn');return}
+  if(M.place!==ltPlace()&&!LTDS.file){ltCfgSave(ltStored(),M.place);save()} /* xuất từ file: không lưu gì */
   try{await needLib('xlsx')}catch(e){toast('Chưa tải được thư viện Excel (cần Internet).','bad');return}
   closeModal();for(const k of K){if(!X[k].length){toast(`DS ${k==='dat'?'ĐẠT':'CHƯA ĐẠT'} không có học viên – bỏ qua`,'warn');continue}
     try{const buf=await ltDsBook(k,X[k],M),[,mm,dd]=M.to.split('-');
       await offerFile(`${M.code.replace(/[\\/:*?"<>|]+/g,'-')} ${k==='dat'?'ĐẠT':'CHƯA ĐẠT'} ONL ${dd}-${mm}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
     catch(e){toast('Không tạo được file: '+(e&&e.message||e),'bad')}}}
+/* {dat,chua,none} dạng dòng chung: từ file huelms (LTDS.file) hoặc học viên trong phần mềm */
+function ltDsX(){if(LTDS.file){const R=ltDsFileRows(LTDS.file);return{dat:R.filter(r=>r.L.ok),chua:R.filter(r=>!r.L.ok),none:0}}
+  const X=ltDsSplit();return{dat:X.dat.map(ltDsRowS),chua:X.chua.map(ltDsRowS),none:X.none}}
+/* xuất DS thẳng từ file huelms vừa đọc – học viên chưa có trong phần mềm (chưa nhập BC1) */
+function ltDsAskFile(){const P=window._ltH;if(!P){toast('Hãy nhập lại file huelms','warn');return}LTDS.file=P;const h=P.fh&&P.fh.h,R=ltDsFileRows(P),nD=R.filter(r=>r.L.difs.length).length;
+  const sug=(String(P.file||'').match(/\b\d{5}K\d{2}[A-Z0-9.]+|\b[A-Z]\d{3,4}(?=[\s_-])/i)||[''])[0];
+  openModal({title:'Xuất DS ĐẠT / CHƯA ĐẠT từ file huelms',wide:true,body:`<p class="small muted" style="margin-top:0">Lấy thẳng từ file <b>${esc(P.file)}</b> (${R.length} học viên${P.bad.length?`, bỏ ${P.bad.length} dòng số giờ không đọc được`:''}) – không lưu gì vào phần mềm. Xét theo bảng môn hạng <b>${esc(ltHN(h&&ltHasTab(h)?h:'B'))}</b>: ĐẠT khi hệ thống báo Đạt (chung và từng môn) và tổng giờ ≥ tỷ lệ × giờ tối đa. Họ tên, mã đăng ký, số giờ, thời gian đạt lấy từ file; thứ tự như trong file.</p>
+   ${!h||!ltHasTab(h)?`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span>${h?`Hạng ${esc(ltHN(h))} chưa có bảng môn riêng`:'Không nhận ra hạng của file'} – đang dùng bảng B số sàn.</span></div>`:''}
+   ${nD?`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span>Lệch giữa hệ thống và cách tính tỷ lệ: ${esc(R.filter(r=>r.L.difs.length).map(r=>`${r.name} (${r.L.difs.map(x=>x.ab).join(', ')})`).join('; '))} – xét KHÔNG ĐẠT.</span></div>`:''}
+   <div class="form-grid"><div class="field"><label>Mã khoá (dòng tiêu đề)</label><input class="input" id="ltds_code" value="${esc(sug)}" placeholder="VD 79047K26B.0113"></div><div class="field"><label>Nơi ký</label><input class="input" id="ltds_place" value="${esc(ltPlace())}"></div>
+    <div class="field"><label>Từ ngày</label><input class="input" type="date" id="ltds_from"></div><div class="field"><label>Đến ngày</label><input class="input" type="date" id="ltds_to" value="${TODAY}"></div>
+    <div class="field"><label>Ngày ký</label><input class="input" type="date" id="ltds_sign" value="${TODAY}"></div></div>
+   <div class="row mt" style="flex-wrap:wrap;gap:.4rem" id="ltds_n"></div>`,
+   footer:`<div class="modal-f" style="flex-wrap:wrap"><button class="btn" onclick="closeModal()">Huỷ</button><button class="btn" onclick="ltDsGo('chua')">${ic('download')} DS CHƯA ĐẠT</button><button class="btn" onclick="ltDsGo('dat')">${ic('download')} DS ĐẠT</button><button class="btn btn-primary" onclick="ltDsGo('both')">${ic('download')} Xuất cả 2 file</button></div>`});
+  ltDsCount()}
 async function ltDsBook(kind,R,M){const wb=new ExcelJS.Workbook(),TN='Times New Roman';
   const ws=wb.addWorksheet('Sheet1',{properties:{defaultRowHeight:15.75},pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
     margins:{left:0.36,right:0.15748031496062992,top:0.33,bottom:0.19685039370078741,header:0.35,footer:0.15748031496062992}}});
@@ -2742,8 +2767,8 @@ async function ltDsBook(kind,R,M){const wb=new ExcelJS.Workbook(),TN='Times New 
    ['F7:F8','Đạo đức lái xe, VHGT, PCCC (t)'],['G7:G8','Kỹ thuật lái xe (t)'],['H7:H8','Cấu tạo sửa chữa (t)'],['I7:K7','Pháp luật GTĐB'],['L7:L9','Mô phỏng (t)'],['I9:K9',null]].forEach(([rg,t])=>{ws.mergeCells(rg);if(t)ws.getCell(rg.split(':')[0]).value=t});
   [['I8','PL1 - Luật trật tự, ATGT (t)'],['J8','PL2 - Biển báo (t)'],['K8','PL3 - Xử lý THGT (t)']].forEach(([a,t])=>ws.getCell(a).value=t);
   /* dữ liệu từ dòng 10 */
-  R.forEach(([s,L],i)=>{const r=10+i,hrs=ltDsHours(s,L),num=hrs.filter(v=>v!=='').length,tot=num?Math.round(hrs.reduce((a,v)=>a+(+v||0),0)*10)/10:'',note=kind==='chua'?ltDsNote(L):'';
-    const vals=[i+1,(s.ltd&&s.ltd.hn)||s.name||'',s.maDK||'',L.det&&L.ok?'Đạt':'Chưa đạt',tot,...hrs,(s.ltd&&s.ltd.tdat)||'',note];
+  R.forEach((w,i)=>{const L=w.L,r=10+i,hrs=ltDsHours(w.d,L),num=hrs.filter(v=>v!=='').length,tot=num?Math.round(hrs.reduce((a,v)=>a+(+v||0),0)*10)/10:'',note=kind==='chua'?ltDsNote(L):'';
+    const vals=[i+1,w.name,w.ma,L.det&&L.ok?'Đạt':'Chưa đạt',tot,...hrs,w.tdat||'',note];
     vals.forEach((v,j)=>put(ws.getCell(r,j+1).address,v===''?null:v,F(12),j===1?{horizontal:'left',vertical:'middle'}:j===13?CW:CC,1));
     ws.getRow(r).height=kind==='chua'?Math.max(27.75,Math.ceil(String(note).length/24)*15.75):27.75});
   /* ký tên: để trống 1 dòng sau dòng cuối */
@@ -3549,6 +3574,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['28.1','2026-12-08','Hộp xem trước file huelms có nút "Xuất DS ĐẠT / CHƯA ĐẠT từ file này": xuất thẳng từ số liệu trong file theo bảng môn hạng của file, không cần học viên có trong phần mềm (chưa nhập BC1), không lưu gì; khi không ghép được ai, nút Nhập ghi "Không có gì để lưu".'],
  [28,'2026-12-08','Lý thuyết trực tuyến đọc file danh sách học viên tải từ huelms (nút Nhập Excel tự nhận): lấy tổng giờ và trạng thái từng môn, trạng thái chung, thời gian đạt; ghép học viên theo mã đăng ký / CCCD / họ tên + ngày sinh; xem trước khoá của đa số học viên, học viên không khớp, hạng của file. Xét ĐẠT khi hệ thống báo Đạt và đủ 70% giờ tối đa, chỗ hai bên lệch được báo; học viên có cả số giáo trình / ôn luyện / kiểm tra thì xét theo nguồn nhập sau cùng. Bảng môn theo hạng: B số sàn, B số tự động, C1 (giờ giáo trình B số tự động / C1 cần xác nhận), thêm được hạng khác trong Cài đặt. Nút "Xuất DS ĐẠT / CHƯA ĐẠT" ra 2 file đúng mẫu báo cáo tổng hợp (A4 ngang, lề, gộp ô, độ rộng cột, vùng in, lặp tiêu đề), cột Ghi chú bản CHƯA ĐẠT ghi môn và số giờ thiếu. Thêm 10 ca thử B số tự động (trạng thái trống / lạ / "Đã đạt", thiếu môn, hai nguồn).'],
  [27,'2026-12-08','Lý thuyết trực tuyến xét theo từng môn: giáo trình đủ giờ, đã làm kiểm tra, tổng giờ môn ≥ 70% (sai số 0,01 giờ); tab Lý thuyết trực tuyến hiện kết quả ĐẠT / KHÔNG ĐẠT, ô màu từng môn kèm lý do, môn chưa đạt; tải file Excel mẫu (điền sẵn học viên theo bộ lọc), nhập Excel (ghép theo CCCD, họ tên + ngày sinh, xem trước), sửa tay số liệu 7 môn, xuất Excel kết quả tô xanh/đỏ. Cài đặt: sửa bảng môn (tên, giờ tối đa, giáo trình, kiểm tra, tỷ lệ), thêm/xoá môn, đặt lại mặc định; trang Kiểm tra quy tắc với 14 ca thử và file Excel ca thử. Học viên chưa có số liệu chi tiết vẫn tính theo % như cũ'],
  [26,'2026-12-07','Kỳ sát hạch theo quy định cũ (trước 01/07/2026): ô đánh dấu "Kỳ theo quy định cũ" trong form kỳ và hộp nhập file (tự tích khi file có cột Mô phỏng hoặc ngày trước 01/07/2026); kết quả lấy nguyên cột "Kết quả sát hạch" trong file; thêm cột Mô phỏng (điểm + kết quả) giữa Lý thuyết và Hình, xuất Excel đủ 20 cột như file; thẻ mẫu in mo_phong. Tự sửa kết quả và bước học viên các kỳ cũ đã nhập (trước đây người rớt mô phỏng bị tính là đạt)'],
