@@ -17,6 +17,20 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v28 – 08/12/2026: Đọc file huelms, bảng môn theo hạng, xuất DS ĐẠT / CHƯA ĐẠT ONL
+
+**Thay đổi:**
+- **Nhập thẳng file "danh sách học viên" tải từ huelms** ở tab Báo cáo thí sinh → Lý thuyết trực tuyến → Nhập Excel. Phần mềm tự nhận đây là file huelms, tự biết hạng (ví dụ "B số tự động"), ghép học viên theo mã đăng ký / CCCD / tên + ngày sinh (trùng tên thì cho chọn tay), và báo khoá của đa số học viên trong file.
+- **Xét ĐẠT** = hệ thống huelms báo **Đạt** **và** tổng giờ mỗi môn ≥ 70% giờ tối đa. Chỗ nào hai bên lệch (ví dụ hệ thống báo chưa đạt dù đủ 70%) phần mềm đánh dấu ⚠ và có bộ lọc **"Lệch hệ thống"** để bạn xem. File huelms không có giờ giáo trình / kiểm tra nên không xét hai điều kiện đó.
+- **Xuất DS ĐẠT / CHƯA ĐẠT ONL** giống mẫu của bạn (A4 ngang, Times New Roman, tiêu đề, chữ ký "NGƯỜI LẬP"). Trước khi xuất có hộp cho sửa mã khoá, từ ngày – đến ngày, nơi ký, ngày ký. File CHƯA ĐẠT có cột Ghi chú ghi môn còn thiếu, ví dụ "Thiếu: PL2 10,9g; PL3 2,8g".
+- **Bảng môn theo hạng** trong Cài đặt: **B số sàn** (theo onl.md), **B số tự động** (Đạo đức 14, Cấu tạo 8), **C1** (giống B số sàn); có thể thêm hạng khác. Giờ giáo trình của B số tự động và C1 là số tạm, có ghi "cần xác nhận".
+- Kiểm tra quy tắc LT online nay có **24 ca thử** (thêm các ca B số tự động, trạng thái hệ thống trống/lạ, thiếu môn, hai nguồn số liệu); hiện tại 24/24 đúng.
+
+**Bạn cần làm:** tải lại trang (Ctrl + F5) trên **tất cả** các máy. Máy còn chạy bản cũ mà sửa bảng môn có thể làm mất bảng B số tự động / C1 đã sửa.
+
+**Giới hạn:** file huelms không có mã khoá, nên khoá được đoán theo học viên ghép được; học viên chưa nhập BC1 sẽ "không khớp". Giờ giáo trình B số tự động và C1 chờ bạn xác nhận số chính thức.
+
 ## v27 – 08/12/2026: Duyệt Lý thuyết trực tuyến theo từng môn
 
 **Thay đổi:**
