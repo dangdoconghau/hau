@@ -365,6 +365,14 @@ th.drop{box-shadow:inset 3px 0 0 var(--accent)}
   .modal{max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem);border-radius:14px}
   .modal-h{padding:.8rem 1rem}.modal-b{padding:1rem}.modal-f{padding:.7rem 1rem}
 }
+/* ===================== LT ONLINE (hộp nhập tay, ca thử: dạng thẻ trên điện thoại) ===================== */
+@media (max-width:600px){
+  .lt-cards{border:0;border-radius:0}.lt-cards table,.lt-cards tbody,.lt-cards td{display:block}.lt-cards thead{display:none}
+  .lt-cards tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem .6rem;padding:.7rem 0;border-bottom:1px solid var(--border)}
+  .lt-cards td{padding:0;border:0;min-width:0!important}.lt-cards td.lt-full{grid-column:1/-1}.lt-cards td.lt-wide{grid-column:span 2}
+  .lt-cards td[data-l]::before{content:attr(data-l);display:block;font-size:.72rem;color:var(--muted);margin-bottom:.15rem}
+  .lt-cards input.input{width:100%!important}
+}
 /* ===================== GIAO DIỆN 1–5 (chỉ đổi màu sắc & chuyển động) =====================
    Bật bằng data-skin trên <html>. Mỗi giao diện có bản tối và sáng (nút mặt trời/mặt trăng vẫn dùng được).
    Hiệu ứng nền chỉ dùng transform/opacity; [data-anim=off] và "giảm chuyển động" của hệ điều hành tắt hết. */
@@ -856,8 +864,8 @@ function parseDate(v){
    Display preferences (theme, font size…) are per viewer in localStorage. */
 const DEF_SETTINGS={skin:0,theme:'dark',accent:'#2f7bff',fontSize:15,radius:10,btnStyle:'solid',btnSize:'md',density:'comfortable',anim:true,animSpeed:1,glassBg:'bien',sideMini:false};
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(LS_KEY+'_prefs'))||{}}catch(e){return{}}}
-function savePrefs(){const{req,...p}=S.settings;try{localStorage.setItem(LS_KEY+'_prefs',JSON.stringify(p))}catch(e){}}
-function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPrefs(),{req:JSON.parse(JSON.stringify(DEFAULT_REQ))}),courses:[],students:[],teachers:[],vehicles:[],sessions:[],exams:[],dat:emptyDat(),bc1files:[],forms:[],cab:[]}}
+function savePrefs(){const{req,ltCfg,...p}=S.settings;try{localStorage.setItem(LS_KEY+'_prefs',JSON.stringify(p))}catch(e){}}
+function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPrefs(),{req:JSON.parse(JSON.stringify(DEFAULT_REQ)),ltCfg:null}),courses:[],students:[],teachers:[],vehicles:[],sessions:[],exams:[],dat:emptyDat(),bc1files:[],forms:[],cab:[]}}
 let S=emptyState();
 const UI={procStep:0,weekOff:0,schedTab:'week',fT:'',fV:'',fH:'',q:'',fCourse:'',fStep:'',fHang:'',cq:'',cH:'',cBC:'',pq:'',pH:'',sel:new Set(),viewStep:{},sideOpen:{dt:true}};
 const DB={db:null,mode:'loading',ready:false,synced:new Map(),sig:'',queue:Promise.resolve(),readOnly:false,loaded:new Set(),pending:0,delPend:new Set(),needAdvance:0,writing:0,rbLater:false,saveErr:false};
@@ -875,7 +883,9 @@ const ROSTER_MAX=180000; /* và tối đa ~180 KB (ước lượng theo UTF-8) /
 const u8Len=x=>{const s=JSON.stringify(x)||'';let n=s.length;for(let i=0;i<s.length;i++)if(s.charCodeAt(i)>127)n+=2;return n};
 const remote={};COLS.forEach(c=>remote[c]=new Map());let remoteCfg=null;let DL=null;
 function toDocs(st){const m=new Map();
-  m.set('app/config',{req:st.settings.req});
+  /* app/config: giữ các khoá bản này không quản (từ máy dùng bản khác); ltCfg = bảng môn LT online, null (mặc định) thì bỏ khoá.
+     save() và rebuild() cùng tính theo remoteCfg nên không sinh vòng ghi lại */
+  {const cf=Object.assign({},remoteCfg||{},{req:st.settings.req});if(st.settings.ltCfg)cf.ltCfg=st.settings.ltCfg;else delete cf.ltCfg;m.set('app/config',cf)}
   st.courses.forEach(x=>m.set('courses/'+x.id,x));st.teachers.forEach(x=>m.set('teachers/'+x.id,x));
   st.vehicles.forEach(x=>m.set('vehicles/'+x.id,x));
   st.exams.forEach(x=>{const{results,...meta}=x;const R=results||[];m.set('exams/'+x.id,{...meta,nRes:R.length});
@@ -936,7 +946,7 @@ function rebuild(){if(DB.writing>0){DB.rbLater=true;return} /* đang ghi tuần 
   if(remote.forms!==rebuild._ff||!S.forms){rebuild._ff=remote.forms;const bf={};[...remote.forms.values()].forEach(d=>{(bf[d.f]=bf[d.f]||[]).push(d)});
     S.forms=Object.values(bf).map(ch=>{ch.sort((a,b)=>a.n-b.n);const h=ch[0];const f={id:h.f,name:h.name,scope:h.scope,ext:h.ext,fname:h.fname,at:h.at,size:h.size,note:h.note||'',parts:ch.map(x=>x.part),partial:ch.length<(h.cnt||1)};FMD.set(f,ch.map(x=>[`forms/${h.f}-${x.n}`,x]));return f})}
   S.sessions=[...remote.sessions.values()].flatMap(d=>cl(d.items||[]));
-  S.settings.req=Object.assign({},DEFAULT_REQ,(remoteCfg&&remoteCfg.req)||{});
+  S.settings.req=Object.assign({},DEFAULT_REQ,(remoteCfg&&remoteCfg.req)||{});S.settings.ltCfg=remoteCfg&&remoteCfg.ltCfg?JSON.parse(JSON.stringify(remoteCfg.ltCfg)):null;
   const dc=remote.datcfg.get('main'),prevD=S.dat||emptyDat();
   const cfg=dc?Object.assign(DAT_DEF(),cl(dc)):DAT_DEF();
   const files=[...remote.datfiles.values()].map(cl).sort((a,b)=>(a.at||0)-(b.at||0));
@@ -1020,7 +1030,7 @@ async function initDb(){
   try{window.claude&&window.claude.use('downloads').then(x=>DL=x,()=>{})}catch(e){}
   let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
   if(!db){const capi=CLOUD_API||await detectCloud();if(capi){CLOUD_BASE=capi;let p=cloudPass();if(!p)p=await cloudAskPass();if(p){db=cloudDb(capi,p)}}}
-  if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);try{S.forms=JSON.parse(localStorage.getItem(LS_KEY+'_forms'))||[]}catch(e){S.forms=[]}save._fj=JSON.stringify(S.forms);(S.exams||[]).forEach(exMigExam);S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.cab=S.cab||[];S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{})})}}catch(e){}afterLoad();return}
+  if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);try{S.forms=JSON.parse(localStorage.getItem(LS_KEY+'_forms'))||[]}catch(e){S.forms=[]}save._fj=JSON.stringify(S.forms);(S.exams||[]).forEach(exMigExam);S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.cab=S.cab||[];S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{}),ltCfg:(s.settings||{}).ltCfg||null})}}catch(e){}afterLoad();return}
   DB.db=db;DB.mode='db';const need=COLS.length+1;
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
   const done=k=>{if(DB.loaded.has(k))return;DB.loaded.add(k);if(DB.loaded.size===need){clearTimeout(timer);if(!DB.ready)afterLoad()}};
@@ -1706,7 +1716,7 @@ function studentTable(ss,showCourse=true,selectable=false,bc1=false){
    return `<tr style="animation-delay:${Math.min(i,20)*15}ms">${selectable?`<td><input type="checkbox" ${UI.sel.has(s.id)?'checked':''} onchange="UI.sel[this.checked?'add':'delete']('${s.id}');renderPage()"></td>`:''}<td class="muted">${i+1}</td>
    <td class="nowrap"><b>${esc(s.name)}</b><div class="small muted">${esc(s.phone||'')}</div></td><td class="nowrap">${fmt(s.dob)}</td><td class="small">${esc(s.cccd)}</td>${bc1?bc1Cells(s):''}
    ${showCourse?`<td><a class="link" href="#course-${c.id}">${esc(c.name)}</a></td>`:''}<td>${hangChip(s.hang)}</td>
-   <td style="min-width:90px"><div class="progress"><i style="width:${s.lt}%;background:${s.lt>=100?'var(--ok)':'var(--accent)'}"></i></div><span class="small muted">${s.lt}%</span></td>
+   <td style="min-width:90px">${(L=>`<div class="progress"><i style="width:${L.pct}%;background:${L.ok?'var(--ok)':'var(--accent)'}"></i></div><span class="small muted">${ltShort(L)}</span>`)(ltOf(s))}</td>
    <td class="nowrap ${s.cabin>=r.cabin?'':'muted'}">${s.cabin}/${r.cabin} h</td>
    <td class="nowrap"><span style="color:${okH?'var(--ok)':'inherit'}">${d.h}/${r.h}h</span> · <span style="color:${okK?'var(--ok)':'inherit'}">${d.km}/${r.km}km</span><div class="progress" style="height:5px;margin-top:.25rem"><i style="width:${Math.min(100,d.km/r.km*100)}%;background:${okK?'var(--ok)':'var(--warn)'}"></i></div></td>
    <td>${stepBadge(s.step)}</td>
@@ -1723,7 +1733,7 @@ function editStudent(id,cid){
    ${field('Số điện thoại',inp('h_phone',s.phone))}${field('Địa chỉ (nơi cư trú)',inp('h_addr',s.address)+`<div class="row" style="gap:.4rem;margin-top:.35rem"><input class="input" id="h_dv" list="h_dvl" placeholder="Thêm phường/xã: gõ mã hoặc tên…" style="flex:1;min-width:0" oninput="dvhcPick(this)"><datalist id="h_dvl"></datalist></div>`)}
    ${field('Giới tính',sel('h_gt',[['',''],['Nam','Nam'],['Nữ','Nữ']],s.gender||''))}${field('Số hồ sơ',inp('h_shs',s.soHS||''))}${field('Mã đăng ký',inp('h_mdk',s.maDK||''))}${field('Số GPLX đã có',inp('h_gso',gplxOf(s).so))}${field('Hạng GPLX đã có',inp('h_ghang',gplxOf(s).hang))}${field('Ngày cấp GPLX đã có',inp('h_gngay',gplxOf(s).ngay,'date'))}
    ${field('Khoá học',sel('h_course',S.courses.map(c=>[c.id,c.name+' ('+c.hang+')']),s.courseId,`onchange="stuCourseChg(this)"`))}${field('Bước quy trình',sel('h_step',STEPS.map(x=>[x.n,x.n+'. '+x.name]),s.step))}
-   ${field('Tiến độ LT online (%)',inp('h_lt',s.lt,'number','min="0" max="100"'))}${field('Số giờ cabin',inp('h_cabin',s.cabin,'number','min="0" step="0.5"'))}
+   ${field('Tiến độ LT online (%)',s.ltd?`<input type="hidden" id="h_lt" value="${esc(s.lt)}"><div class="small muted" style="padding-top:.4rem">Đang xét theo từng môn – sửa ở mục <a class="link" onclick="ltEdit('${s.id}')">Lý thuyết trực tuyến</a></div>`:inp('h_lt',s.lt,'number','min="0" max="100"'))}${field('Số giờ cabin',inp('h_cabin',s.cabin,'number','min="0" step="0.5"'))}
    ${field('DAT giờ (ngoài TKB)',inp('h_dh',s.datH0,'number','min="0" step="0.1"'))}${field('DAT km (ngoài TKB)',inp('h_dk',s.datKm0,'number','min="0"'))}
    ${field('Ghi chú',inp('h_note',s.note),true)}</div><p class="small muted">Giờ/km DAT hiển thị = số nhập ở đây + tổng các buổi trong Thời khoá biểu. Đổi sang khoá khác thì hạng và bước quy trình lấy theo khoá mới.</p>`,
    onOk:()=>{const name=$v('h_name');if(!name){toast('Nhập họ tên','warn');return false}if(badDate('h_dob','h_gngay'))return false;
@@ -1785,10 +1795,10 @@ const datC=s=>{const o=CX.dat.get(s.id)||{h:0,km:0};return{h:r1((+s.datH0||0)+o.
 const attOf=s=>CX.att.get(s.id)||[];
 /* DAT: ưu tiên số liệu đã duyệt ở mục Duyệt DAT; mức yêu cầu lấy theo tiêu chí hạng của mục đó */
 function datReqOf(s){const C=S.dat&&S.dat.cfg;return C?C.hang.find(x=>x.k===gplxOfHang(s.hang)):null}
-function trainOf(s){let r=REQ(s.hang),d;const lt=+s.lt||0,CB=cabOfS(s),CE=CB?cabEff(CB):null,cab=CE?r1(CE.mins/60):+s.cabin||0,A=s.datA;
+function trainOf(s){let r=REQ(s.hang),d;const LD=ltOf(s),lt=LD.pct,CB=cabOfS(s),CE=CB?cabEff(CB):null,cab=CE?r1(CE.mins/60):+s.cabin||0,A=s.datA;
   if(A){d={h:r1(A.vh),km:Math.round(A.vkm*10)/10,src:'dat'};const H=datReqOf(s);if(H)r={...r,h:H.on.total?H.total:r.h,km:H.on.km?H.km:r.km}}else d=datC(s);
-  const o={r,d,lt,cab,cabE:CE,cabTxt:CE?(CE.t||'—'):cab+'/'+r.cabin,okLT:lt>=100,okCab:CE?CE.ok:cab>=r.cabin,okH:d.h>=r.h,okKm:d.km>=r.km};o.okDat=o.okH&&o.okKm;o.ok=o.okLT&&o.okCab&&o.okDat;return o}
-function missingOf(s){const t=trainOf(s),m=[];if(!t.okLT)m.push(`LT còn ${100-t.lt}%`);if(!t.okCab)m.push(t.cabE?'cabin chưa đáp ứng':`cabin thiếu ${r1(t.r.cabin-t.cab)} giờ`);if(!t.okH)m.push(`DAT thiếu ${r1(t.r.h-t.d.h)} giờ`);if(!t.okKm)m.push(`DAT thiếu ${t.r.km-t.d.km} km`);return m}
+  const o={r,d,lt,ltD:LD,ltTxt:ltShort(LD),cab,cabE:CE,cabTxt:CE?(CE.t||'—'):cab+'/'+r.cabin,okLT:LD.ok,okCab:CE?CE.ok:cab>=r.cabin,okH:d.h>=r.h,okKm:d.km>=r.km};o.okDat=o.okH&&o.okKm;o.ok=o.okLT&&o.okCab&&o.okDat;return o}
+function missingOf(s){const t=trainOf(s),m=[];if(!t.okLT)m.push(t.ltD.det?`LT online chưa đạt: ${t.ltD.fail.map(x=>x.ab).join(', ')}`:`LT còn ${100-t.lt}%`);if(!t.okCab)m.push(t.cabE?'cabin chưa đáp ứng':`cabin thiếu ${r1(t.r.cabin-t.cab)} giờ`);if(!t.okH)m.push(`DAT thiếu ${r1(t.r.h-t.d.h)} giờ`);if(!t.okKm)m.push(`DAT thiếu ${t.r.km-t.d.km} km`);return m}
 const hsMissing=s=>HS_DOCS.filter((_,i)=>!(s.hs||[])[i]);
 const triesOf=s=>attOf(s).filter(a=>a.p!==null&&!isAbsent(a.r));
 const gradBadge=s=>s.step>=6?'<span class="badge b-ok">Đạt</span>':s.step===5?'<span class="badge b-warn">Đang xét</span>':'<span class="muted small">—</span>';
@@ -1868,7 +1878,7 @@ function pgCandidates(){buildCX();
   const list=filteredCandidates();
   const kpi=(v,l,icon,c)=>`<div class="card kpi"><div class="ico" style="background:color-mix(in srgb,${c} 16%,transparent);color:${c}">${ic(icon)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
   const anyF=UI.q||CR.courses.length||UI.fStep||UI.fHang||CR.nameQ||CR.sort;
-  const body=({card:crCard,list:crList,exam:crExam,prog:crProg,stat:crStat,lt:L=>crCond(L,'lt'),cab:()=>cabPanel()}[CR.tab]||crList)(list);
+  const body=({card:crCard,list:crList,exam:crExam,prog:crProg,stat:crStat,lt:L=>ltPanel(L),cab:()=>cabPanel()}[CR.tab]||crList)(list);
   return `<div class="grid g4 mb stagger">${kpi(list.length,'Thí sinh (theo bộ lọc)','users','var(--accent)')}${kpi(list.filter(s=>trainOf(s).ok).length,'Đủ giờ học & km DAT','route','var(--ok)')}${kpi(list.filter(s=>s.step===8).length,'Đang thi lại','refresh','#f97316')}${kpi(list.filter(s=>s.step===9).length,'Đạt – chờ cấp GPLX','trophy','#10b981')}</div>
   ${crTabs(CR.tab)}
   <div class="card mb" style="position:relative;z-index:5"><div class="row">${searchBox('q','Tìm tên, CCCD, SĐT, khoá…','260px')}${courseFilterHTML()}
@@ -1887,7 +1897,7 @@ function candTable(list){const L=list.slice(0,CR.limit);const ok=(b,t)=>`<span s
    return `<tr style="animation-delay:${Math.min(i,20)*12}ms"><td><input type="checkbox" ${UI.sel.has(s.id)?'checked':''} onchange="UI.sel[this.checked?'add':'delete']('${s.id}');renderPage()"></td><td class="muted">${i+1}</td>
    <td class="nowrap"><a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a><div class="small muted">${esc(s.phone||'')}</div></td><td class="nowrap">${fmt(s.dob)}</td><td class="small">${esc(s.cccd)}</td><td>${hangChip(s.hang)}</td>
    <td class="nowrap">${c.id?`<a class="link" href="#course-${c.id}">${esc(c.name)}</a>`:'—'}</td><td>${stepBadge(s.step)}</td>
-   <td class="nowrap">${ok(t.okLT,t.lt+'%')}</td><td class="nowrap">${ok(t.okCab,t.cabTxt)}</td><td class="nowrap">${ok(t.okH,t.d.h+'/'+t.r.h)}</td><td class="nowrap">${ok(t.okKm,t.d.km+'/'+t.r.km)}</td>
+   <td class="nowrap">${ok(t.okLT,t.ltTxt)}</td><td class="nowrap">${ok(t.okCab,t.cabTxt)}</td><td class="nowrap">${ok(t.okH,t.d.h+'/'+t.r.h)}</td><td class="nowrap">${ok(t.okKm,t.d.km+'/'+t.r.km)}</td>
    <td>${gradBadge(s)}</td><td>${n||'<span class="muted">—</span>'}</td><td><span class="badge ${rc}">${rl}</span></td>
    <td>${w.length?`<span class="badge b-warn" title="${esc(w.join('\n'))}">${ic('alert')} ${w.length}</span>`:''}</td>
    <td class="nowrap"><button class="btn btn-sm" onclick="crOpen('${s.id}')">Phiếu</button> <button class="btn btn-sm btn-icon btn-ghost" title="Sửa" onclick="editStudent('${s.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá" onclick="delStudent('${s.id}')">${ic('trash')}</button></td></tr>`}).join('')||`<tr><td colspan="17"><div class="empty">Không có thí sinh phù hợp bộ lọc.</div></td></tr>`}
@@ -1917,7 +1927,8 @@ function crCard(list){
    <div class="hs">${HS_DOCS.map((d,j)=>`<div class="task ${hs[j]?'on':''}" onclick="toggleHS('${s.id}',${j})"><span class="box">${ic('check')}</span><span class="tt">${d}</span></div>`).join('')}</div>
    <div class="ph-sec">III. Tiến độ đào tạo</div>
    <div class="table-wrap"><table><thead><tr><th>Nội dung</th><th>Đạt được</th><th>Yêu cầu</th><th style="width:30%">Tiến độ</th><th>Tình trạng</th></tr></thead><tbody>
-    ${[['Lý thuyết trực tuyến',t.lt,100,'%',t.okLT,`CR.tab='lt';renderPage(true)`],['Cabin',t.cabE?(t.cabE.t||'—'):t.cab,t.cabE?'Đáp ứng QCVN 106':t.r.cabin,t.cabE?'':' giờ',t.okCab,`CR.tab='cab';renderPage(true)`],['DAT – thời gian',t.d.h,t.r.h,' giờ',t.okH,`datGo('${s.id}')`],['DAT – quãng đường',t.d.km,t.r.km,' km',t.okKm,`datGo('${s.id}')`]].map(([n,a,b,u,o,go])=>`<tr><td class="nowrap"><a class="link" onclick="${go}" title="${n.startsWith('DAT')?'Mở trang Duyệt DAT của học viên':'Mở mục điều kiện'}">${n} ↗</a></td><td><b>${a}${u}</b></td><td>${b}${u}</td><td><div class="progress"><i style="width:${typeof b!=='number'?(o?100:35):b?Math.min(100,a/b*100):0}%;background:${o?'var(--ok)':'var(--warn)'}"></i></div></td><td>${st(o)}</td></tr>`).join('')}</tbody></table></div>
+    ${[t.ltD.det?['Lý thuyết trực tuyến',t.ltD.nOk,t.ltD.n,' môn',t.okLT,`CR.tab='lt';renderPage(true)`]:['Lý thuyết trực tuyến',t.lt,100,'%',t.okLT,`CR.tab='lt';renderPage(true)`],['Cabin',t.cabE?(t.cabE.t||'—'):t.cab,t.cabE?'Đáp ứng QCVN 106':t.r.cabin,t.cabE?'':' giờ',t.okCab,`CR.tab='cab';renderPage(true)`],['DAT – thời gian',t.d.h,t.r.h,' giờ',t.okH,`datGo('${s.id}')`],['DAT – quãng đường',t.d.km,t.r.km,' km',t.okKm,`datGo('${s.id}')`]].map(([n,a,b,u,o,go])=>`<tr><td class="nowrap"><a class="link" onclick="${go}" title="${n.startsWith('DAT')?'Mở trang Duyệt DAT của học viên':'Mở mục điều kiện'}">${n} ↗</a></td><td><b>${a}${u}</b></td><td>${b}${u}</td><td><div class="progress"><i style="width:${typeof b!=='number'?(o?100:35):b?Math.min(100,a/b*100):0}%;background:${o?'var(--ok)':'var(--warn)'}"></i></div></td><td>${st(o)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="small" style="margin-top:.4rem">${ic('book')} LT online: ${t.ltD.det?(t.ltD.ok?'<span class="badge b-ok">ĐẠT</span> tất cả các môn':'<span class="badge b-bad">KHÔNG ĐẠT</span> '+t.ltD.fail.map(x=>`<b>${esc(x.ab)}</b>: ${esc(x.txt)}`).join(' · '))+(s.ltd.at?` <span class="muted">(cập nhật ${fmt(s.ltd.at)})</span>`:''):'<span class="badge b-warn">Chưa có chi tiết</span> <span class="muted">đang tính theo tiến độ %, 100% = đạt</span>'} · <a class="link" onclick="ltEdit('${s.id}')">Sửa số liệu LT</a></div>
    ${t.cabE?`<div class="small muted" style="margin-top:.4rem">Cabin theo <b>Duyệt Cabin</b>: ${['m1','m2'].filter(m=>t.cabE.E.some(e=>e.m===m)).map(m=>{const v=t.cabE.E.find(e=>e.m===m);return `${CAB_M[m]} ${v.ok?'đạt':'chưa đạt'} (${esc(v.t)}, ${esc(v.nd)} nội dung)`}).join(' · ')}${t.cabE.edited?' · có sửa tay':''}. <a class="link" onclick="CR.tab='cab';renderPage(true)">Mở Duyệt Cabin</a></div>`:''}
    ${s.datA?`<div class="alert-row" style="margin:.6rem 0 0;align-items:center"><span style="color:${s.datA.ok?'var(--ok)':'var(--warn)'}">${ic('route')}</span><span>DAT theo <b>Duyệt DAT</b> ngày ${fmt(s.datA.at)} · mã ${esc(s.datA.code)} · nguồn ${esc(s.datA.src)} · giờ đêm ${r1(s.datA.night)} · giờ tự động ${r1(s.datA.auto)} · <span class="badge ${s.datA.ok?'b-ok':'b-warn'}">${esc(s.datA.stt)}</span>${s.datA.ok?'':' · lần duyệt sau sẽ tự cập nhật'}</span><span class="spacer"></span><a class="btn btn-sm" href="${datHref(s)}">Xem chi tiết duyệt DAT ${ic('arrowR')}</a></div>`
     :`<div class="small muted" style="margin-top:.5rem">DAT đang tính theo Thời khoá biểu (${ses.length} buổi${last?`, gần nhất ${fmt(last)}`:''}) vì chưa duyệt DAT. <a class="link" onclick="datGo('${s.id}')">Mở Duyệt DAT</a></div>`}
@@ -1985,12 +1996,12 @@ function crStat(list){
 
 function bulkStep(v){if(!v)return;UI.sel.forEach(id=>{const s=student(id);if(s){if(s.step!==+v)markUserStep(s);s.step=+v}});toast(`Đã chuyển ${UI.sel.size} học viên sang bước ${v}`,'ok');UI.sel.clear();save();renderPage()}
 function exportCandidates(){buildCX();const list=filteredCandidates();
-  writeXlsx([['Bao cao thi sinh',[['BÁO CÁO THÍ SINH – xuất ngày '+fmt(TODAY)],[],['STT','Họ và tên','Ngày sinh','CCCD','SĐT','Địa chỉ','Khoá','Hạng','Bước quy trình','LT online (%)','Cabin (giờ)','Cabin yêu cầu','DAT giờ','DAT giờ yêu cầu','DAT km','DAT km yêu cầu','Đủ điều kiện đào tạo','Tốt nghiệp','Số lần thi','Kết quả','Hồ sơ còn thiếu','Cảnh báo'],
-   ...list.map((s,i)=>{const t=trainOf(s);return[i+1,s.name,fmt(s.dob),s.cccd,s.phone,s.address,(course(s.courseId)||{}).name,s.hang,s.step+'. '+STEPS[s.step-1].name,t.lt,t.cab,t.r.cabin,t.d.h,t.r.h,t.d.km,t.r.km,t.ok?'Đủ':'Chưa đủ',gradText(s),triesOf(s).length,resultOf(s)[0],hsMissing(s).join(', '),warnsOf(s).join('; ')]})],[5,24,12,15,12,18,10,7,24,8,8,8,8,8,8,8,10,10,8,18,30,40]]],`BaoCaoThiSinh_${TODAY}.xlsx`)}
+  writeXlsx([['Bao cao thi sinh',[['BÁO CÁO THÍ SINH – xuất ngày '+fmt(TODAY)],[],['STT','Họ và tên','Ngày sinh','CCCD','SĐT','Địa chỉ','Khoá','Hạng','Bước quy trình','LT online','Cabin (giờ)','Cabin yêu cầu','DAT giờ','DAT giờ yêu cầu','DAT km','DAT km yêu cầu','Đủ điều kiện đào tạo','Tốt nghiệp','Số lần thi','Kết quả','Hồ sơ còn thiếu','Cảnh báo'],
+   ...list.map((s,i)=>{const t=trainOf(s);return[i+1,s.name,fmt(s.dob),s.cccd,s.phone,s.address,(course(s.courseId)||{}).name,s.hang,s.step+'. '+STEPS[s.step-1].name,ltLong(t.ltD),t.cab,t.r.cabin,t.d.h,t.r.h,t.d.km,t.r.km,t.ok?'Đủ':'Chưa đủ',gradText(s),triesOf(s).length,resultOf(s)[0],hsMissing(s).join(', '),warnsOf(s).join('; ')]})],[5,24,12,15,12,18,10,7,24,8,8,8,8,8,8,8,10,10,8,18,30,40]]],`BaoCaoThiSinh_${TODAY}.xlsx`)}
 function exportCard(id){buildCX();const s=student(id),c=course(s.courseId)||{},tl=c.id?timeline(c):{},t=trainOf(s);
   const aoa=[['TRUNG TÂM GDNN LÁI XE THÁI BÌNH'],['PHIẾU THEO DÕI THÍ SINH'],['Lập ngày '+fmt(TODAY)],[],['I. THÔNG TIN'],['Họ và tên',s.name],['Ngày sinh',fmt(s.dob)],['Số CCCD',s.cccd],['Điện thoại',s.phone],['Địa chỉ',s.address],['Hạng',HANG_NAME[s.hang]],['Khoá',c.name?`${c.name} · KG ${fmt(c.khaiGiang)} – BG ${fmt(tl.bg)}`:''],['Bước quy trình',s.step+'. '+STEPS[s.step-1].name],['Kết quả hiện tại',resultOf(s)[0]],[],
     ['II. HỒ SƠ'],...HS_DOCS.map((d,j)=>[d,(s.hs||[])[j]?'Đã nộp':'Chưa nộp']),[],
-    ['III. TIẾN ĐỘ ĐÀO TẠO'],['Nội dung','Đạt được','Yêu cầu','Tình trạng'],['Lý thuyết trực tuyến (%)',t.lt,100,t.okLT?'Đủ':'Chưa đủ'],['Cabin (giờ)',t.cab,t.r.cabin,t.okCab?'Đủ':'Chưa đủ'],['DAT – thời gian (giờ)',t.d.h,t.r.h,t.okH?'Đủ':'Chưa đủ'],['DAT – quãng đường (km)',t.d.km,t.r.km,t.okKm?'Đủ':'Chưa đủ'],[],
+    ['III. TIẾN ĐỘ ĐÀO TẠO'],['Nội dung','Đạt được','Yêu cầu','Tình trạng'],...(t.ltD.det?[['Lý thuyết trực tuyến (môn đạt)',t.ltD.nOk,t.ltD.n,t.okLT?'Đủ':'Chưa đủ'],...t.ltD.fail.map(x=>['   LT – '+x.ab,ltN(x.tong)+' giờ',ltN(x.need)+' giờ',x.txt])]:[['Lý thuyết trực tuyến (%)',t.lt,100,t.okLT?'Đủ':'Chưa đủ']]),['Cabin (giờ)',t.cab,t.r.cabin,t.okCab?'Đủ':'Chưa đủ'],['DAT – thời gian (giờ)',t.d.h,t.r.h,t.okH?'Đủ':'Chưa đủ'],['DAT – quãng đường (km)',t.d.km,t.r.km,t.okKm?'Đủ':'Chưa đủ'],[],
     ['IV. XÉT TỐT NGHIỆP'],['Tình trạng',gradText(s)||'Chưa xét'],['Ngày xét dự kiến',fmt(tl.xet)],[],
     ['V. SÁT HẠCH'],...(()=>{const A=attOf(s),M=A.some(a=>a.r._or);return[['Kỳ','Ngày','SBD','Nội dung SH','Điểm LT','Kết quả LT',...(M?['Điểm MP','Kết quả MP']:[]),'Điểm Hình','Kết quả Hình','Điểm Đường','Kết quả Đường','Kết quả sát hạch'],...A.map(a=>[a.e.name,fmt(a.e.date),a.r.sbd,a.r.nd,a.r.ltD,a.r.ltK,...(M?(a.r._or?[a.r.mpD,a.r.mpK]:['','']):[]),a.r.hD,a.r.hK,a.r.dD,a.r.dK,a.r.kq||'Chưa thi'])]})(),[],
     ['VI. CẢNH BÁO'],...(warnsOf(s).length?warnsOf(s).map(x=>[x]):[['Không có']])];
@@ -2222,16 +2233,246 @@ function crTabs(active){const main=[['card','Phiếu thí sinh'],['list','Danh s
   const b=([k,l])=>`<button class="tab ${active===k?'on':''}" onclick="${k==='dat'?"location.hash='#dat'":`CR.tab='${k}';if(curPage!=='candidates')location.hash='#candidates';else renderPage(true)`}">${l}</button>`;
   return `<div class="row mb" style="gap:.6rem"><div class="tabs" style="flex-wrap:wrap">${main.map(b).join('')}</div><div class="tabs" style="flex-wrap:wrap"><span class="small muted" style="align-self:center;padding:0 .4rem 0 .6rem;font-weight:600">Điều kiện</span>${cond.map(b).join('')}</div></div>`}
 function crSetVal(id,k,v){const s=student(id);v=Math.max(0,+v||0);if(k==='lt')v=Math.min(100,v);s[k]=v;save();renderPage()}
-function crCond(list,k){const isLT=k==='lt',done=list.filter(s=>{const t=trainOf(s);return isLT?t.okLT:t.okCab}).length;
-  return `<div class="card"><div class="card-h"><h3>Điều kiện ${isLT?'Lý thuyết trực tuyến':'Cabin'}</h3><span class="badge b-ok">Đủ ${done}</span><span class="badge b-warn">Chưa đủ ${list.length-done}</span>
-   <span class="sub">Nhập trực tiếp vào ô, tự lưu khi rời ô. Số liệu này dùng cho phần III. Tiến độ đào tạo.</span><span class="spacer"></span>
-   <span class="small muted">Nhập/xuất Excel: sẽ thêm theo file mẫu của hệ thống ${isLT?'học trực tuyến':'cabin'}</span></div>
-  <div class="table-wrap" style="max-height:68vh"><table><thead><tr><th>#</th><th>Họ và tên</th><th>CCCD</th><th>Khoá</th><th>Hạng</th><th>Bước</th><th>${isLT?'Tiến độ LT (%)':'Số giờ cabin'}</th><th>Yêu cầu</th><th style="width:22%">Tiến độ</th><th>Tình trạng</th></tr></thead><tbody>
-  ${list.slice(0,CR.limit).map((s,i)=>{const t=trainOf(s),a=isLT?t.lt:t.cab,b=isLT?100:t.r.cabin,o=isLT?t.okLT:t.okCab;
-   return `<tr><td class="muted">${i+1}</td><td class="nowrap"><a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a></td><td class="small">${esc(s.cccd||'')}</td><td class="nowrap">${esc((course(s.courseId)||{}).name||'')}</td><td>${hangChip(s.hang)}</td><td>${stepBadge(s.step)}</td>
-   <td><input type="number" class="input" style="width:100px;height:2.1rem" min="0" ${isLT?'max="100"':''} step="${isLT?1:.5}" value="${a}" onchange="crSetVal('${s.id}','${isLT?'lt':'cabin'}',this.value)"></td><td>${b}${isLT?'%':' giờ'}</td>
-   <td><div class="progress"><i style="width:${b?Math.min(100,a/b*100):0}%;background:${o?'var(--ok)':'var(--warn)'}"></i></div></td><td>${o?'<span class="badge b-ok">Đủ</span>':'<span class="badge b-warn">Chưa đủ</span>'}</td></tr>`}).join('')||`<tr><td colspan="10"><div class="empty">Không có thí sinh phù hợp bộ lọc.</div></td></tr>`}</tbody></table></div>
-  ${list.length>CR.limit?`<div class="row mt" style="justify-content:center"><button class="btn" onclick="CR.limit+=200;renderPage()">Hiện thêm · còn ${list.length-CR.limit}</button></div>`:''}</div>`}
+
+/* ===================== LÝ THUYẾT TRỰC TUYẾN (LT ONLINE) =====================
+   Điều kiện đạt theo từng môn (onl.md): giáo trình đủ số giờ giáo trình tối đa · đã làm kiểm tra (≥ 1 lần, tính 1 giờ) ·
+   tổng giờ môn = giáo trình + ôn luyện + (kiểm tra ? 1 : 0) ≥ tỷ lệ (70%) × giờ tối đa. So sánh có sai số 0,01 giờ (a ≥ b − 0,01).
+   Số liệu chi tiết lưu trên học viên: s.ltd={<mã môn>:{gt,on,kt},…,at:'YYYY-MM-DD'} (đi theo roster, không cần collection mới).
+   Học viên chưa có s.ltd: giữ cách cũ s.lt (%), 100% = đạt.
+   Bảng môn dùng chung: S.settings.ltCfg={ratio,mons:[{k,name,ab,max,gt,kt,al?}]} lưu trong app/config; null = bảng mặc định LT_DEF. */
+const LT_DEF={ratio:0.7,mons:[
+ {k:'DAO_DUC',name:'Đạo đức lái xe, VHGT, PCCC',ab:'Đạo đức',max:20,gt:16,kt:true},
+ {k:'KY_THUAT',name:'Kỹ thuật lái xe',ab:'Kỹ thuật',max:20,gt:13,kt:true},
+ {k:'CAU_TAO',name:'Cấu tạo sửa chữa',ab:'Cấu tạo',max:18,gt:15,kt:true},
+ {k:'PL1',name:'PL1 – Luật trật tự, ATGT',ab:'PL1',max:25,gt:10,kt:true},
+ {k:'PL2',name:'PL2 – Biển báo',ab:'PL2',max:40,gt:12,kt:true},
+ {k:'PL3',name:'PL3 – Xử lý tình huống GTĐB',ab:'PL3',max:25,gt:2,kt:true},
+ {k:'MO_PHONG',name:'Mô phỏng',ab:'Mô phỏng',max:4,gt:0,kt:false}]};
+const LT_EPS=0.01,LTU={f:''};
+const r2h=n=>Math.round(n*100)/100,ltN=n=>String(Math.round(n*1000)/1000),ltGe=(a,b)=>a>=b-LT_EPS-1e-9;
+function ltCfg(){const c=S.settings.ltCfg;return c&&Array.isArray(c.mons)&&c.mons.length&&c.ratio>0?c:LT_DEF}
+const ltIsDef=()=>JSON.stringify(ltCfg())===JSON.stringify(LT_DEF);
+/* một môn: trả về tổng giờ, ngưỡng, các mục thiếu (gt / kt / tong) và lý do bằng chữ */
+function ltMon(m,v,ratio){v=v||{};const gt=+v.gt||0,on=+v.on||0,kt=+v.kt||0,tong=gt+on+(m.kt&&kt>=1?1:0),need=ratio*m.max,lack=[],why=[];
+  if(m.gt>0&&!ltGe(gt,m.gt)){lack.push('gt');why.push(`giáo trình thiếu ${ltN(m.gt-gt)} giờ`)}
+  if(m.kt&&kt<1){lack.push('kt');why.push('chưa làm kiểm tra')}
+  if(!ltGe(tong,need)){lack.push('tong');why.push(`tổng ${ltN(tong)}/${ltN(need)} giờ (thiếu ${ltN(need-tong)})`)}
+  const txt=lack.length?why.join('; '):'Đạt',warn=[]; /* số giờ vô lý: chỉ cảnh báo, không chặn */
+  if(m.gt>0&&gt>m.gt+LT_EPS)warn.push(`giáo trình ${ltN(gt)} > ${ltN(m.gt)} giờ`);if(tong>m.max+LT_EPS)warn.push(`tổng ${ltN(tong)} > tối đa ${ltN(m.max)} giờ`);
+  return{k:m.k,name:m.name,ab:m.ab||m.name,gt,on,kt,tong,need,lack,warn,ok:!lack.length,txt:txt[0].toUpperCase()+txt.slice(1)}}
+function ltEval(d,cfg){cfg=cfg||ltCfg();d=d||{};const M=cfg.mons.map(m=>ltMon(m,d[m.k],cfg.ratio)),F=M.filter(x=>!x.ok);
+  return{det:true,ok:!F.length,mons:M,fail:F,nOk:M.length-F.length,n:M.length,pct:F.length?Math.min(99,Math.round(100*(M.length-F.length)/M.length)):100,
+    sum:F.length?'Chưa đạt: '+F.map(x=>x.ab).join(', '):'Đạt tất cả các môn'}}
+/* kết quả LT của một học viên (dùng trong trainOf): có chi tiết → quy tắc từng môn; chưa có → cách cũ s.lt % */
+const LTC={cfg:null,m:new WeakMap()};
+function ltOf(s){const d=s&&s.ltd;
+  if(!d||typeof d!=='object'){const lt=+(s&&s.lt)||0;return{det:false,ok:lt>=100,pct:lt,mons:[],fail:[],n:0,nOk:0,sum:'Chưa có chi tiết'}}
+  const cfg=ltCfg();if(LTC.cfg!==cfg){LTC.cfg=cfg;LTC.m=new WeakMap()}
+  let r=LTC.m.get(d);if(!r){r=ltEval(d,cfg);LTC.m.set(d,r)}return r}
+const ltShort=L=>L.det?`${L.nOk}/${L.n} môn`:L.pct+'%';
+const ltLong=L=>L.det?(L.ok?'Đạt':'Chưa đạt: '+L.fail.map(x=>x.ab).join(', ')):L.pct+'% (chưa có chi tiết)';
+const ltBadge=L=>L.det?(L.ok?'<span class="badge b-ok">ĐẠT</span>':'<span class="badge b-bad">KHÔNG ĐẠT</span>'):'<span class="badge b-warn">Chưa có chi tiết</span>';
+const ltCellTip=x=>`${x.name}: ${x.txt}\nGiáo trình ${ltN(x.gt)} · Ôn luyện ${ltN(x.on)} · Kiểm tra ${ltN(x.kt)} lần · Tổng ${ltN(x.tong)}/${ltN(x.need)} giờ`;
+const LT_MAXV=1000; /* số lớn hơn: coi như nhập nhầm */
+const ltWarns=L=>L.mons.filter(x=>x.warn.length).map(x=>`${x.ab}: ${x.warn.join(', ')}`);
+const ltFilt=L=>!LTU.f||(LTU.f==='none'?!L.det:L.det&&(LTU.f==='ok'?L.ok:!L.ok));
+
+/* ---------- Tab "Lý thuyết trực tuyến" trong Báo cáo thí sinh ---------- */
+function ltPanel(list){const C=ltCfg(),M=C.mons,R=list.map(s=>[s,ltOf(s)]);
+  const nOk=R.filter(([,L])=>L.det&&L.ok).length,nBad=R.filter(([,L])=>L.det&&!L.ok).length,nNone=R.length-nOk-nBad;
+  const rows=R.filter(([,L])=>ltFilt(L));
+  const seg=[['','Tất cả',R.length],['ok','Đạt',nOk],['bad','Không đạt',nBad],['none','Chưa có chi tiết',nNone]].map(([k,l,n])=>`<button class="${LTU.f===k?'on':''}" onclick="LTU.f='${k}';renderPage()">${l} · ${n}</button>`).join('');
+  return `<div class="card"><div class="card-h"><h3>Điều kiện Lý thuyết trực tuyến</h3><span class="badge b-ok">Đạt ${nOk}</span><span class="badge b-bad">Không đạt ${nBad}</span><span class="badge b-warn">Chưa có chi tiết ${nNone}</span>
+   <span class="spacer"></span><button class="btn" onclick="ltTplAsk()">${ic('download')} Tải file mẫu</button><button class="btn" onclick="ltImport()">${ic('upload')} Nhập Excel</button><button class="btn btn-primary" onclick="ltExport()">${ic('download')} Xuất Excel kết quả</button></div>
+   <p class="small muted" style="margin:0 0 .7rem">Mỗi môn đạt khi: giáo trình đủ giờ · đã làm kiểm tra (tính 1 giờ) · tổng giờ ≥ ${ltN(C.ratio*100)}% giờ tối đa. Đạt khi mọi môn đạt. Học viên chưa có số liệu chi tiết vẫn tính theo % như cũ (100% = đạt). Rê chuột hoặc bấm ô môn để xem lý do. <a class="link" href="#caidat">Bảng môn và kiểm tra quy tắc</a></p>
+   <div class="row mb"><div class="seg" style="flex-wrap:wrap">${seg}</div></div>
+  <div class="table-wrap" style="max-height:68vh"><table><thead><tr><th>#</th><th>Họ và tên</th><th>CCCD</th><th>Khoá</th><th>Kết quả</th>${M.map(m=>`<th class="nowrap" title="${esc(m.name)} · tối thiểu ${ltN(C.ratio*m.max)} giờ">${esc(m.ab||m.name)}</th>`).join('')}<th>Môn chưa đạt</th><th>Cập nhật</th><th></th></tr></thead><tbody>
+  ${rows.slice(0,CR.limit).map(([s,L],i)=>`<tr><td class="muted">${i+1}</td><td class="nowrap"><a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a></td><td class="small">${esc(s.cccd||'')}</td><td class="nowrap small">${esc((course(s.courseId)||{}).name||'')}</td>
+   <td class="nowrap">${ltBadge(L)}${L.det?'':`<div class="row" style="gap:.3rem;margin-top:.3rem;flex-wrap:nowrap"><input type="number" class="input" style="width:76px;height:1.9rem" min="0" max="100" step="1" value="${L.pct}" title="Tiến độ % theo cách cũ (100% = đạt)" onchange="crSetVal('${s.id}','lt',this.value)"><span class="small muted">%</span>${L.ok?'<span class="badge b-ok">Đạt theo %</span>':''}</div>`}</td>
+   ${L.det?L.mons.map(x=>`<td class="nowrap"><span class="badge ${x.ok?'b-ok':'b-bad'}" title="${esc(ltCellTip(x))}" style="cursor:help" onclick="toast(this.title.split('\\n')[0],'${x.ok?'ok':'bad'}')">${ltN(x.tong)}</span></td>`).join(''):M.map(()=>'<td class="muted">—</td>').join('')}
+   <td class="small" style="min-width:120px">${L.det?(L.fail.length?esc(L.fail.map(x=>x.ab).join(', ')):'<span class="muted">—</span>'):'<span class="muted">Chưa có chi tiết</span>'}</td>
+   <td class="nowrap small muted">${s.ltd&&s.ltd.at?fmt(s.ltd.at):''}</td><td><button class="btn btn-sm" onclick="ltEdit('${s.id}')">${ic('edit')} Sửa</button></td></tr>`).join('')||`<tr><td colspan="${M.length+8}"><div class="empty">Không có thí sinh phù hợp bộ lọc.</div></td></tr>`}</tbody></table></div>
+  ${rows.length>CR.limit?`<div class="row mt" style="justify-content:center"><button class="btn" onclick="CR.limit+=200;renderPage()">Hiện thêm · còn ${rows.length-CR.limit}</button></div>`:''}</div>`}
+
+/* ---------- Nhập tay số liệu một học viên ---------- */
+const ltHas=(m,p)=>p==='on'||(p==='gt'&&m.gt>0)||(p==='kt'&&m.kt);
+const LT_PN={gt:'Giáo trình',on:'Ôn luyện',kt:'Kiểm tra'};
+function ltEdit(id){const s=student(id);if(!s){goneMsg();return}const C=ltCfg(),d=s.ltd||{};
+  const cell=(m,p)=>`<td data-l="${LT_PN[p]}">${ltHas(m,p)?`<input class="input" id="lte_${m.k}_${p}" type="number" min="0" step="${p==='kt'?1:0.01}" inputmode="decimal" style="width:76px;height:2rem" value="${d[m.k]&&d[m.k][p]!=null?esc(d[m.k][p]):''}" oninput="ltEditLive()">`:'<span class="muted">—</span>'}</td>`;
+  openModal({title:'Số liệu LT online – '+esc(s.name),wide:true,ok:'Lưu',body:`<p class="small muted" style="margin-top:0">Nhập số giờ giáo trình, ôn luyện và số lần kiểm tra của từng môn (ô trống = 0). Kết quả tự tính theo bảng môn trong Cài đặt.${s.ltd?'':` Học viên này chưa có số liệu chi tiết – đang tính theo tiến độ ${+s.lt||0}%.`}</p>
+   <div class="table-wrap lt-cards"><table><thead><tr><th>Môn</th><th>Giáo trình (giờ)</th><th>Ôn luyện (giờ)</th><th>Kiểm tra (lần)</th><th>Kết quả</th></tr></thead><tbody>
+   ${C.mons.map(m=>`<tr><td class="lt-full" style="min-width:150px"><b>${esc(m.name)}</b><div class="small muted">Tối đa ${ltN(m.max)} · giáo trình ${m.gt>0?ltN(m.gt):'—'} · tối thiểu ${ltN(C.ratio*m.max)} giờ</div></td>${cell(m,'gt')}${cell(m,'on')}${cell(m,'kt')}<td class="small lt-full" id="lte_r_${m.k}" style="min-width:140px"></td></tr>`).join('')}</tbody></table></div>
+   <div class="row mt" style="flex-wrap:wrap"><span id="lte_sum"></span><span class="spacer"></span>${s.ltd?`<button class="btn btn-sm btn-ghost btn-danger" onclick="ltEditClear('${s.id}')">${ic('trash')} Xoá số liệu chi tiết</button>`:''}</div>`,
+   onOk:()=>{const s2=student(id);if(!s2){goneMsg();return}const r=ltEditRead();if(r.err.length){toast('Số không hợp lệ: '+r.err.slice(0,3).join(', '),'warn');return false}
+     if(!s2.ltd&&!r.any)return; /* chưa có chi tiết và không gõ ô nào: chỉ đóng hộp, không tạo số liệu 0 */
+     const{at,...old}=s2.ltd||{};s2.ltd=Object.assign(old,r.d,{at:TODAY});save();renderPage();toast('Đã lưu số liệu LT online của '+s2.name,'ok')}});
+  ltEditLive()}
+function ltEditRead(){const d={},err=[];let any=false;ltCfg().mons.forEach(m=>{const o={gt:0,on:0,kt:0};['gt','on','kt'].forEach(p=>{const e=document.getElementById(`lte_${m.k}_${p}`);if(!e)return;
+    const t=e.value.trim();if(t===''){e.style.borderColor=e.validity&&e.validity.badInput?'var(--bad)':'';if(e.validity&&e.validity.badInput)err.push(`${m.ab||m.name} – ${LT_PN[p]}`);return}
+    any=true;const n=+t;if(!isFinite(n)||n<0||n>LT_MAXV){err.push(`${m.ab||m.name} – ${LT_PN[p]}${n>LT_MAXV?' (số quá lớn)':''}`);e.style.borderColor='var(--bad)';return}e.style.borderColor='';o[p]=n});d[m.k]=o});return{d,err,any}}
+function ltEditLive(){const r=ltEditRead(),L=ltEval(r.d);L.mons.forEach(x=>{const e=document.getElementById('lte_r_'+x.k);if(e)e.innerHTML=`<span class="badge ${x.ok?'b-ok':'b-bad'}">${ltN(x.tong)}/${ltN(x.need)}</span> ${x.ok?'':esc(x.txt)}${x.warn.length?` <span class="badge b-warn" title="Số giờ vô lý – kiểm tra lại">${ic('alert')} ${esc(x.warn.join('; '))}</span>`:''}`});
+  const e=document.getElementById('lte_sum');if(e)e.innerHTML=r.err.length?`<span class="badge b-warn">Có ô nhập sai: ${esc(r.err.join(', '))}</span>`:`${ltBadge(L)} <span class="small">${esc(L.sum)}</span>`}
+function ltEditClear(id){confirmBack('Xoá số liệu LT online chi tiết của học viên này? Học viên sẽ quay về cách tính theo tiến độ % như cũ.',()=>{const s=student(id);if(!s){goneMsg();return}delete s.ltd;save();renderPage();toast('Đã xoá số liệu chi tiết','ok')},'Xoá',()=>ltEdit(id))}
+
+/* ---------- File Excel mẫu (1 dòng / học viên) ---------- */
+function ltHead(C){const H=['CCCD','Họ tên','Ngày sinh'],P=[];
+  C.mons.forEach(m=>{[['gt','Giáo trình (giờ)'],['on','Ôn luyện (giờ)'],['kt','Kiểm tra (lần)']].forEach(([p,l])=>{if(ltHas(m,p)){H.push(`${m.name} – ${l}`);P.push([m.k,p])}})});H.push('Khoá học');return{H,P}}
+const LT_TNR='Times New Roman',LT_BD={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};
+/* items: [{cccd,name,dob,course,d}] → sheet theo đúng mẫu nhập (dòng 1 là tiêu đề cột) */
+function ltTplSheet(items,C){const{H,P}=ltHead(C),ws={},enc=XLSX.utils.encode_cell;
+  const hs={font:{name:LT_TNR,sz:11,bold:true},alignment:{horizontal:'center',vertical:'center',wrapText:true},fill:{patternType:'solid',fgColor:{rgb:'DDEBF7'}},border:LT_BD},cs={font:{name:LT_TNR,sz:11},alignment:{vertical:'center'},border:LT_BD},ns={...cs,alignment:{horizontal:'center',vertical:'center'}},ts={...ns,numFmt:'@'};
+  H.forEach((h,j)=>ws[enc({r:0,c:j})]={t:'s',v:h,s:hs});
+  items.forEach((it,i)=>{const R=i+1,d=it.d||{};[it.cccd||'',it.name||'',it.dob?fmt(it.dob):''].forEach((v,j)=>ws[enc({r:R,c:j})]={t:'s',v:String(v),s:cs});
+    P.forEach(([k,p],j)=>{const v=d[k]&&d[k][p],has=v!=null&&v!=='';
+      /* cột Kiểm tra định dạng chữ (@): gõ "1/1" Excel không tự đổi thành ngày */
+      ws[enc({r:R,c:3+j})]=p==='kt'?{t:'s',v:has?String(+v):'',z:'@',s:ts}:has?{t:'n',v:+v,s:ns}:{t:'s',v:'',s:ns}});ws[enc({r:R,c:H.length-1})]={t:'s',v:it.course||'',s:cs}});
+  /* file trống: kẻ sẵn 100 dòng (giữ định dạng chữ cho cột Kiểm tra) */
+  const nR=items.length||100;if(!items.length)for(let R=1;R<=nR;R++)H.forEach((h,j)=>{const kt=j>=3&&j<H.length-1&&P[j-3][1]==='kt';ws[enc({r:R,c:j})]=kt?{t:'s',v:'',z:'@',s:ts}:{t:'s',v:'',s:j>=3&&j<H.length-1?ns:cs}});
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:nR,c:H.length-1}});
+  ws['!cols']=H.map((h,j)=>({wch:j===0?15:j===1?26:j===2?12:j===H.length-1?18:14}));ws['!rows']=[{hpt:66}];return ws}
+function ltTplAsk(){buildCX();const L=filteredCandidates();
+  openModal({title:'Tải file mẫu LT online',body:`<p style="margin-top:0">File Excel 1 dòng / học viên: CCCD, Họ tên, Ngày sinh, rồi mỗi môn 3 cột Giáo trình (giờ), Ôn luyện (giờ), Kiểm tra (lần) – môn Mô phỏng chỉ có cột Ôn luyện.</p><p class="small muted">Điền sẵn: lấy ${L.length} học viên theo khoá / bộ lọc đang chọn, kèm số liệu đã có. Điền xong bấm <b>Nhập Excel</b> để đưa vào phần mềm. Dòng để trống hết số liệu sẽ được bỏ qua.</p>`,
+   footer:`<div class="modal-f"><button class="btn" onclick="closeModal()">Huỷ</button><button class="btn" onclick="closeModal();ltTpl(false)">File trống</button><button class="btn btn-primary" onclick="closeModal();ltTpl(true)" ${L.length?'':'disabled'}>Điền sẵn ${L.length} học viên</button></div>`})}
+function ltTpl(fill){if(typeof XLSX==='undefined'){toast('Chưa tải được thư viện Excel (cần Internet).','bad');return}buildCX();const C=ltCfg();
+  const items=fill?filteredCandidates().map(s=>({cccd:s.cccd,name:s.name,dob:s.dob,course:(course(s.courseId)||{}).name||'',d:s.ltd})):[];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ltTplSheet(items,C),'LT online');
+  return offerFile(`Mau_LT_online${fill?'_'+items.length+'HV':''}_${TODAY}.xlsx`,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true})]))}
+
+/* ---------- Nhập file: nhận cột theo tên (bỏ dấu). Khi có file thật của hệ thống học trực tuyến: thêm bí danh vào LT_PART_AL / LT_MON_AL / LT_ID_SPEC ---------- */
+const LT_PART_AL={kt:['kiem tra','lan kiem tra','bai kiem tra'],gt:['giao trinh','xem giao trinh','bai giang'],on:['on luyen','on tap']};
+const LT_MON_AL={DAO_DUC:['dao duc'],KY_THUAT:['ky thuat'],CAU_TAO:['cau tao'],PL1:['pl1','pl 1','phap luat 1'],PL2:['pl2','pl 2','phap luat 2','bien bao'],PL3:['pl3','pl 3','phap luat 3','xu ly tinh huong'],MO_PHONG:['mo phong']};
+const LT_ID_SPEC={cccd:['so cccd','cccd','can cuoc','cmnd','so dinh danh'],name:ST_SPEC.name,dob:ST_SPEC.dob,course:['khoa hoc']};
+function ltMonAl(m){return [m.name,m.ab,String(m.k).replace(/_/g,' '),...(LT_MON_AL[m.k]||[]),...(m.al||[])].map(norm).filter(Boolean)}
+/* trả về {id:{cccd,name,dob,course} (chỉ số cột), col:{<mã môn>:{gt,on,kt}} (chỉ số cột), n: số cột số liệu nhận được} */
+function ltCols(header,C){const id=mapCols(header,LT_ID_SPEC),col={},AL=C.mons.map(m=>[m,ltMonAl(m)]),idj=Object.values(id);let n=0;
+  header.forEach((h,j)=>{h=norm(h);if(!h||idj.includes(j)||/\bdiem\b/.test(h))return;
+    let best=null,bl=0;AL.forEach(([m,al])=>al.forEach(a=>{if(a.length>bl&&h.includes(a)){best=m;bl=a.length}}));if(!best)return;
+    const p=Object.keys(LT_PART_AL).find(p=>LT_PART_AL[p].some(a=>h.includes(a)))||(!best.gt&&!best.kt?'on':null);if(!p)return;
+    const o=col[best.k]=col[best.k]||{};if(o[p]==null){o[p]=j;n++}});
+  return{id,col,n}}
+/* ô số: trống → null; "1/1" → 1; chữ hoặc số âm → lỗi */
+function ltVal(v){if(v==null||v==='')return{v:null};
+  if(v instanceof Date)return{bad:1,msg:'Excel đã đổi ô thành ngày – hãy gõ 1'};
+  if(typeof v==='number')return v<0||!isFinite(v)?{bad:1}:v>LT_MAXV?{bad:1,msg:'số quá lớn'}:{v};
+  const t=String(v).trim().replace(/\s+/g,'').replace(',','.');if(t==='')return{v:null};const m=t.match(/^(\d+(?:\.\d+)?)(?:\/\d+(?:\.\d+)?)?$/);
+  return !m?{bad:1}:+m[1]>LT_MAXV?{bad:1,msg:'số quá lớn'}:{v:+m[1]}}
+/* hiện giá trị ô cho người dùng: số gọn (không ra 1.61e+25), ngày → dd/mm */
+const ltCellTxt=v=>v instanceof Date?fmt(toISO(v)):typeof v==='number'?(Math.abs(v)>=1e6?'trên 1.000.000':String(r2h(v))):String(v).slice(0,20);
+function ltImport(){pickFile((rows,fname)=>ltImportRows(rows,fname))}
+function ltImportRows(rows,fname){const C=ltCfg(),hi=findHeader(rows);if(hi<0){toast('Không thấy dòng tiêu đề (cần cột "Họ tên")','bad');return}
+  const Hn=rows[hi].map(norm);
+  if(Hn.some(h=>h==='ket qua'||h==='mon chua dat')){toast('Đây là file kết quả, không phải file mẫu nhập – hãy tải File mẫu','bad');return}
+  const K=ltCols(rows[hi],C);
+  if(K.n&&rows.slice(hi+1,hi+30).some(r=>Object.values(K.col).some(o=>Object.values(o).some(j=>/^(dat|chua dat|khong dat)\b/.test(norm(r[j]||'')))))){toast('Đây là file kết quả, không phải file mẫu nhập – hãy tải File mẫu','bad');return}
+  if(!K.n){toast('Không nhận ra cột số liệu môn nào (cần tên môn kèm "Giáo trình", "Ôn luyện", "Kiểm tra")','bad');return}
+  const g=(r,k)=>K.id[k]!=null?r[K.id[k]]:'',P={ok:[],none:[],amb:[],bad:[],empty:0,file:fname,C,K};
+  const cByName=new Map(S.courses.map(c=>[norm(c.name),c.id]));
+  rows.slice(hi+1).forEach((r,i)=>{const line=hi+2+i,name=String(g(r,'name')||'').trim(),cccd=normCccd(g(r,'cccd')),dob=parseDate(g(r,'dob'));if(!name&&!cccd)return;
+    const d={},bad=[];let any=false;
+    Object.entries(K.col).forEach(([k,o])=>{const m=C.mons.find(x=>x.k===k),x={};Object.entries(o).forEach(([p,j])=>{const v=ltVal(r[j]);if(v.bad)bad.push(`${m.ab||m.name} – ${LT_PN[p]}: "${ltCellTxt(r[j])}"${v.msg?' – '+v.msg:''}`);else if(v.v!=null){x[p]=v.v;any=true}});d[k]=x});
+    const row={line,name,cccd,dob,d};
+    if(bad.length){P.bad.push(Object.assign(row,{bad}));return}if(!any){P.empty++;return}
+    const q={cccd,name,dob,courseId:cByName.get(norm(g(r,'course')))||''},f=findStudent(q);
+    if(f.s)P.ok.push(Object.assign(row,{s:f.s}));else if(f.amb&&f.amb.length)P.amb.push(Object.assign(row,{q,amb:f.amb}));else P.none.push(row)});
+  ltPreview(P)}
+/* ghép số liệu file vào s.ltd: môn / mục không có cột trong file thì giữ số cũ */
+function ltMerge(s,d){const{at,...old}=s.ltd||{},o=Object.assign({},old);Object.entries(d).forEach(([k,x])=>{const p=old[k]||{};o[k]={gt:x.gt!=null?x.gt:+p.gt||0,on:x.on!=null?x.on:+p.on||0,kt:x.kt!=null?x.kt:+p.kt||0}});o.at=TODAY;return o}
+function ltPreview(P){window._ltP=P;const dup=P.ok.length-new Set(P.ok.map(x=>x.s.id)).size,AMB=P.amb.slice(0,30),nMon=Object.keys(P.K.col).length;
+  const miss=P.C.mons.filter(m=>!P.K.col[m.k]).map(m=>m.ab||m.name);
+  const newN=P.ok.filter(x=>!x.s.ltd).length;
+  const res=x=>{const L=ltEval(ltMerge(x.s,x.d)),W=ltWarns(L);return `${ltBadge(L)} <span class="small">${esc(L.fail.map(y=>y.ab).join(', '))}</span>${W.length?` <span class="badge b-warn" title="${esc(W.join(' · '))}">${ic('alert')} Số giờ vô lý: ${esc(W.join('; '))}</span>`:''}`};
+  const nW=P.ok.filter(x=>ltWarns(ltEval(ltMerge(x.s,x.d))).length).length;
+  const tb=(h,b)=>`<div class="table-wrap mb" style="max-height:260px"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`;
+  openModal({title:'Nhập số liệu LT online',wide:true,ok:`Nhập dữ liệu`,body:`<p class="small muted" style="margin-top:0">File <b>${esc(P.file)}</b> · nhận được ${P.K.n} cột số liệu của ${nMon}/${P.C.mons.length} môn theo tên cột${miss.length?`. <b>File thiếu cột các môn: ${esc(miss.join(', '))}</b> – học viên đã có số liệu thì giữ số cũ${newN?`, ${newN} học viên chưa có số liệu thì các môn này sẽ tính 0 giờ`:''}`:''}. Ghép học viên theo CCCD, rồi họ tên + ngày sinh; trùng nhiều người thì không tự ghép.</p>
+   <div class="row mb" style="flex-wrap:wrap;gap:.4rem"><span class="badge b-ok">Ghép được ${P.ok.length}</span><span class="badge b-bad">Không khớp ${P.none.length}</span><span class="badge b-warn">Cần xác nhận ${P.amb.length}</span><span class="badge b-bad">Nhập nhầm ${P.bad.length}</span>${nW?`<span class="badge b-warn">Số giờ vô lý ${nW} (vẫn nhập, nên kiểm tra)</span>`:''}${P.empty?`<span class="badge">Dòng chưa điền số ${P.empty} (bỏ qua)</span>`:''}${dup?`<span class="badge b-warn">${dup} dòng trùng người (lấy dòng sau)</span>`:''}</div>
+   ${P.ok.length?`<h4 style="margin:.4rem 0">Ghép được – sẽ cập nhật</h4>`+tb(['Dòng','Họ tên trong file','Học viên','Kết quả sau khi nhập'],P.ok.slice(0,300).map(x=>`<tr><td class="muted">${x.line}</td><td>${esc(x.name)}</td><td class="small">${esc(stuLabel(x.s))}${x.s.ltd?' <span class="badge b-info">ghi đè số cũ</span>':''}</td><td class="nowrap">${res(x)}</td></tr>`).join('')):''}
+   ${P.amb.length?`<h4 style="margin:.4rem 0">Cần xác nhận – trùng tên, chưa ghép (chọn tay nếu chắc chắn)</h4>`+tb(['Dòng','Trong file','Chọn học viên'],AMB.map((x,i)=>`<tr><td class="muted">${x.line}</td><td class="small">${esc(x.name)}${x.dob?' · '+fmt(x.dob):''}${x.cccd?' · CCCD '+esc(x.cccd):''}</td><td><select class="input" id="ltp_${i}" style="min-width:220px"><option value="">— Chưa ghép —</option>${x.amb.map(a=>`<option value="${esc(a.id)}">${esc(stuLabel(a))}</option>`).join('')}</select></td></tr>`).join('')+(P.amb.length>AMB.length?`<tr><td colspan="3" class="small muted">… còn ${P.amb.length-AMB.length} dòng – sửa CCCD / ngày sinh trong file rồi nhập lại</td></tr>`:'')):''}
+   ${P.none.length?`<h4 style="margin:.4rem 0">Không khớp học viên nào</h4>`+tb(['Dòng','Họ tên','CCCD','Ngày sinh'],P.none.slice(0,300).map(x=>`<tr><td class="muted">${x.line}</td><td>${esc(x.name)}</td><td class="small">${esc(x.cccd)}</td><td class="nowrap">${x.dob?fmt(x.dob):''}</td></tr>`).join('')):''}
+   ${P.bad.length?`<h4 style="margin:.4rem 0">Nhập nhầm (số âm, chữ, số quá lớn, ô bị đổi thành ngày) – không nhập dòng này</h4>`+tb(['Dòng','Họ tên','Ô sai'],P.bad.slice(0,300).map(x=>`<tr><td class="muted">${x.line}</td><td>${esc(x.name)}</td><td class="small">${esc(x.bad.join('; '))}</td></tr>`).join('')):''}`,
+   onOk:()=>{const P=window._ltP;if(!P)return;const pick=AMB.map((x,i)=>{const v=$v('ltp_'+i);return v?{...x,s:student(v)}:null}).filter(x=>x&&x.s);
+     let n=0;const done=new Set();[...P.ok,...pick].forEach(x=>{const s=student(x.s.id);if(!s)return;s.ltd=ltMerge(s,x.d);done.add(s.id)});n=done.size;
+     if(!n){toast('Không có học viên nào được cập nhật','warn');return}save();renderPage();toast(`Đã nhập số liệu LT online cho ${n} học viên`,'ok')}})}
+
+/* ---------- Xuất Excel kết quả (onl.md mục 8): 1 dòng / học viên, xanh = ĐẠT, đỏ = KHÔNG ĐẠT ---------- */
+function ltExport(){if(typeof XLSX==='undefined'){toast('Chưa tải được thư viện Excel (cần Internet).','bad');return}buildCX();const C=ltCfg();
+  const R=filteredCandidates().map(s=>[s,ltOf(s)]).filter(([,L])=>ltFilt(L));if(!R.length){toast('Không có học viên nào để xuất','warn');return}
+  const H=['Mã (CCCD)','Họ tên','KẾT QUẢ',...C.mons.map(m=>m.name),'Môn chưa đạt','Khoá'],ws={},enc=XLSX.utils.encode_cell;
+  const st=(b,fill,h)=>({font:{name:LT_TNR,sz:11,bold:!!b},alignment:{horizontal:h||'left',vertical:'center',wrapText:true},border:LT_BD,...(fill?{fill:{patternType:'solid',fgColor:{rgb:fill}}}:{})});
+  ws[enc({r:0,c:0})]={t:'s',v:`KẾT QUẢ XÉT LÝ THUYẾT TRỰC TUYẾN – xuất ngày ${fmt(TODAY)}`,s:{font:{name:LT_TNR,sz:14,bold:true}}};
+  ws[enc({r:1,c:0})]={t:'s',v:`Mỗi môn: giáo trình đủ giờ, đã làm kiểm tra, tổng giờ ≥ ${ltN(C.ratio*100)}% giờ tối đa (sai số 0,01 giờ). Xanh = ĐẠT, đỏ = KHÔNG ĐẠT, vàng = chưa có số liệu chi tiết (tính theo %).`,s:{font:{name:LT_TNR,sz:10,italic:true}}};
+  H.forEach((h,j)=>ws[enc({r:3,c:j})]={t:'s',v:h,s:st(1,'D9D9D9','center')});
+  R.forEach(([s,L],i)=>{const r=4+i,fill=L.det?(L.ok?'C6EFCE':'FFC7CE'):'FFEB9C',put=(c,v,b,h)=>ws[enc({r,c})]={t:'s',v:String(v??''),s:st(b,fill,h)};
+    put(0,s.cccd||'');put(1,s.name);put(2,L.det?(L.ok?'ĐẠT':'KHÔNG ĐẠT'):`CHƯA CÓ CHI TIẾT (${L.pct}%${L.ok?' – đạt theo %':''})`,1,'center');
+    C.mons.forEach((m,j)=>put(3+j,L.det?L.mons[j].txt:''));put(3+C.mons.length,L.det?L.fail.map(x=>x.ab).join(', '):'Chưa có chi tiết');put(4+C.mons.length,(course(s.courseId)||{}).name||'')});
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:3+R.length,c:H.length-1}});ws['!cols']=H.map((h,j)=>({wch:j===0?15:j===1?24:j===2?16:j===H.length-1?16:j===H.length-2?22:26}));ws['!rows']=[{hpt:22},{},{},{hpt:36}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ket qua LT online');
+  return offerFile(`KetQua_LT_online_${TODAY}.xlsx`,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true})]))}
+
+/* ---------- Bảng môn trong Cài đặt (dùng chung, lưu ở app/config cùng định mức) ---------- */
+function ltCfgCard(){const C=ltCfg(),def=ltIsDef(),num=(i,k,v)=>`<input class="input" type="number" min="0" step="0.5" style="width:84px;height:2rem" value="${esc(v)}" onchange="ltCfgSet(${i},'${k}',this.value)">`;
+  return `<div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Môn lý thuyết trực tuyến</h3><span class="sub">Điều kiện duyệt LT online theo từng môn – dùng chung cho mọi người</span><span class="spacer"></span>${def?'<span class="badge b-ok">Bảng mặc định</span>':'<span class="badge b-warn">Đã sửa khác mặc định</span>'}
+   <button class="btn" onclick="ltMonAdd()">${ic('plus')} Thêm môn</button><button class="btn" onclick="ltCfgReset()" ${def?'disabled':''}>${ic('refresh')} Đặt lại mặc định</button></div>
+   <div class="set-row"><div class="lab"><b>Tỷ lệ tối thiểu</b><span>Tổng giờ mỗi môn (giáo trình + ôn luyện + 1 giờ kiểm tra) phải ≥ tỷ lệ × giờ tối đa của môn</span></div><div class="row" style="flex-wrap:nowrap"><input class="input" type="number" min="1" max="100" step="1" style="width:84px;height:2rem" value="${esc(ltN(C.ratio*100))}" onchange="ltCfgSet(-1,'ratio',this.value)"><span>%</span></div></div>
+   <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Tên môn</th><th>Tên ngắn</th><th>Tối đa (giờ)</th><th>Giáo trình (giờ)</th><th>Có kiểm tra</th><th>Tối thiểu</th><th></th></tr></thead><tbody>
+   ${C.mons.map((m,i)=>`<tr><td class="small muted nowrap">${esc(m.k)}</td><td><input class="input" style="min-width:210px;height:2rem" value="${esc(m.name)}" onchange="ltCfgSet(${i},'name',this.value)"></td><td><input class="input" style="width:110px;height:2rem" value="${esc(m.ab||'')}" onchange="ltCfgSet(${i},'ab',this.value)"></td>
+    <td>${num(i,'max',m.max)}</td><td>${num(i,'gt',m.gt)}</td><td><input type="checkbox" ${m.kt?'checked':''} onchange="ltCfgSet(${i},'kt',this.checked)" aria-label="Có kiểm tra"></td><td class="nowrap">${esc(ltN(C.ratio*m.max))} giờ</td>
+    <td><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá môn" onclick="ltMonDel(${i})">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>
+   <p class="small muted" style="margin:.6rem 0 0">Giáo trình = 0: môn không xét giáo trình (VD Mô phỏng chỉ có ôn luyện). Bỏ tích "Có kiểm tra": môn không xét kiểm tra. Ôn luyện không có ngưỡng riêng. So sánh có sai số 0,01 giờ. Đổi bảng môn thì kết quả của mọi học viên đã có số liệu chi tiết được tính lại ngay.</p></div>`}
+function ltCfgSet(i,k,v){const C=JSON.parse(JSON.stringify(ltCfg())),bad=msg=>{toast(msg,'warn');renderPage()};
+  if(k==='ratio'){const n=+v;if(!(n>0&&n<=100))return bad('Tỷ lệ phải từ 1 đến 100%');C.ratio=Math.round(n*100)/10000}
+  else{const m=C.mons[i];if(!m)return renderPage();
+    if(k==='name'||k==='ab'){v=String(v).trim();if(k==='name'&&!v)return bad('Tên môn không được để trống');m[k]=v}
+    else if(k==='kt')m.kt=!!v;
+    else{const n=+v;if(String(v).trim()===''||!isFinite(n)||n<0)return bad('Số giờ không hợp lệ');if(k==='max'&&n<=0)return bad('Giờ tối đa phải lớn hơn 0');m[k]=n}
+    if(m.gt>m.max)return bad('Giờ giáo trình không được lớn hơn giờ tối đa')}
+  ltCfgPut(C)}
+function ltCfgPut(C,msg){S.settings.ltCfg=JSON.stringify(C)===JSON.stringify(LT_DEF)?null:C;save();renderPage();toast(msg||'Đã lưu bảng môn LT online','ok')}
+function ltMonAdd(){const C=JSON.parse(JSON.stringify(ltCfg())),n=C.mons.length+1;let k;do k='MON_'+uid().toUpperCase();while(C.mons.some(m=>m.k===k)); /* mã không lặp lại: môn đã xoá không "sống lại" số liệu cũ */
+  C.mons.push({k,name:'Môn mới '+n,ab:'Môn mới '+n,max:10,gt:0,kt:true});ltCfgPut(C,'Đã thêm môn – hãy sửa tên và số giờ')}
+function ltMonDel(i){const C=JSON.parse(JSON.stringify(ltCfg())),m=C.mons[i];if(!m)return;if(C.mons.length<=1){toast('Phải còn ít nhất 1 môn','warn');return}
+  confirmBox(`Xoá môn <b>${esc(m.name)}</b> khỏi điều kiện LT online? Số liệu đã nhập của môn này vẫn giữ trên học viên nhưng không còn được xét.${sharedWarn()}`,()=>{C.mons.splice(i,1);ltCfgPut(C,'Đã xoá môn '+m.name)})}
+function ltCfgReset(){confirmBox('Đặt lại bảng môn LT online về mặc định (7 môn, tỷ lệ 70%)?'+sharedWarn(),()=>ltCfgPut(LT_DEF,'Đã đặt lại bảng môn mặc định'),'Đặt lại')}
+
+/* ---------- Kiểm tra quy tắc: các ca thử có sẵn ----------
+   Kết quả mong đợi viết sẵn theo bảng MẶC ĐỊNH; phần mềm tính theo bảng đang dùng (sửa bảng môn → tính lại ngay).
+   ex: các môn phải trượt và mục thiếu (gt = giáo trình, kt = kiểm tra, tong = tổng dưới ngưỡng). */
+const LT_CASES=(()=>{const D=LT_DEF.mons,full=(k,t)=>{const m=D.find(x=>x.k===k);return{gt:m.gt,on:r2h(t-m.gt-(m.kt?1:0)),kt:m.kt?1:0}};
+  const B=o=>Object.assign({DAO_DUC:full('DAO_DUC',17),KY_THUAT:full('KY_THUAT',16),CAU_TAO:full('CAU_TAO',16.5),PL1:full('PL1',19),PL2:full('PL2',30),PL3:full('PL3',19),MO_PHONG:{gt:0,on:3.5,kt:0}},o);
+  return[
+  {n:'1. Ngô Hoàng An (ví dụ thật trên hệ thống)',d:{DAO_DUC:{gt:16,on:0.5,kt:1},KY_THUAT:full('KY_THUAT',15.37),CAU_TAO:full('CAU_TAO',16.6),PL1:full('PL1',18.76),PL2:full('PL2',28.51),PL3:full('PL3',17.5),MO_PHONG:{gt:0,on:4,kt:0}},ok:true,ex:{},why:'Tất cả các môn đạt (PL3 17.5 đúng bằng ngưỡng)'},
+  {n:'2. Nguyễn Trần Nhật Lam (ví dụ thật trên hệ thống)',d:{DAO_DUC:{gt:0.71,on:0,kt:0},KY_THUAT:full('KY_THUAT',15.76),CAU_TAO:{gt:0,on:0,kt:0},PL1:{gt:10,on:6.68,kt:1},PL2:full('PL2',28.03),PL3:full('PL3',17.73),MO_PHONG:{gt:0,on:0.03,kt:0}},ok:false,ex:{DAO_DUC:['gt','kt','tong'],CAU_TAO:['gt','kt','tong'],MO_PHONG:['tong']},why:'Đạo đức, Cấu tạo (thiếu giáo trình, chưa kiểm tra, tổng thiếu); Mô phỏng 0.03/2.8'},
+  {n:'3. Đúng bằng ngưỡng: PL3 = 17.5',d:B({PL3:full('PL3',17.5)}),ok:true,ex:{},why:'PL3 17.5 = ngưỡng 17.5 → đạt (so sánh ≥)'},
+  {n:'4. Thiếu 0.02 giờ: PL3 = 17.48',d:B({PL3:full('PL3',17.48)}),ok:false,ex:{PL3:['tong']},why:'PL3 tổng 17.48/17.5 – thiếu 0.02 (lớn hơn sai số 0.01)'},
+  {n:'5. Lệch do làm tròn: PL3 = 17.495',d:B({PL3:{gt:2,on:14.495,kt:1}}),ok:true,ex:{},why:'PL3 thiếu 0.005 – nằm trong sai số 0.01 → đạt'},
+  {n:'6. Tổng đủ nhưng giáo trình thiếu 1 giờ (Kỹ thuật)',d:B({KY_THUAT:{gt:12,on:3,kt:1}}),ok:false,ex:{KY_THUAT:['gt']},why:'Kỹ thuật: giáo trình 12/13 (tổng 16 ≥ 14 vẫn trượt)'},
+  {n:'7. Giáo trình đủ, tổng đủ, chưa làm kiểm tra (PL2)',d:B({PL2:{gt:12,on:17,kt:0}}),ok:false,ex:{PL2:['kt']},why:'PL2: chưa làm kiểm tra (tổng 29 ≥ 28)'},
+  {n:'8a. Mô phỏng 2.8',d:B({MO_PHONG:{gt:0,on:2.8,kt:0}}),ok:true,ex:{},why:'Mô phỏng 2.8 = ngưỡng → đạt'},
+  {n:'8b. Mô phỏng 2.79 (nằm trong sai số)',d:B({MO_PHONG:{gt:0,on:2.79,kt:0}}),ok:true,ex:{},why:'2.79 chỉ thiếu 0.01 = đúng sai số cho phép → đạt. Vì vậy ca trượt dùng 2.78'},
+  {n:'8c. Mô phỏng 2.78',d:B({MO_PHONG:{gt:0,on:2.78,kt:0}}),ok:false,ex:{MO_PHONG:['tong']},why:'Mô phỏng 2.78/2.8 – thiếu 0.02'},
+  {n:'9. Ôn luyện = 0 nhưng giáo trình + kiểm tra đủ',d:B({DAO_DUC:{gt:16,on:0,kt:1},CAU_TAO:{gt:15,on:0,kt:1}}),ok:true,ex:{},why:'Đạo đức 17 ≥ 14, Cấu tạo 16 ≥ 12.6 → đạt'},
+  {n:'10. Thiếu nhiều môn cùng lúc',d:B({DAO_DUC:{gt:10,on:2,kt:1},PL1:{gt:10,on:5,kt:0},PL2:{gt:12,on:14,kt:1},MO_PHONG:{gt:0,on:1,kt:0}}),ok:false,ex:{DAO_DUC:['gt','tong'],PL1:['kt','tong'],PL2:['tong'],MO_PHONG:['tong']},why:'Đạo đức (giáo trình, tổng); PL1 (kiểm tra, tổng); PL2 (tổng 27/28); Mô phỏng (1/2.8)'},
+  {n:'11a. Chưa có chi tiết, tiến độ 100%',lt:100,ok:true,why:'Cách cũ: 100% = đạt'},
+  {n:'11b. Chưa có chi tiết, tiến độ 80%',lt:80,ok:false,why:'Cách cũ: 80% < 100% → chưa đạt'}]})();
+const LT_LACK={gt:'giáo trình',kt:'kiểm tra',tong:'tổng'};
+function ltCaseRun(c){const L=c.d?ltEval(c.d,ltCfg()):ltOf({lt:c.lt});let right=L.ok===c.ok&&L.det===!!c.d;
+  if(right&&c.d){const got={},want={};L.fail.forEach(x=>got[x.k]=x.lack.join(','));Object.entries(c.ex||{}).forEach(([k,v])=>want[k]=v.join(','));right=JSON.stringify(Object.entries(got).sort())===JSON.stringify(Object.entries(want).sort())}
+  return{L,right}}
+function ltCasesCard(){const RS=LT_CASES.map(c=>[c,ltCaseRun(c)]),nR=RS.filter(([,r])=>r.right).length;
+  const figs=d=>{const L=ltEval(d,LT_DEF);return `<details><summary class="small" style="cursor:pointer">${L.mons.map(x=>`${esc(x.ab)} ${ltN(x.tong)}`).join(' · ')}</summary>
+    <table class="small" style="margin-top:.3rem"><thead><tr><th>Môn</th><th>GT</th><th>Ôn</th><th>KT</th><th>Tổng</th></tr></thead><tbody>${L.mons.map(x=>`<tr><td>${esc(x.ab)}</td><td>${ltN(x.gt)}</td><td>${ltN(x.on)}</td><td>${ltN(x.kt)}</td><td>${ltN(x.tong)}</td></tr>`).join('')}</tbody></table></details>`};
+  const exTxt=c=>c.d?Object.entries(c.ex||{}).map(([k,v])=>`${esc((LT_DEF.mons.find(m=>m.k===k)||{}).ab||k)}: ${v.map(p=>LT_LACK[p]).join(', ')}`).join(' · '):'';
+  return `<div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Kiểm tra quy tắc LT online</h3><span class="badge ${nR===RS.length?'b-ok':'b-bad'}">${nR}/${RS.length} ca đúng</span><span class="sub">Các ca thử có sẵn: so kết quả mong đợi với kết quả phần mềm tính theo bảng môn đang dùng</span><span class="spacer"></span><button class="btn" onclick="ltCasesXlsx()">${ic('download')} Tải file Excel các ca thử</button></div>
+   ${ltIsDef()?'':`<div class="alert-row"><span style="color:var(--warn)">${ic('alert')}</span><span><b>Bảng môn đang khác mặc định – kết quả mong đợi tính theo bảng mặc định.</b> Ca thử có thể báo Sai vì bảng đã sửa, không phải lỗi phần mềm.</span></div>`}
+   <div class="table-wrap lt-cards"><table><thead><tr><th>Ca thử</th><th style="min-width:220px">Số liệu 7 môn (tổng giờ – bấm để xem chi tiết)</th><th style="min-width:200px">Kết quả mong đợi</th><th style="min-width:220px">Phần mềm tính</th><th>Đúng / Sai</th></tr></thead><tbody>
+   ${RS.map(([c,{L,right}])=>`<tr><td class="lt-wide"><b>${esc(c.n)}</b></td><td class="lt-full" data-l="Số liệu (tổng giờ)">${c.d?figs(c.d):`<span class="small">Chưa có chi tiết · tiến độ ${c.lt}%</span>`}</td>
+    <td class="lt-full" data-l="Kết quả mong đợi">${c.ok?'<span class="badge b-ok">ĐẠT</span>':'<span class="badge b-bad">KHÔNG ĐẠT</span>'}<div class="small" style="margin-top:.25rem">${esc(c.why)}</div>${exTxt(c)?`<div class="small muted">${exTxt(c)}</div>`:''}</td>
+    <td class="lt-full" data-l="Phần mềm tính">${L.det?(L.ok?'<span class="badge b-ok">ĐẠT</span>':'<span class="badge b-bad">KHÔNG ĐẠT</span>'):(L.ok?'<span class="badge b-ok">ĐẠT (theo %)</span>':'<span class="badge b-bad">CHƯA ĐẠT (theo %)</span>')}<div class="small" style="margin-top:.25rem">${L.det?(L.fail.length?L.fail.map(x=>`<b>${esc(x.ab)}</b>: ${esc(x.txt)}`).join('<br>'):'Tất cả các môn đạt'):'Chưa có chi tiết'}</div></td>
+    <td class="nowrap" style="order:-1;grid-column:3;grid-row:1;text-align:right">${right?`<span class="badge b-ok">${ic('check')} Đúng</span>`:`<span class="badge b-bad">${ic('x')} Sai</span>`}</td></tr>`).join('')}</tbody></table></div></div>`}
+function ltCasesXlsx(){if(typeof XLSX==='undefined'){toast('Chưa tải được thư viện Excel (cần Internet).','bad');return}
+  const L=LT_CASES.filter(c=>c.d),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ltTplSheet(L.map(c=>({cccd:'',name:'Ca '+c.n,dob:'',course:'',d:c.d})),LT_DEF),'LT online');
+  const ws=XLSX.utils.aoa_to_sheet([['Ca thử','Kết quả mong đợi','Lý do chính'],...L.map(c=>['Ca '+c.n,c.ok?'ĐẠT':'KHÔNG ĐẠT',c.why])]);ws['!cols']=[{wch:48},{wch:14},{wch:80}];XLSX.utils.book_append_sheet(wb,ws,'Ket qua mong doi');
+  return offerFile('CaThu_LT_online.xlsx',new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true})]))}
 
 /* ===================== DUYỆT CABIN =====================
    Nhập file "Báo cáo kết quả đào tạo lái xe trên cabin" của 2 hệ thống:
@@ -3029,6 +3270,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [27,'2026-12-08','Lý thuyết trực tuyến xét theo từng môn: giáo trình đủ giờ, đã làm kiểm tra, tổng giờ môn ≥ 70% (sai số 0,01 giờ); tab Lý thuyết trực tuyến hiện kết quả ĐẠT / KHÔNG ĐẠT, ô màu từng môn kèm lý do, môn chưa đạt; tải file Excel mẫu (điền sẵn học viên theo bộ lọc), nhập Excel (ghép theo CCCD, họ tên + ngày sinh, xem trước), sửa tay số liệu 7 môn, xuất Excel kết quả tô xanh/đỏ. Cài đặt: sửa bảng môn (tên, giờ tối đa, giáo trình, kiểm tra, tỷ lệ), thêm/xoá môn, đặt lại mặc định; trang Kiểm tra quy tắc với 14 ca thử và file Excel ca thử. Học viên chưa có số liệu chi tiết vẫn tính theo % như cũ'],
  [26,'2026-12-07','Kỳ sát hạch theo quy định cũ (trước 01/07/2026): ô đánh dấu "Kỳ theo quy định cũ" trong form kỳ và hộp nhập file (tự tích khi file có cột Mô phỏng hoặc ngày trước 01/07/2026); kết quả lấy nguyên cột "Kết quả sát hạch" trong file; thêm cột Mô phỏng (điểm + kết quả) giữa Lý thuyết và Hình, xuất Excel đủ 20 cột như file; thẻ mẫu in mo_phong. Tự sửa kết quả và bước học viên các kỳ cũ đã nhập (trước đây người rớt mô phỏng bị tính là đạt)'],
  ['25.7','2026-12-07','Thiết kế lại danh sách thả xuống: khung bo tròn theo màu giao diện, mục đang chọn tô màu kèm dấu ✓, rê chuột sáng mục, mũi tên xoay khi mở, hiệu ứng mở mượt; giao diện kính có khung kính mờ (Chrome/Edge/Cốc Cốc mới; trình duyệt cũ vẫn dùng danh sách gốc)'],
  ['25.6','2026-12-07','Danh sách thả xuống (Tất cả bước, Tất cả hạng, chọn khoá…) khi mở ra luôn có nền đặc và chữ rõ ở mọi giao diện'],
@@ -3102,6 +3344,8 @@ function pgSettings(){
    <div class="set-row"><div class="lab"><b>Dữ liệu mẫu</b><span>Xoá hết và tạo lại dữ liệu demo</span></div><button class="btn btn-danger" onclick="resetSample()">${ic('refresh')} Tạo lại</button></div>
    <div class="set-row"><div class="lab"><b>Xoá trắng</b><span>Bắt đầu nhập dữ liệu thật</span></div><button class="btn btn-danger" onclick="wipeData()">${ic('trash')} Xoá dữ liệu</button></div>
   </div>
+  ${ltCfgCard()}
+  ${ltCasesCard()}
   <div class="card mb"><div class="card-h"><h3>Mã đơn vị hành chính</h3><span class="sub">34 tỉnh/thành · ${dvhcMap().size.toLocaleString('vi')} phường/xã (sau sắp xếp 01/07/2025)</span><span class="spacer"></span><button class="btn" onclick="dvhcLookup()">${ic('search')} Tra cứu mã</button></div><p class="small muted" style="margin:0">Khi nhập Báo cáo 1 (XML), phần mềm đọc mã phường/xã (NOI_CT_MA_DVHC, NOI_TT_MA_DVHC) và tự ghép thành địa chỉ đầy đủ: số nhà/thôn, phường/xã, tỉnh/thành phố.</p></div>
   <div class="card"><div class="card-h"><h3>Phiên bản</h3><span class="badge b-ok">v${APP_VER.n}</span><span class="sub">Cập nhật ${fmt(APP_VER.date)}</span></div>${changelogHTML()}</div></div>`;
 }
@@ -3123,7 +3367,7 @@ function loadScript(u){return _ls[u]||(_ls[u]=new Promise((ok,no)=>{const s=docu
 async function needLib(k){for(const u of LIBS[k])await loadScript(u)}
 const FORM_SCOPES={khoa:'Khoá học',hv:'Học viên',ky:'Kỳ sát hạch'};
 const F_COMMON=[['ngay_in','Ngày in (dd/mm/yyyy)'],['ngay','Ngày hôm nay (số)'],['thang','Tháng'],['nam','Năm'],['trung_tam','Tên trung tâm']];
-const F_HV=[['stt','Số thứ tự'],['ho_ten','Họ và tên'],['ngay_sinh','Ngày sinh'],['gioi_tinh','Giới tính'],['cccd','Số CCCD'],['noi_cu_tru','Nơi cư trú'],['noi_thuong_tru','Nơi thường trú'],['phuong_xa','Phường / xã cư trú'],['tinh_thanh','Tỉnh / thành phố cư trú'],['ma_dvhc','Mã ĐVHC (phường/xã)'],['so_dien_thoai','Số điện thoại'],['so_ho_so','Số hồ sơ'],['ma_dk','Mã đăng ký'],['gplx_so','Số GPLX đã có'],['gplx_hang','Hạng GPLX đã có'],['gplx_ngay_cap','Ngày cấp GPLX đã có'],['hang','Hạng đào tạo'],['khoa','Tên khoá'],['lt','Tiến độ lý thuyết online'],['cabin','Số giờ cabin'],['dat_gio','DAT – số giờ'],['dat_km','DAT – số km'],['du_dieu_kien','Đủ điều kiện đào tạo (Đủ/Chưa đủ)'],['buoc','Bước quy trình'],['tot_nghiep','Tốt nghiệp'],['ket_qua','Kết quả sát hạch'],['ho_so_thieu','Hồ sơ còn thiếu'],['ghi_chu','Ghi chú']];
+const F_HV=[['stt','Số thứ tự'],['ho_ten','Họ và tên'],['ngay_sinh','Ngày sinh'],['gioi_tinh','Giới tính'],['cccd','Số CCCD'],['noi_cu_tru','Nơi cư trú'],['noi_thuong_tru','Nơi thường trú'],['phuong_xa','Phường / xã cư trú'],['tinh_thanh','Tỉnh / thành phố cư trú'],['ma_dvhc','Mã ĐVHC (phường/xã)'],['so_dien_thoai','Số điện thoại'],['so_ho_so','Số hồ sơ'],['ma_dk','Mã đăng ký'],['gplx_so','Số GPLX đã có'],['gplx_hang','Hạng GPLX đã có'],['gplx_ngay_cap','Ngày cấp GPLX đã có'],['hang','Hạng đào tạo'],['khoa','Tên khoá'],['lt','Lý thuyết online (Đạt / Chưa đạt: môn…; chưa có chi tiết thì ghi %)'],['lt_ket_qua','Kết quả LT online (Đạt / Chưa đạt)'],['lt_mon_chua_dat','Các môn LT online chưa đạt'],['cabin','Số giờ cabin'],['dat_gio','DAT – số giờ'],['dat_km','DAT – số km'],['du_dieu_kien','Đủ điều kiện đào tạo (Đủ/Chưa đủ)'],['buoc','Bước quy trình'],['tot_nghiep','Tốt nghiệp'],['ket_qua','Kết quả sát hạch'],['ho_so_thieu','Hồ sơ còn thiếu'],['ghi_chu','Ghi chú']];
 const F_KHOA=[['ten_khoa','Tên khoá'],['ma_khoa','Mã khoá học'],['hang','Hạng'],['hang_ten','Tên hạng'],['khai_giang','Ngày khai giảng'],['be_giang','Ngày bế giảng'],['so_bc1','Số Báo cáo 1'],['ngay_bc1','Ngày gửi Báo cáo 1'],['ngay_sat_hach','Ngày sát hạch dự kiến'],['si_so','Sĩ số'],['so_du_dk','Số HV đủ điều kiện'],['so_tot_nghiep','Số HV tốt nghiệp']];
 const F_KHOA_LISTS=[['hoc_vien','Tất cả học viên của khoá'],['hoc_vien_du_dk','Học viên đủ điều kiện (LT, cabin, DAT)'],['hoc_vien_tot_nghiep','Học viên đã tốt nghiệp (từ bước 6)'],['hoc_vien_dat_sh','Học viên đã đạt sát hạch']];
 const F_KY=[['ten_ky','Tên kỳ sát hạch'],['ma_ky','Mã kỳ SH'],['ngay_sat_hach','Ngày sát hạch'],['dia_diem','Địa điểm'],['hang','Hạng chính'],['so_thi_sinh','Số thí sinh'],['so_dat','Số đạt'],['so_khong_dat','Số không đạt'],['so_vang','Số vắng']];
@@ -3133,7 +3377,7 @@ const dd=v=>v?(/^\d{4}-\d{2}-\d{2}/.test(v)?fmt(v):String(v)):'';
 function fCommon(){const n=new Date();return{ngay_in:fmt(TODAY),ngay:pad(n.getDate()),thang:pad(n.getMonth()+1),nam:String(n.getFullYear()),trung_tam:'Trung tâm GDNN Lái xe Thái Bình'}}
 function fHv(s,i){const c=course(s.courseId)||{},g=gplxOf(s),t=trainOf(s);
   return{stt:i+1,ho_ten:s.name||'',ngay_sinh:dd(s.dob),gioi_tinh:s.gender||'',cccd:s.cccd||'',noi_cu_tru:s.address||'',noi_thuong_tru:s.noiTT||s.address||'',phuong_xa:(dvhcOf(s)||{}).xa||'',tinh_thanh:(dvhcOf(s)||{}).tinh||'',ma_dvhc:(dvhcOf(s)||{}).ma||'',so_dien_thoai:s.phone||'',so_ho_so:s.soHS||'',ma_dk:s.maDK||'',
-    gplx_so:g.so,gplx_hang:g.hang,gplx_ngay_cap:dd(g.ngay),hang:s.hang||'',khoa:c.name||'',lt:t.lt+'%',cabin:t.cab,dat_gio:t.d.h,dat_km:t.d.km,du_dieu_kien:t.ok?'Đủ':'Chưa đủ',
+    gplx_so:g.so,gplx_hang:g.hang,gplx_ngay_cap:dd(g.ngay),hang:s.hang||'',khoa:c.name||'',lt:t.ltD.det?ltLong(t.ltD):t.lt+'%',lt_ket_qua:t.okLT?'Đạt':'Chưa đạt',lt_mon_chua_dat:t.ltD.fail.map(x=>x.ab).join(', '),cabin:t.cab,dat_gio:t.d.h,dat_km:t.d.km,du_dieu_kien:t.ok?'Đủ':'Chưa đủ',
     buoc:(STEPS[s.step-1]||{}).name||'',tot_nghiep:gradText(s),ket_qua:resultOf(s)[0],ho_so_thieu:hsMissing(s).join(', '),ghi_chu:s.note||''}}
 const num=L=>L.map((x,i)=>Object.assign({},x,{stt:i+1}));
 function fKhoa(c){const ss=studentsOf(c.id),all=ss.map(fHv),pick=f=>num(ss.map((s,i)=>[s,all[i]]).filter(([s])=>f(s)).map(x=>x[1]));
@@ -3281,7 +3525,7 @@ function restore(){const i=document.createElement('input');i.type='file';i.accep
     /* sao lưu dữ liệu hiện tại trước; chưa lưu được (từ chối / không có quyền / lỗi) thì hỏi lại */
     const go=()=>{
     const pr=S.settings;['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=Array.isArray(d[k])?d[k]:[]);if(d.bc1files)S.bc1files=d.bc1files;if(d.forms)S.forms=d.forms;if(d.dat)S.dat={cfg:Object.assign(DAT_DEF(),d.dat.cfg||{}),files:d.dat.files||[],sess:d.dat.sess||[]};S.cab=Array.isArray(d.cab)?d.cab:[];cabDirty();S.exams.forEach(exMigExam);exFlagAll();
-    S.settings=Object.assign({},pr,{req:Object.assign({},DEFAULT_REQ,(d.settings||{}).req||{})});save();exMigAll();applySettings();renderPage();toast('Khôi phục thành công','ok')};
+    S.settings=Object.assign({},pr,{req:Object.assign({},DEFAULT_REQ,(d.settings||{}).req||{}),ltCfg:(d.settings||{}).ltCfg||null});save();exMigAll();applySettings();renderPage();toast('Khôi phục thành công','ok')};
     backup().then(ok=>{if(ok)go();else confirmBox('Chưa lưu được bản sao lưu dữ liệu hiện tại. Vẫn khôi phục?'+sharedWarn(),go,'Vẫn khôi phục')})},'Sao lưu & khôi phục')};r.readAsText(fl)};i.click()}
 
 /* ===================== WIP ===================== */

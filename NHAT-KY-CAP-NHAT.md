@@ -16,6 +16,25 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v27 – 08/12/2026: Duyệt Lý thuyết trực tuyến theo từng môn
+
+**Thay đổi:**
+- **Quy tắc xét ĐẠT** (theo onl.md): với mỗi môn phải **đủ giờ giáo trình**, **đã làm kiểm tra** và **tổng giờ môn ≥ 70% giờ tối đa**. Mô phỏng chỉ cần ôn luyện ≥ 2,8 giờ. Ôn luyện bao nhiêu cũng được. Điểm kiểm tra không xét. So sánh cho lệch 0,01 giờ để tránh sai do làm tròn.
+- **Báo cáo thí sinh → tab Lý thuyết trực tuyến:** mỗi học viên có cột KẾT QUẢ, mỗi môn một ô xanh (đạt) / đỏ (chưa đạt) kèm lý do (ví dụ "Giáo trình thiếu 2,5 giờ; chưa làm kiểm tra; tổng 9,2/14"), lọc Đạt / Không đạt / Chưa có chi tiết.
+- **Đưa số liệu vào:** nút **Tải file mẫu** (Excel, 1 dòng/học viên, mỗi môn 3 cột Giáo trình / Ôn luyện / Kiểm tra, có thể điền sẵn học viên của khoá) → điền → **Nhập Excel** (có xem trước: ghép được, không khớp, cần xác nhận, nhập nhầm, số giờ vô lý). Hoặc bấm **Sửa** từng học viên để nhập tay, kết quả hiện ngay khi gõ.
+- **Xuất Excel kết quả:** 1 dòng/học viên, cột KẾT QUẢ, lý do từng môn; dòng đạt tô xanh, không đạt tô đỏ.
+- **Cài đặt → Bảng môn LT online:** sửa được tên môn, giờ tối đa, giờ giáo trình, có kiểm tra, tỷ lệ tối thiểu (70%); thêm/xoá môn; "Đặt lại mặc định". Dùng chung cho mọi người.
+- **Cài đặt → Kiểm tra quy tắc LT online:** 14 ca thử (Ngô Hoàng An, Nguyễn Trần Nhật Lam, đúng ngưỡng 70%, thiếu 0,02 giờ, lệch 0,005 giờ, thiếu giáo trình, chưa kiểm tra, Mô phỏng 2,8 / 2,79 / 2,78, ôn luyện 0, thiếu nhiều môn, học viên chỉ có % cũ). Mỗi ca hiện kết quả mong đợi, kết quả phần mềm và Đúng/Sai; hiện tại 14/14 đúng. Có nút tải **file Excel các ca thử** để mở xem, sửa số và nhập thử.
+- Học viên **chưa có số liệu chi tiết** vẫn xét theo % cũ (100% = đạt) và ghi "chưa có chi tiết".
+- Phiếu thí sinh phần III hiện số môn đạt (ví dụ 6/7 môn) và lý do; mẫu in có thêm thẻ `{lt_ket_qua}`, `{lt_mon_chua_dat}`.
+
+**Bạn cần làm:** tải lại trang (Ctrl + F5) trên **tất cả** các máy. Máy còn chạy bản cũ mà sửa định mức đào tạo có thể làm mất bảng môn LT đã sửa.
+
+**Lưu ý:** thẻ `{lt}` trong mẫu in và cột "LT online" khi xuất danh sách nay ghi chữ ("Đạt" / "Chưa đạt: môn…") với học viên đã có số liệu chi tiết, không còn là %.
+
+**Giới hạn:** chưa có file Excel thật từ hệ thống học trực tuyến (huelms); khi có file, cần bổ sung để nhận đúng tên cột của file đó.
+
 ## v26 – 07/12/2026: Kỳ sát hạch theo quy định cũ (trước 01/07/2026) và cột Mô phỏng
 
 **Thay đổi:**
