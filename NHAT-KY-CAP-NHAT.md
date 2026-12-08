@@ -19,6 +19,15 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v28.2 – 08/12/2026: Đổi hạng khoá thì học viên đổi theo
+
+**Thay đổi:**
+- Trong Khoá học – Báo cáo 1, khi **Sửa khoá** và đổi hạng (ví dụ B → B số tự động) rồi bấm Lưu, **mọi học viên trong khoá cũng đổi sang hạng mới**. Thông báo ghi số học viên được đổi.
+- Khoá nào bạn **đã đổi hạng trước đây** mà học viên còn giữ hạng cũ: mở **Sửa khoá** của khoá đó và bấm **Lưu** một lần là học viên được đổi theo.
+
+**Bạn cần làm:** tải lại trang (Ctrl + F5) trên mỗi máy.
+
 ## v28.1 – 08/12/2026: Xuất DS ĐẠT / CHƯA ĐẠT thẳng từ file huelms
 
 **Thay đổi:**

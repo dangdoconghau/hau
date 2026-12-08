@@ -1552,8 +1552,10 @@ function editCourse(id){if(id&&!course(id)){goneMsg();return} /* khoá đã bị
    onOk:()=>{const name=$v('f_name'),kg=$v('f_kg');if(!name||!kg){toast('Nhập tên khoá và ngày khai giảng','warn');return false}if(badDate('f_kg','f_bg','f_sh'))return false;
      if($v('f_bg')&&$v('f_bg')<kg){toast('Bế giảng phải sau khai giảng','warn');document.getElementById('f_bg').focus();return false}
      const hang=$v('f_hang'),step=+$v('f_step');const d={name,hang,khaiGiang:kg,beGiang:$v('f_bg')||addDays(kg,REQ(hang).days),ngaySH:$v('f_sh'),note:$v('f_note')};
-     const apply=()=>{if(id){const c=course(id);if(!c){goneMsg();return}Object.assign(c,d);setCourseStep(c,step)}else S.courses.push({id:uid(),...d,step,bc1Sent:null,bc1No:'',tasks:{}});
-       save();renderPage();toast('Đã lưu khoá '+name,'ok')};
+     const apply=()=>{let nh=0;if(id){const c=course(id);if(!c){goneMsg();return}Object.assign(c,d);
+         /* hạng của học viên đi theo hạng của khoá (đổi khoá B → B số tự động thì mọi học viên trong khoá cũng đổi) */
+         studentsOf(c.id).forEach(s=>{if(s.hang!==hang){s.hang=hang;nh++}});setCourseStep(c,step)}else S.courses.push({id:uid(),...d,step,bc1Sent:null,bc1No:'',tasks:{}});
+       save();renderPage();toast('Đã lưu khoá '+name+(nh?` · đổi hạng ${nh} học viên sang ${hang==='B.AT'?'B số tự động':hang}`:''),'ok')};
      /* tên trùng khoá khác (không phân biệt hoa thường, bỏ dấu cách thừa) → hỏi trước khi lưu */
      const nk=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim(),dup=S.courses.find(x=>x.id!==id&&nk(x.name)===nk(name));
      if(dup){confirmBack(`Đã có khoá tên <b>${esc(dup.name)}</b> (hạng ${esc(dup.hang)}, khai giảng ${fmt(dup.khaiGiang)}, ${studentsOf(dup.id).length} học viên). Vẫn lưu khoá này với tên trùng?`,apply,'Vẫn lưu',()=>editCourse(id));return false}
@@ -3574,6 +3576,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['28.2','2026-12-08','Đổi hạng của khoá (ví dụ B → B số tự động) thì mọi học viên trong khoá cũng đổi hạng theo'],
  ['28.1','2026-12-08','Hộp xem trước file huelms có nút "Xuất DS ĐẠT / CHƯA ĐẠT từ file này": xuất thẳng từ số liệu trong file theo bảng môn hạng của file, không cần học viên có trong phần mềm (chưa nhập BC1), không lưu gì; khi không ghép được ai, nút Nhập ghi "Không có gì để lưu".'],
  [28,'2026-12-08','Lý thuyết trực tuyến đọc file danh sách học viên tải từ huelms (nút Nhập Excel tự nhận): lấy tổng giờ và trạng thái từng môn, trạng thái chung, thời gian đạt; ghép học viên theo mã đăng ký / CCCD / họ tên + ngày sinh; xem trước khoá của đa số học viên, học viên không khớp, hạng của file. Xét ĐẠT khi hệ thống báo Đạt và đủ 70% giờ tối đa, chỗ hai bên lệch được báo; học viên có cả số giáo trình / ôn luyện / kiểm tra thì xét theo nguồn nhập sau cùng. Bảng môn theo hạng: B số sàn, B số tự động, C1 (giờ giáo trình B số tự động / C1 cần xác nhận), thêm được hạng khác trong Cài đặt. Nút "Xuất DS ĐẠT / CHƯA ĐẠT" ra 2 file đúng mẫu báo cáo tổng hợp (A4 ngang, lề, gộp ô, độ rộng cột, vùng in, lặp tiêu đề), cột Ghi chú bản CHƯA ĐẠT ghi môn và số giờ thiếu. Thêm 10 ca thử B số tự động (trạng thái trống / lạ / "Đã đạt", thiếu môn, hai nguồn).'],
  [27,'2026-12-08','Lý thuyết trực tuyến xét theo từng môn: giáo trình đủ giờ, đã làm kiểm tra, tổng giờ môn ≥ 70% (sai số 0,01 giờ); tab Lý thuyết trực tuyến hiện kết quả ĐẠT / KHÔNG ĐẠT, ô màu từng môn kèm lý do, môn chưa đạt; tải file Excel mẫu (điền sẵn học viên theo bộ lọc), nhập Excel (ghép theo CCCD, họ tên + ngày sinh, xem trước), sửa tay số liệu 7 môn, xuất Excel kết quả tô xanh/đỏ. Cài đặt: sửa bảng môn (tên, giờ tối đa, giáo trình, kiểm tra, tỷ lệ), thêm/xoá môn, đặt lại mặc định; trang Kiểm tra quy tắc với 14 ca thử và file Excel ca thử. Học viên chưa có số liệu chi tiết vẫn tính theo % như cũ'],
