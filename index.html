@@ -266,6 +266,10 @@ tbody tr{animation:rowIn calc(var(--dur)*.8) ease-out backwards}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--btn-r);overflow:hidden;background:var(--panel2)}
 .seg button{border:0;background:none;padding:.5rem .9rem;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--muted);transition:all var(--dur)}
 .seg button.on{background:var(--accent);color:#fff}
+/* v30 thống kê sát hạch */
+.exbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--panel2);min-width:90px}.exbar i{display:block;height:100%}
+table.exs td,table.exs th{text-align:center}table.exs td:first-child,table.exs th:first-child{text-align:left}
+table.exs tr.exs-tot td{border-top:2px solid var(--border);font-weight:650;background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .set-row{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .set-row:last-child{border-bottom:0}
 .set-row .lab{flex:1;min-width:200px}
@@ -441,30 +445,6 @@ html[data-skin="2"] .tab.on,html[data-skin="2"] .seg button.on{background:linear
 html[data-skin="2"] .btn-primary{background:linear-gradient(135deg,var(--accent),#0d9488);border-color:transparent}
 
 /* ---------- 3. HOÀNG HÔN – menu gradient chuyển màu, thẻ số liệu rực rỡ ---------- */
-html[data-skin="3"]{--bg:#fff7f2;--bg2:#ff7a45;--panel:#ffffff;--panel2:#fff4ee;--border:#f5dccd;--text:#2b1a14;--muted:#8a6b5d;--hover:rgba(249,115,22,.07);--shadow:0 12px 30px rgba(180,80,40,.1);color-scheme:light}
-html[data-skin="3"][data-theme=dark]{--bg:#160c11;--bg2:#2a1220;--panel:#21141b;--panel2:#2a1922;--border:#3f2532;--text:#fbe9e2;--muted:#c49c8e;--hover:rgba(251,113,133,.08);--shadow:0 12px 32px rgba(0,0,0,.45);color-scheme:dark}
-html[data-skin="3"] .sidebar{background:linear-gradient(165deg,#ff7a45,#ff4f8b 45%,#8b5cf6 90%,#ff7a45);background-size:100% 300%;animation:skFlow 16s ease-in-out infinite;border-right:0}
-html[data-skin="3"][data-theme=dark] .sidebar{background-image:linear-gradient(165deg,#7c2d12,#9d174d 45%,#4c1d95 90%,#7c2d12)}
-html[data-skin="3"] .sidebar,html[data-skin="3"] .sidebar .nav-item{color:rgba(255,255,255,.86)}
-html[data-skin="3"] .sidebar .nav-item:hover{background:rgba(255,255,255,.16);color:#fff}
-html[data-skin="3"] .sidebar .nav-item.active{background:rgba(255,255,255,.24);color:#fff;box-shadow:0 6px 18px rgba(80,0,40,.18)}
-html[data-skin="3"] .sidebar .nav-item.active::before{background:#fff}
-html[data-skin="3"] .sidebar .nav-item.active svg{color:#fff}
-html[data-skin="3"] .sidebar .nav-label,html[data-skin="3"] .brand small{color:rgba(255,255,255,.72)}
-html[data-skin="3"] .sidebar .nav-sub>div{border-left-color:rgba(255,255,255,.35)}
-html[data-skin="3"] .side-foot{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.9)}
-html[data-skin="3"] .side-foot a,html[data-skin="3"] .brand a{color:#fff}
-html[data-skin="3"] .brand-logo{background:rgba(255,255,255,.22);box-shadow:none}
-html[data-skin="3"] .kpi{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#ea580c,#db2777)}
-html[data-skin="3"] .kpi:nth-child(4n+2){background:linear-gradient(135deg,#db2777,#9333ea)}
-html[data-skin="3"] .kpi:nth-child(4n+3){background:linear-gradient(135deg,#7c3aed,#4338ca)}
-html[data-skin="3"] .kpi:nth-child(4n){background:linear-gradient(135deg,#d97706,#c2410c)}
-html[data-skin="3"] .kpi .l{color:#fff;opacity:.92}
-html[data-skin="3"] .kpi .ico{background:rgba(255,255,255,.22)!important;color:#fff!important}
-html[data-skin="3"] .kpi::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-120%) skewX(-18deg);animation:skShine 5.5s ease-in-out infinite;pointer-events:none}
-html[data-skin="3"] .kpi:nth-child(2)::after{animation-delay:.6s}html[data-skin="3"] .kpi:nth-child(3)::after{animation-delay:1.2s}html[data-skin="3"] .kpi:nth-child(4)::after{animation-delay:1.8s}
-html[data-skin="3"] .kpi:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 18px 34px rgba(255,94,126,.3)}
-html[data-skin="3"] .btn-primary,html[data-skin="3"] .tab.on,html[data-skin="3"] .seg button.on{background:linear-gradient(135deg,#ff7a45,#ff4f8b);border-color:transparent}
 
 /* ---------- 4. NEON – lưới chuyển động, số liệu phát sáng ---------- */
 html[data-skin="4"]{--bg:#05060a;--bg2:#090b11;--panel:rgba(13,16,25,.94);--panel2:#111521;--border:#1d2536;--text:#e6faff;--muted:#7d8ba8;--hover:rgba(34,211,238,.07);--shadow:0 0 0 1px rgba(34,211,238,.04),0 14px 34px rgba(0,0,0,.55)}
@@ -628,7 +608,7 @@ html[data-skin="9"] #sidetip{background:var(--solid);color:var(--text);box-shado
 .side-foot{flex:none;width:calc(268px - 1.8rem)}
 .nav-label{position:relative;transition:color var(--dur)}
 .nav-label::after{content:'';position:absolute;left:.55rem;right:.55rem;top:calc(50% + .25rem);height:1px;background:var(--side-line,var(--border));opacity:0;transition:opacity var(--dur)}
-html[data-skin="3"],html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]){--side-line:rgba(255,255,255,.28)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]){--side-line:rgba(255,255,255,.28)}
 html[data-skin="9"]{--side-line:var(--border)}
 html.side-anim .nav-item{white-space:nowrap;overflow:hidden}
 .side-tog{position:absolute;z-index:3;top:calc(1.4rem + 9px);right:-13px;width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--border);color:var(--muted);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:transform var(--dur) var(--ease),right var(--dur) var(--ease),top var(--dur) var(--ease),color var(--dur),background var(--dur)}
@@ -640,11 +620,9 @@ html[data-side=mini] .side-tog svg{transform:rotate(180deg)}
 /* nút thu/mở theo màu từng giao diện: nền pha màu nhấn, viền nhấn */
 .side-tog{background:color-mix(in srgb,var(--accent) 12%,var(--panel));border-color:color-mix(in srgb,var(--accent) 38%,var(--border));color:var(--accent)}
 .side-tog:hover{background:var(--accent);border-color:var(--accent);color:var(--acc-auto,#fff)}
-/* giao diện có menu màu (3 Hoàng hôn, 6–8): nút kính trắng trên nền menu */
-html:is([data-skin="3"],[data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-tog{background:color-mix(in srgb,var(--bg2,#000) 70%,#fff 12%);border-color:rgba(255,255,255,.35);color:#fff}
-html[data-skin="3"] .side-tog{background:#e0527a}
-html:is([data-skin="3"],[data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-tog:hover{background:#fff;border-color:#fff;color:var(--bg2,#333)}
-html[data-skin="3"] .side-tog:hover{color:#e0527a}
+/* giao diện có menu màu (6–8): nút kính trắng trên nền menu */
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-tog{background:color-mix(in srgb,var(--bg2,#000) 70%,#fff 12%);border-color:rgba(255,255,255,.35);color:#fff}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]) .side-tog:hover{background:#fff;border-color:#fff;color:var(--bg2,#333)}
 #sidetip{position:fixed;left:0;top:0;z-index:300;pointer-events:none;padding:.32rem .8rem;border-radius:99px;background:var(--text);color:var(--bg);font-size:.8rem;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .15s ease}
 #sidetip.on{opacity:1}
 @media (max-width:820px){.side-tog,#sidetip{display:none}}
@@ -677,7 +655,7 @@ html[data-skin="3"] .side-tog:hover{color:#e0527a}
 .side-hl{position:absolute;left:0;top:0;z-index:0;width:10px;height:10px;pointer-events:none;border-radius:10px;background:var(--side-hl,color-mix(in srgb,var(--text) 8%,transparent));opacity:0;transform-origin:0 0;transition:transform calc(var(--dur)*.85) var(--ease),opacity var(--dur) ease}
 .side-hl.snap{transition:opacity var(--dur) ease}
 .side-hl.on{opacity:1}
-html[data-skin="3"],html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]){--side-hl:rgba(255,255,255,.13)}
+html:is([data-skin="6"],[data-skin="7"],[data-skin="8"]){--side-hl:rgba(255,255,255,.13)}
 html .sidebar.hl-on .nav-item:not(.active):hover{background:transparent}
 html[data-anim=off] .side-hl{display:none}
 @media (prefers-reduced-motion:reduce){.side-hl{display:none}}
@@ -694,7 +672,6 @@ html[data-anim=off] .side-hl{display:none}
 .seg-ind{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:var(--btn-r);background:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent);transform-origin:0 0}
 .seg>.seg-ind{border-radius:0;box-shadow:none}
 html[data-skin="2"] .seg-ind{background:linear-gradient(135deg,var(--accent),#10b981)}
-html[data-skin="3"] .seg-ind{background:linear-gradient(135deg,#ff7a45,#ff4f8b)}
 html[data-skin="4"] .seg-ind{box-shadow:0 0 16px -2px var(--accent)}
 /* tick việc cần làm / hồ sơ: dấu tick bật lên */
 .task.tick-pop .box{animation:tickPop calc(var(--dur)*1.2) cubic-bezier(.34,1.56,.64,1)}
@@ -1117,7 +1094,6 @@ const SKINS=[
   {n:0,name:'Mặc định',sub:'Xanh dương gốc',sw:'linear-gradient(135deg,#080d1b,#16213c,#2f7bff)'},
   {n:1,name:'Cực quang',sub:'Kính mờ, nền cực quang trôi',accent:'#8b5cf6',accentL:'#7c3aed',sw:'linear-gradient(135deg,#1e1b4b,#7c3aed,#06b6d4,#ec4899)'},
   {n:2,name:'Đại dương',sub:'Viền gradient xoay',accent:'#06b6d4',accentL:'#0891b2',sw:'linear-gradient(135deg,#04131a,#0e7490,#06b6d4,#34d399)'},
-  {n:3,name:'Hoàng hôn',sub:'Menu gradient, thẻ rực rỡ',accent:'#f97316',accentL:'#ea580c',sw:'linear-gradient(135deg,#ff7a45,#ff4f8b,#8b5cf6,#ff7a45)'},
   {n:4,name:'Neon',sub:'Lưới chuyển động, số phát sáng',accent:'#22d3ee',accentL:'#0284c7',sw:'linear-gradient(135deg,#05060a,#0891b2,#c026d3,#05060a)'},
   {n:5,name:'Tối giản',sub:'Bento, đốm sáng theo chuột',accent:'#10b981',accentL:'#059669',sw:'linear-gradient(135deg,#09090b,#27272a,#10b981,#09090b)'},
   /* 6–8: quy tắc 60-30-10 – ô mẫu là 3 dải màu theo đúng tỉ lệ (r:1) */
@@ -1126,7 +1102,7 @@ const SKINS=[
   {n:8,name:'Bạc hà & Tím',sub:'Nền bạc hà, menu tím, nút xoài',accent:'#ffb830',accentL:'#ffad1f',r:1,sw:'linear-gradient(90deg,#e6f5ec 0 60%,#4b2a8c 60% 90%,#ffad1f 90%)'},
   /* 9: kính mờ – màu nhấn do người dùng chọn (custom), nền sau lớp kính chọn trong GLASS_BG */
   {n:9,name:'Kính mờ',sub:'Menu kính nổi, tự chọn màu và nền',custom:1,sw:'linear-gradient(135deg,#9ec5ff,#c4e4ff,#e2c6ff,#fdc4e1)'}];
-const skinOf=()=>SKINS[+S.settings.skin||0]||SKINS[0];
+const skinOf=()=>SKINS.find(k=>k.n===(+S.settings.skin||0))||SKINS[0]; /* v30: đã bỏ giao diện 3 Hoàng hôn – máy đang dùng 3 tự về Mặc định */
 /* nền phía sau lớp kính (giao diện 9): [nền chuyển màu, 3 màu đốm trôi] cho bản sáng (l) và tối (d) */
 const GLASS_BG=[
   {k:'bien',name:'Xanh biển',l:['linear-gradient(135deg,#9ec5ff 0%,#c4e4ff 45%,#8fd8f0 100%)','#3b82f6','#22d3ee','#a78bfa'],d:['linear-gradient(135deg,#071a3a,#0b3557 50%,#06243a)','#2563eb','#0891b2','#4f46e5']},
@@ -2782,7 +2758,11 @@ function cabOfS(s){if(!cabIdx||cabIdx.ref!==S.cab){const m=new Map();(S.cab||[])
 const cabDirty=()=>{cabIdx=null};
 
 /* ---------- đọc giá trị ---------- */
-function cabTimeMin(v){if(v==null||v==='')return 0;if(typeof v==='number')return v<1?Math.round(v*14400)/10:v;const s=String(v).trim();
+/* v30: ô thời gian kiểu số của Excel: <1 = giờ trong ngày (02:00:48), 1–60 có phần lẻ = quá 24 giờ, ≥ 20000 = ngày + giờ (chỉ lấy phần giờ) */
+function cabNumDay(v){if(typeof v!=='number'||!isFinite(v))return null;if(v>=20000)return v%1;if(v<1)return v;if(v<60&&v%1)return v;return null}
+const cabNumStr=v=>typeof v==='string'&&/^\d+\.\d{3,}$/.test(v.trim())?+v.trim():v; /* số đã lưu dạng chữ ở bản cũ, VD "46326.6854166" */
+const cabTFmt=v=>{v=cabNumStr(v);const d=cabNumDay(v);return d!=null?cabHMS(d):typeof v==='number'?String(v):String(v??'').trim()};
+function cabTimeMin(v){if(v==null||v==='')return 0;v=cabNumStr(v);if(typeof v==='number'){const d=cabNumDay(v);return d!=null?Math.round(d*14400)/10:v}const s=String(v).trim();
   let m=s.match(/^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/);if(m)return +m[1]*60+ +m[2]+(+m[3]||0)/60;
   m=s.match(/(\d+)\s*h\s*(\d+)?/i);if(m)return +m[1]*60+(+m[2]||0);m=s.match(/^(\d+)\s*(p|ph|phút)$/i);return m?+m[1]:0}
 /* tổng thời gian sửa tay: 02h11p / 2h / 2h30 / 02:00:48 / 02:00 / số phút (135, 135p) → chuỗi chuẩn; sai dạng → null */
@@ -2804,7 +2784,7 @@ function cabParseWb(wb,fname){const out={file:fname,info:{},rows:[],extra:[],noh
   const readRows=(A,from,ci,ex,sn)=>{const g=(r,k)=>ci[k]==null?'':r[ci[k]];
     for(let i=from;i<A.length;i++){const r=A[i],name=String(g(r,'name')).replace(/\s+/g,' ').trim(),ma=String(g(r,'ma')).trim();
       if(!name||norm(name)==='ho va ten'||/^nguoi lap|^(tp\.?|thanh pho)/.test(norm(name)))continue;if(!ma&&!g(r,'dob'))continue;
-      const tr=g(r,'t'),t=typeof tr==='number'?(tr<1?cabHMS(tr):String(tr)):String(tr).trim(),note=String(g(r,'note')).trim(),x={};
+      const tr=g(r,'t'),t=cabTFmt(tr),note=String(g(r,'note')).trim(),x={};
       ex.forEach(([h,j])=>{const v=r[j];if(v!==''&&v!=null)x[h]=String(v)});
       out.rows.push({stt:String(g(r,'stt')).trim(),name,ma,dob:parseDate(g(r,'dob')),t,mins:Math.round(cabTimeMin(tr)*10)/10,nd:String(g(r,'nd')).trim(),note,ok:cabOkOf(note),m:cabMachineOf(tr),x,sheet:sn})}};
   for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
@@ -2818,7 +2798,7 @@ function cabParseWb(wb,fname){const out={file:fname,info:{},rows:[],extra:[],noh
     const H=A[hr].map(x=>String(x).replace(/\s+/g,' ').trim()),N=H.map(norm),ci={},used=new Set();
     const find=(k,f)=>{const j=N.findIndex((x,j)=>!used.has(j)&&x&&f(x));if(j>=0){ci[k]=j;used.add(j)}};
     find('stt',x=>x==='stt');find('name',x=>x==='ho va ten'||x==='ho ten');find('ma',x=>x.includes('ma hoc vien'));find('dob',x=>x.includes('ngay sinh'));
-    find('t',x=>x.includes('thoi gian'));find('nd',x=>x.includes('noi dung'));find('note',x=>x.includes('ghi chu')||x.includes('dap ung'));
+    find('t',x=>x.includes('tong thoi gian'));find('t',x=>x.includes('thoi gian dao tao'));if(ci.t==null)find('t',x=>x.includes('thoi gian'));find('nd',x=>x.includes('noi dung'));find('note',x=>x.includes('ghi chu')||x.includes('dap ung'));
     const ex=H.map((h,j)=>[h,j]).filter(([h,j])=>h&&!used.has(j));ex.forEach(([h])=>{if(!out.extra.includes(h))out.extra.push(h)});
     if(!tpl&&ci.ma!=null&&ci.name!=null)tpl=ci;readRows(A,hr+1,ci,ex,sn)}
   if(tpl)noHd.forEach(([sn,A])=>{const W=Math.max(...A.map(r=>r.length));let best=-1,bn=0;
@@ -2901,11 +2881,11 @@ function cabApply(P,cid,unk){S.cab=S.cab||[];const st={add:0,upd:0,same:0,kept:0
    ${ch.length?`<div class="table-wrap" style="max-height:50vh"><table><thead><tr><th>Họ và tên</th><th>Mã học viên</th><th>Thay đổi</th><th>Kết quả chung</th></tr></thead><tbody>${ch.map(([r,t])=>{const e=cabEff(r);return `<tr><td>${esc(r.name)}</td><td class="small">${esc(r.ma)}</td><td class="small">${esc(t)}</td><td>${e.ok?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-warn">Chưa đạt</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Không có thay đổi — dữ liệu trong file đã có sẵn.</div>'}`,footer:`<div class="modal-f"><button class="btn btn-primary" onclick="closeModal()">Xong</button></div>`})}
 
 /* ---------- số liệu hiệu lực của 1 học viên ---------- */
-function cabEff(rec){const E=Object.entries(rec.src||{}).map(([m,v])=>({m,...v})),M=rec.man||{};
+function cabEff(rec){const E=Object.entries(rec.src||{}).map(([m,v])=>{const e={m,...v};if(typeof cabNumStr(e.t)==='number'){e.t=cabTFmt(e.t);e.mins=Math.round(cabTimeMin(v.t)*10)/10}return e}),M=rec.man||{};
   const okE=E.filter(e=>e.ok).sort((a,b)=>b.mins-a.mins),all=E.slice().sort((a,b)=>b.mins-a.mins||String(b.at).localeCompare(String(a.at)));
   const b=okE[0]||all[0]||{},has=k=>Object.prototype.hasOwnProperty.call(M,k);
   const ok=has('ok')?!!M.ok:okE.length>0;
-  return{name:has('name')?M.name:rec.name,ma:has('ma')?M.ma:rec.ma,dob:has('dob')?M.dob:rec.dob,t:has('t')?M.t:(b.t||''),mins:has('t')?cabTimeMin(M.t):(b.mins||0),
+  return{name:has('name')?M.name:rec.name,ma:has('ma')?M.ma:rec.ma,dob:has('dob')?M.dob:rec.dob,t:has('t')?cabTFmt(M.t):(b.t||''),mins:has('t')?cabTimeMin(M.t):(b.mins||0),
     nd:has('nd')?M.nd:(b.nd??''),note:has('note')?M.note:(b.note||''),x:b.x||{},ok,autoOk:okE.length>0,manOk:has('ok'),best:b.m||'',E,
     diff:E.length>1&&E.some(e=>e.ok)&&E.some(e=>!e.ok),edited:Object.keys(M).length>0}}
 function cabExtraCols(){const s=new Set();(S.cab||[]).forEach(r=>Object.values(r.src||{}).forEach(v=>Object.keys(v.x||{}).forEach(k=>s.add(k))));return[...s].map(h=>({k:'x:'+h,h}))}
@@ -2921,7 +2901,7 @@ function cabText(rec,e,k,i){if(k.startsWith('x:'))return String(e.x[k.slice(2)]?
 function cabCell(rec,e,k,i){const M=rec.man||{},man=Object.prototype.hasOwnProperty.call(M,k)?' <span class="badge b-info" title="Đã sửa tay">tay</span>':'';
   switch(k){case 'name':return `<a class="link" onclick="cabEdit('${rec.id}')">${esc(e.name)}</a>${man}`;
     case 'kq':return (e.ok?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-warn">Chưa đạt</span>')+(e.manOk?' <span class="badge b-info">tay</span>':'')+(e.diff&&!e.manOk?' <span class="small muted" title="Một máy đạt, máy kia chưa">1 máy đạt</span>':'');
-    case 'm1':case 'm2':{const v=rec.src[k];return v?`<span class="badge ${v.ok?'b-ok':'b-warn'}">${v.ok?'Đạt':'Chưa'}</span> <span class="small">${esc(v.t)} · ${esc(v.nd)} ND</span>`:'<span class="muted small">—</span>'}
+    case 'm1':case 'm2':{const v=rec.src[k];return v?`<span class="badge ${v.ok?'b-ok':'b-warn'}">${v.ok?'Đạt':'Chưa'}</span> <span class="small">${esc(cabTFmt(v.t))} · ${esc(v.nd)} ND</span>`:'<span class="muted small">—</span>'}
     case 'note':return `<span class="${e.ok?'':'muted'}">${esc(e.note)}</span>${man}`;
     case 'student':{const s=rec.studentId&&student(rec.studentId);return s?`<a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a>`:`<a class="link small" onclick="cabEdit('${rec.id}')" style="color:var(--warn)">Chưa khớp – chọn</a>`}
     case 'by':return e.edited?'<span class="badge b-info">Sửa tay</span>':`<span class="small">${esc(CAB_M[e.best]||'—')}</span>`;
@@ -2975,7 +2955,7 @@ function cabDel(id){const r=S.cab.find(x=>x.id===id);if(!r){goneMsg();return}con
 function cabEdit(id){const r=(S.cab||[]).find(x=>x.id===id);if(!r){goneMsg();return}const e=cabEff(r),M=r.man||{};
   openModal({title:'Cabin – '+esc(e.name),wide:true,body:`
    <div class="table-wrap mb"><table><thead><tr><th>Máy</th><th>Tổng thời gian</th><th>Số nội dung</th><th>Ghi chú trong file</th><th>File</th><th>Nhập lúc</th></tr></thead><tbody>
-   ${['m1','m2'].map(m=>{const v=r.src[m];return v?`<tr><td><b>${CAB_M[m]}</b>${e.best===m&&!e.edited?' <span class="badge b-acc">đang dùng</span>':''}</td><td>${esc(v.t)}</td><td>${esc(v.nd)}</td><td><span class="badge ${v.ok?'b-ok':'b-warn'}">${esc(v.note||'—')}</span></td><td class="small">${esc(v.file||'')}</td><td class="small nowrap">${esc(v.at||'')}</td></tr>`:`<tr><td><b>${CAB_M[m]}</b></td><td colspan="5" class="muted small">Chưa có trong file nào</td></tr>`}).join('')}</tbody></table></div>
+   ${['m1','m2'].map(m=>{const v=r.src[m];return v?`<tr><td><b>${CAB_M[m]}</b>${e.best===m&&!e.edited?' <span class="badge b-acc">đang dùng</span>':''}</td><td>${esc(cabTFmt(v.t))}</td><td>${esc(v.nd)}</td><td><span class="badge ${v.ok?'b-ok':'b-warn'}">${esc(v.note||'—')}</span></td><td class="small">${esc(v.file||'')}</td><td class="small nowrap">${esc(v.at||'')}</td></tr>`:`<tr><td><b>${CAB_M[m]}</b></td><td colspan="5" class="muted small">Chưa có trong file nào</td></tr>`}).join('')}</tbody></table></div>
    <div class="form-grid fg3">
     ${field('Họ và tên',inp('cb_name',e.name))}${field('Mã học viên',inp('cb_ma',e.ma))}${field('Ngày sinh',inp('cb_dob',e.dob,'date'))}
     ${field('Tổng thời gian đào tạo',inp('cb_t',e.t,'text','placeholder="VD: 02h11p, 2h, 02:00:48 hoặc số phút"'))}${field('Tổng số nội dung đào tạo',inp('cb_nd',e.nd))}${field('Ghi chú',inp('cb_note',e.note))}
@@ -3206,6 +3186,7 @@ function pgExams(){
   const list=[...S.exams].sort((a,b)=>b.date.localeCompare(a.date));const all=exCount(S.exams.flatMap(e=>e.results));
   const kpi=(v,l,icon,c)=>`<div class="card kpi"><div class="ico" style="background:color-mix(in srgb,${c} 16%,transparent);color:${c}">${ic(icon)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
   return `<div class="grid g4 mb stagger">${kpi(S.exams.length,'Kỳ sát hạch','clip','var(--accent)')}${kpi(all.done+all.absent,'Lượt thí sinh có kết quả','users','#a78bfa')}${kpi(all.pass,'Lượt đạt','trophy','var(--ok)')}${kpi(all.rate+'%','Tỉ lệ đạt (không tính vắng)','check','#f59e0b')}</div>
+  ${exStatsCard()}
   <div class="card mb"><div class="row">${searchBox('exPQ','Tìm thí sinh theo tên hoặc CCCD…','min(380px,100%)')}<span class="small muted">Gõ tên hoặc số CCCD để xem thí sinh đã thi bao nhiêu kỳ và kết quả từng kỳ</span></div></div>
   ${personBlock()}
   <div class="card"><div class="card-h"><h3>Danh sách kỳ sát hạch</h3><span class="spacer"></span><button class="btn" onclick="templateExam()">${ic('file')} File mẫu</button><button class="btn" onclick="importExam()">${ic('upload')} Nhập kết quả (XML/Excel)</button><button class="btn btn-primary" onclick="editExam()">${ic('plus')} Tạo kỳ sát hạch</button></div>
@@ -3253,6 +3234,49 @@ function editExam(id,prefill){const e=id?examById(id):Object.assign({name:'',cod
           ()=>{const e2=examById(id);if(!e2){goneMsg();return}Object.assign(e2,d);const x=exRuleSet(e2,nOld);save();renderPage();toast(x.n||x.none?'Đã đổi quy định: '+exRuleMsg(x):'Đã lưu kỳ sát hạch','ok')},'Đổi và cập nhật',()=>editExam(id));return false}
       Object.assign(e,d);e.oldRule=nOld}else{d.oldRule=nOld;S.exams.push({id:uid(),...d,results:[]});d.courseIds.forEach(cid=>{const c=course(cid);if(c&&c.step<7)setCourseStep(c,7)})}save();renderPage();toast('Đã lưu kỳ sát hạch','ok')}})}
 function delExam(id){const e=examById(id);confirmBox(`Xoá kỳ <b>${esc(e.name)}</b> và ${e.results.length} kết quả? (Bước quy trình của học viên giữ nguyên)`,()=>{S.exams=S.exams.filter(x=>x.id!==id);save();if(curPage==='exam')location.hash='#exams';else renderPage()})}
+/* ===================== THỐNG KÊ KỲ SÁT HẠCH (v30) =====================
+   Gom theo hạng của thí sinh: cột "Hạng GPLX" trong file (B.01 / B1 = B số tự động, B / B2 = B số sàn); không có thì lấy hạng học viên, rồi hạng chính của kỳ.
+   Tỉ lệ đậu, rớt tính trên số người ĐÃ THI (đạt + rớt, không tính vắng) – giống ô "Tỉ lệ đạt" sẵn có; tỉ lệ vắng tính trên số người có kết quả (đạt + rớt + vắng). */
+const EXS={y:'',v:'hang'}; /* y: năm ('' = mọi năm); v: 'hang' tổng quan theo hạng | 'ky' chi tiết từng kỳ */
+const EX_HO=['B','B.AT','C1','C','D1','D2','D','CE'];
+const exHangSort=(a,b)=>{const i=EX_HO.indexOf(a),j=EX_HO.indexOf(b);return(i<0?99:i)-(j<0?99:j)||String(a).localeCompare(String(b))};
+function exHangOf(r,e){const g=String(r.gplx||'').toUpperCase().replace(/\s/g,''),h=hangOfGplx(g);if(h)return h;if(g)return g;const st=r.studentId&&student(r.studentId);return(st&&st.hang)||e.hang||'Khác'}
+const exHangLbl=h=>`<span class="hang">${esc(h==='B.AT'?'B.01':h)}</span>${h==='B'?' <span class="small muted">số sàn</span>':h==='B.AT'?' <span class="small muted">số tự động</span>':''}`;
+function exByHang(exams){const m=new Map();exams.forEach(e=>e.results.forEach(r=>{const h=exHangOf(r,e);if(!m.has(h))m.set(h,[]);m.get(h).push(r)}));
+  return[...m.keys()].sort(exHangSort).map(h=>({h,o:exCount(m.get(h))}))}
+const exPct=(a,b)=>b?(Math.round(a/b*1000)/10)+'%':'—';
+function exBar(o){const t=o.pass+o.fail+o.absent;if(!t)return '<span class="muted small">—</span>';const w=x=>(x/t*100).toFixed(1)+'%';
+  return `<div class="exbar" title="Đạt ${o.pass} · Rớt ${o.fail} · Vắng ${o.absent}"><i style="width:${w(o.pass)};background:var(--ok)"></i><i style="width:${w(o.fail)};background:var(--bad)"></i><i style="width:${w(o.absent)};background:var(--warn)"></i></div>`}
+function exStatTable(rows,tot,first){const tr=(lbl,o,cls)=>{const n=o.pass+o.fail+o.absent+o.none;
+    return `<tr${cls?` class="${cls}"`:''}><td class="nowrap">${lbl}</td><td>${n}</td><td style="color:var(--ok);font-weight:650">${o.pass}</td><td style="color:var(--bad);font-weight:650">${o.fail}</td><td style="color:var(--warn);font-weight:650">${o.absent}</td><td class="muted">${o.none||'—'}</td>
+     <td><b style="color:var(--ok)">${exPct(o.pass,o.done)}</b></td><td style="color:var(--bad)">${exPct(o.fail,o.done)}</td><td style="color:var(--warn)">${exPct(o.absent,o.done+o.absent)}</td><td style="min-width:130px">${exBar(o)}</td><td class="small nowrap">${o.lt} / ${o.m} / ${o.h} / ${o.d}</td></tr>`};
+  return `<div class="table-wrap"><table class="exs"><thead><tr><th>${first||'Hạng'}</th><th>Thí sinh</th><th>Đạt</th><th>Rớt</th><th>Vắng</th><th>Chưa có KQ</th><th>Tỉ lệ đậu</th><th>Tỉ lệ rớt</th><th>Tỉ lệ vắng</th><th>Đạt · Rớt · Vắng</th><th title="Số thí sinh rớt từng phần: Lý thuyết / Mô phỏng (kỳ quy định cũ) / Hình / Đường">Rớt LT / MP / Hình / Đường</th></tr></thead><tbody>
+   ${rows.map(x=>tr(x.lbl||exHangLbl(x.h),x.o)).join('')}${tot&&rows.length>1?tr('<b>Tổng cộng</b>',tot,'exs-tot'):''}</tbody></table></div>`}
+const exStatNote='<p class="small muted" style="margin:.6rem 0 0">Tỉ lệ đậu và tỉ lệ rớt tính trên số người <b>đã thi</b> (không tính vắng). Tỉ lệ vắng tính trên số người có kết quả (đã thi + vắng). Hạng lấy theo cột Hạng GPLX trong file kết quả (B.01 là B số tự động).</p>';
+function exStatsCard(){if(!S.exams.some(e=>e.results.length))return '';
+  const ys=[...new Set(S.exams.map(e=>String(e.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();if(EXS.y&&!ys.includes(EXS.y))EXS.y='';
+  const E=S.exams.filter(e=>!EXS.y||String(e.date||'').startsWith(EXS.y)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const H=exByHang(E),tot=exCount(E.flatMap(e=>e.results)),hs=H.map(x=>x.h);
+  const head=`<div class="card-h" style="flex-wrap:wrap"><h3>Thống kê sát hạch</h3><span class="badge b-acc">${E.length} kỳ</span><span class="spacer"></span>
+   <div class="seg">${[['hang','Tổng quan theo hạng'],['ky','Chi tiết từng kỳ']].map(([k,l])=>`<button class="${EXS.v===k?'on':''}" onclick="EXS.v='${k}';renderPage()">${l}</button>`).join('')}</div>
+   ${sel('exs_y',[['','Tất cả các năm'],...ys.map(y=>[y,'Năm '+y])],EXS.y,'onchange="EXS.y=this.value;renderPage()" style="width:150px"')}</div>`;
+  if(!E.length)return `<div class="card mb">${head}<div class="empty">Không có kỳ sát hạch nào trong năm ${esc(EXS.y)}.</div></div>`;
+  let body;
+  if(EXS.v==='ky'){const cell=o=>{const t=o.done+o.absent;if(!t&&!o.none)return '<td class="muted">—</td>';
+      return `<td class="nowrap"><b style="color:var(--ok)">${o.pass}</b><span class="muted">/${o.done}</span> <span class="small">${o.done?exPct(o.pass,o.done):''}</span>${o.absent?`<div class="small" style="color:var(--warn)">vắng ${o.absent}</div>`:''}${!t?`<div class="small muted">chờ KQ ${o.none}</div>`:''}</td>`};
+    body=`<div class="table-wrap" style="max-height:60vh"><table class="exs"><thead><tr><th>Kỳ sát hạch</th><th>Ngày</th>${hs.map(h=>`<th class="nowrap">${exHangLbl(h)}</th>`).join('')}<th>Tổng · tỉ lệ đậu</th><th>Đạt · Rớt · Vắng</th></tr></thead><tbody>
+     ${E.map(e=>{const m=new Map(exByHang([e]).map(x=>[x.h,x.o])),o=exCount(e.results);
+       return `<tr><td class="nowrap"><a class="link" href="#exam-${e.id}">${esc(e.name)}</a>${exOld(e)?' <span class="badge b-warn" title="Quy định cũ">QĐ cũ</span>':''}</td><td class="nowrap">${fmt(e.date)}</td>
+        ${hs.map(h=>m.has(h)?cell(m.get(h)):'<td class="muted">—</td>').join('')}${cell(o)}<td style="min-width:120px">${exBar(o)}</td></tr>`}).join('')}
+     <tr class="exs-tot"><td><b>Tổng cộng</b></td><td></td>${H.map(x=>cell(x.o)).join('')}${cell(tot)}<td>${exBar(tot)}</td></tr></tbody></table></div>
+     <p class="small muted" style="margin:.6rem 0 0">Mỗi ô: <b>số đạt</b>/số đã thi và tỉ lệ đậu; dòng dưới là số vắng. Bấm tên kỳ để xem bảng theo hạng của kỳ đó.</p>`}
+  else{const big=(l,v,c,s)=>`<div class="card kpi" style="padding:.85rem 1.05rem"><div><div class="v" style="font-size:1.3rem;color:${c}">${v}</div><div class="l">${l}</div>${s?`<div class="small muted">${s}</div>`:''}</div></div>`;
+    body=`<div class="mb" style="display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${big('Tỉ lệ đậu',exPct(tot.pass,tot.done),'var(--ok)',`${tot.pass} / ${tot.done} người đã thi`)}${big('Tỉ lệ rớt',exPct(tot.fail,tot.done),'var(--bad)',`${tot.fail} người rớt`)}${big('Tỉ lệ vắng',exPct(tot.absent,tot.done+tot.absent),'var(--warn)',`${tot.absent} người vắng`)}${big('Chưa có kết quả',tot.none,'var(--muted)','thí sinh chờ kết quả')}</div>
+     ${exStatTable(H,tot)}${exStatNote}`}
+  return `<div class="card mb">${head}${body}</div>`}
+/* bảng theo hạng của 1 kỳ (trang chi tiết kỳ) */
+function exStatsOne(e){if(!e.results.length)return '';const H=exByHang([e]);
+  return `<div class="card mb"><div class="card-h"><h3>Thống kê theo hạng</h3><span class="sub">Kỳ ${esc(e.name)}</span></div>${exStatTable(H,exCount(e.results))}${exStatNote}</div>`}
 /* ===================== GHÉP HỌC VIÊN (dùng chung cho BC1, DAT, Cabin, Kỳ sát hạch) =====================
    Thứ tự: mã DAT → Mã học viên (MA_DK) → CCCD → Họ tên + ngày sinh → chỉ Họ tên (khi duy nhất 1 người trong khoá).
    Không bao giờ ghép khi Mã học viên, CCCD hoặc ngày sinh mâu thuẫn (tránh nhầm người trùng tên, anh em sinh đôi).
@@ -3484,6 +3508,7 @@ function pgExam(){
    <button class="btn" onclick="editExam('${e.id}')">${ic('edit')} Sửa</button><button class="btn" onclick="addExamCandidates('${e.id}')">${ic('users')} Thêm thí sinh từ khoá</button><button class="btn" onclick="exportExam('${e.id}')">${ic('download')} Xuất Excel</button><button class="btn" onclick="printForm('ky','${e.id}')">${ic('file')} In mẫu biểu</button><button class="btn btn-primary" onclick="importExam('${e.id}')">${ic('upload')} Nhập kết quả (XML/Excel)</button></div>
    <div class="grid g4">${info('Ngày sát hạch',fmt(e.date))}${info('Địa điểm',esc(e.location||'—'))}${info('Thí sinh',e.results.length+(gp.length?' · '+gp.map(esc).join(', '):''))}${info('Nội dung',Object.entries(nd).map(([k,n])=>`${esc(k)}: ${n}`).join(' · ')||'—')}</div></div>
   ${e.results.length?`<div class="grid g5 mb stagger">${tile('Đạt sát hạch'+(o.done?` · ${o.rate}%`:''),o.pass,'var(--ok)','pass')}${tile('Rớt sát hạch',o.fail,'var(--bad)','fail')}${tile('Vắng',o.absent,'var(--warn)','absent')}${exOld(e)?tile('Rớt lý thuyết / mô phỏng / hình',o.lt+' / '+o.m+' / '+o.h,'',null):tile('Rớt lý thuyết / hình',o.lt+' / '+o.h,'',null)}${tile('Rớt đường',o.d,'',null)}</div>`:''}
+  ${exStatsOne(e)}
   <div class="card"><div class="card-h"><h3>Kết quả từng thí sinh</h3><span class="badge b-acc">${R.length}${R.length!==e.results.length?' / '+e.results.length:''}</span><span class="spacer"></span>
    <button class="btn" onclick="exColsModal('${e.id}')">${ic('gear')} Cột hiển thị <span class="badge">${cols.length}/${V.all.length}</span></button>
    ${e.results.length?`<button class="btn" onclick="const e=examById('${e.id}');applyResults(e);save();toast('Đã cập nhật bước học viên theo kết quả','ok');renderPage()">${ic('refresh')} Cập nhật bước học viên</button>`:''}</div>
@@ -3648,6 +3673,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 /* ===================== SETTINGS ===================== */
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ [30,'2026-12-09','Kỳ sát hạch: thêm bảng Thống kê sát hạch – tổng quan theo hạng (B số sàn, B.01 số tự động, C1, C…) với số đạt, rớt, vắng, tỉ lệ đậu / rớt / vắng, số rớt từng phần, lọc theo năm; xem chi tiết từng kỳ theo hạng; trang mỗi kỳ có thêm bảng theo hạng. Duyệt Cabin: sửa lỗi thời gian hiện thành số dài (VD 46326.68…) khi ô Excel lưu kèm ngày, cả trên màn hình và file xuất; dữ liệu đã nhập tự hiện đúng. Bỏ giao diện 3 Hoàng hôn (máy đang dùng sẽ về Mặc định).'],
  [29,'2026-12-09','Mã đăng ký chỉ khác dấu "-" được coi là cùng một học viên (BC1 và file DAT / Cabin / LT). Nhập DAT, Cabin, LT online: luôn tự chọn khoá Báo cáo 1 (mỗi khoá hiện số học viên khớp / số người trong file, cảnh báo khi có thể gán sai khoá), chỉ ghép học viên trong khoá đã chọn. Duyệt DAT: nút "Duyệt tất cả" khi mọi học viên đều Hoàn thành DAT. Duyệt Cabin: chọn khoá, chọn tất cả, xoá đã chọn, xoá cabin của khoá; đọc được sheet "Chưa đủ điều kiện" không có dòng tiêu đề. LT online: môn có kiểm tra phải có ôn luyện > 0. BC1 ghi hạng B.01 được hiểu là B số tự động. Bỏ thẻ kiểm tra quy tắc LT và các ghi chú chưa chốt của bảng môn.'],
  ['28.2','2026-12-08','Đổi hạng của khoá (ví dụ B → B số tự động) thì mọi học viên trong khoá cũng đổi hạng theo'],
  ['28.1','2026-12-08','Hộp xem trước file huelms có nút "Xuất DS ĐẠT / CHƯA ĐẠT từ file này": xuất thẳng từ số liệu trong file theo bảng môn hạng của file, không cần học viên có trong phần mềm (chưa nhập BC1), không lưu gì; khi không ghép được ai, nút Nhập ghi "Không có gì để lưu".'],

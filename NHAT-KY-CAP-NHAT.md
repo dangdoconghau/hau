@@ -7,19 +7,26 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 30 – 09/12/2026
 
+**Kỳ sát hạch – bảng thống kê mới**
+- Trang Kỳ sát hạch có thêm thẻ **Thống kê sát hạch**, gồm 2 cách xem:
+  - **Tổng quan theo hạng:** gom tất cả các kỳ theo hạng (B số sàn, B.01 số tự động, C1, C…). Mỗi hạng có số thí sinh, đạt, rớt, vắng, chưa có kết quả, tỉ lệ đậu / rớt / vắng, thanh màu và số người rớt từng phần (Lý thuyết / Mô phỏng / Hình / Đường).
+  - **Chi tiết từng kỳ:** mỗi kỳ là một dòng, mỗi hạng một cột (số đạt / số đã thi, tỉ lệ đậu, số vắng), có dòng tổng cộng.
+- Lọc được theo năm.
+- Trang của từng kỳ có thêm bảng **Thống kê theo hạng** của riêng kỳ đó.
+- Cách tính: tỉ lệ đậu và rớt tính trên số người đã thi (không tính vắng); tỉ lệ vắng tính trên số người có kết quả. Hạng lấy theo cột Hạng GPLX trong file kết quả.
 
+**Duyệt Cabin – sửa lỗi thời gian**
+- Ô thời gian trong file Excel lưu kèm ngày tháng trước đây hiện thành số dài (VD 46326.68…). Nay hiện đúng dạng giờ:phút:giây, trên màn hình lẫn khi xuất file theo mẫu.
+- Dữ liệu cabin đã nhập từ trước tự hiện đúng, không cần nhập lại.
 
+**Giao diện**
+- Đã bỏ giao diện 3 Hoàng hôn. Máy nào đang dùng giao diện này sẽ tự về Mặc định. Các giao diện khác giữ nguyên số thứ tự.
 
+**Bạn cần làm:** tải lại trang (Ctrl+F5) trên mọi máy sau khi đẩy lên web.
 
-
-
-
-
-
-
-
-
+---
 
 ## v29 – 09/12/2026: Học viên liên kết qua BC1, DAT, Cabin, LT online
 
