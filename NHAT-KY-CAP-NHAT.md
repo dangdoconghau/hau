@@ -20,6 +20,25 @@ Trang web: https://hau.dangconghauu.workers.dev
 
 
 
+
+## v29 – 09/12/2026: Học viên liên kết qua BC1, DAT, Cabin, LT online
+
+**Thay đổi:**
+- **Mã đăng ký chỉ khác dấu "-" nay là cùng một học viên** (ví dụ `79047-20260928000013` trong BC1 và `79047-20260928-000013` trong file DAT / Cabin / LT). Trước đây vì khác dấu "-" nên phần mềm không nhận ra.
+- **Chọn khoá Báo cáo 1 khi nhập** file Duyệt DAT, Duyệt Cabin, LT online: bắt buộc chọn khoá; ô chọn hiện số học viên khớp của từng khoá. Phần mềm ghép học viên trong khoá đó theo mã đăng ký, CCCD, họ tên + ngày sinh (trùng tên, sinh đôi thì cho chọn tay, có hiện địa chỉ). Nếu không ai khớp thì cảnh báo **"có thể gán sai khoá"**.
+- **Duyệt DAT – "Duyệt tất cả":** chỉ bấm được khi **mọi học viên của khoá** đều "Hoàn thành DAT"; bấm thì giờ và km DAT được đưa sang phiếu thí sinh. Còn người chưa xong thì nút ghi "Còn N học viên chưa Hoàn thành DAT".
+- **Duyệt Cabin theo từng khoá:** có ô chọn khoá, **Chọn tất cả**, **Xoá đã chọn**, **Xoá toàn bộ cabin của khoá** (đều hỏi lại trước khi xoá). Đọc được cả sheet "Chưa đủ điều kiện" không có dòng tiêu đề. Nhập lại vào khoá khác thì phần mềm báo và hỏi lại.
+- **LT online:** môn có kiểm tra nay **bắt buộc có ôn luyện** (ít hay nhiều đều được) mới đạt. Học viên đã nhập tay trước đây mà ôn luyện = 0 sẽ chuyển thành chưa đạt.
+- Bỏ thẻ "Kiểm tra quy tắc LT online" và các dòng "cần xác nhận" trong Cài đặt.
+- BC1 ghi hạng "B.01" nay hiểu đúng là **B số tự động**.
+- Trang Duyệt DAT nhanh hơn khi có nhiều học viên.
+
+**Đã thử với dữ liệu thật:** BC1 B011 (44) + B.0114 (65); DAT khớp 32/32, Cabin 44/44 (33 Đạt / 11 Chưa đạt), LT online 65/65 (55 Đạt / 10 Chưa đạt); 32 học viên có cả DAT và Cabin đều chỉ về đúng một hồ sơ.
+
+**Bạn cần làm:** tải lại trang (Ctrl + F5) trên mọi máy. Với file DAT đã nạp từ trước, vào Duyệt DAT bấm **"Gán khoá"** cho từng mã khoá. Khoá đã đổi hạng mà học viên còn hạng cũ: mở Sửa khoá → Lưu.
+
+**Giới hạn:** file DAT, Cabin, LT online không có cột địa chỉ nên không đối chiếu được địa chỉ (chỉ hiện địa chỉ BC1 để bạn nhìn khi chọn tay). File huelms chỉ có tổng giờ nên điều kiện "phải ôn luyện" chỉ xét được khi nhập chi tiết bằng file mẫu hoặc nhập tay.
+
 ## v28.2 – 08/12/2026: Đổi hạng khoá thì học viên đổi theo
 
 **Thay đổi:**
