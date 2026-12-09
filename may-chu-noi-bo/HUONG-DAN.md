@@ -33,9 +33,14 @@ Nên đặt cho máy chủ **địa chỉ IP cố định** (hoặc nhờ ngư�
 ## 4. Dữ liệu và sao lưu
 
 - Dữ liệu nằm trong `may-chu-noi-bo\du-lieu\du-lieu.db` trên máy chủ.
-- **Mỗi lần mở máy chủ, nó tự sao lưu** ra `du-lieu\sao-luu\` (giữ 20 bản gần nhất).
-- Nên chép thư mục `du-lieu` sang ổ khác hoặc USB đều đặn (ví dụ cuối tuần).
-- Khi cập nhật phần mềm: chép đè file `index.html` mới, rồi **tắt và mở lại máy chủ**; các máy con tải lại trang (Ctrl + F5). Không xoá thư mục `du-lieu`.
+- Dữ liệu được giữ mãi, không tự xoá. Không có giới hạn tổng dung lượng, chỉ phụ thuộc ổ cứng (dữ liệu vài nghìn học viên chỉ vài chục MB).
+- **Tự sao lưu** ra `du-lieu\sao-luu\`:
+  - mỗi lần mở máy chủ: file `du-lieu-<ngày giờ>.db`, giữ 20 bản gần nhất;
+  - mỗi ngày (khi máy chủ đang chạy): file `ngay-<ngày>.db`, giữ 30 ngày;
+  - mỗi tuần: file `tuan-<năm>-W<tuần>.db`, giữ 26 tuần (khoảng 6 tháng).
+- Bản sao lưu nằm cùng ổ cứng với dữ liệu. Nên chép thư mục `du-lieu` sang ổ khác hoặc USB đều đặn (ví dụ cuối tuần) để phòng hỏng máy.
+- **Lấy lại dữ liệu từ bản sao lưu:** tắt máy chủ, đổi tên file `du-lieu.db` cũ (để dự phòng), chép file sao lưu muốn dùng vào `du-lieu\` và đổi tên thành `du-lieu.db`, rồi mở lại máy chủ.
+- **Khi cập nhật phần mềm:** chỉ cần chép đè file `index.html` mới (cạnh thư mục `may-chu-noi-bo`). Dữ liệu nằm riêng trong `du-lieu\du-lieu.db` nên vẫn còn nguyên. Các máy con tải lại trang (Ctrl + F5). Khi bản cập nhật có đổi file `server.py` thì chép đè cả `server.py` rồi tắt và mở lại máy chủ. **Không xoá và không chép đè thư mục `du-lieu`.**
 
 ## 5. Chuyển dữ liệu từ Cloudflare sang máy chủ nội bộ (hoặc ngược lại)
 

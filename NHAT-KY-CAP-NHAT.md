@@ -7,6 +7,27 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 31 – 09/12/2026
+
+**Duyệt LT online và Duyệt Cabin giống Duyệt DAT**
+- Nhập file LT online hoặc file cabin bây giờ chỉ để xem và kiểm tra. Phiếu thí sinh chưa đổi cho đến khi bạn bấm **Duyệt**. Trước đó phiếu ghi **Chưa duyệt**.
+- Có cột **Phiếu thí sinh** cho từng người: Chưa duyệt / Đã duyệt / Có số liệu mới (nhập file mới sau lần duyệt trước).
+- Có 3 cách duyệt:
+  - nút **Duyệt** ở từng dòng;
+  - **Duyệt đã chọn** (Cabin);
+  - **Duyệt tất cả**, gồm cả người chưa đạt (phiếu ghi Chưa đạt).
+- 3 phần duyệt DAT, LT online, Cabin **độc lập**: duyệt phần nào chỉ ghi phần đó.
+- Trên phiếu thí sinh có link **Bỏ duyệt** nếu duyệt nhầm.
+- Số liệu LT online và cabin đã nhập trước bản này **giữ nguyên trên phiếu** (coi như đã duyệt).
+
+**Giao diện:** đánh lại số thứ tự 1–8 sau khi bỏ giao diện Hoàng hôn. Máy nào đang dùng giao diện nào thì vẫn giữ nguyên giao diện đó.
+
+**Máy chủ nội bộ:** tự sao lưu mỗi ngày (giữ 30 bản) và mỗi tuần (giữ 26 bản ≈ 6 tháng), ngoài bản sao lưu mỗi lần mở máy chủ. Nếu đang dùng máy chủ nội bộ: chép đè cả `index.html` và `may-chu-noi-bo\server.py`, rồi tắt và mở lại máy chủ.
+
+**Bạn cần làm:** tải lại trang (Ctrl+F5) trên mọi máy.
+
+---
+
 ## Bản 30 – 09/12/2026
 
 **Kỳ sát hạch – bảng thống kê mới**

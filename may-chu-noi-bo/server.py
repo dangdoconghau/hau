@@ -6,7 +6,8 @@ Máy chủ làm 2 việc, cùng một địa chỉ:
   2. Lưu dữ liệu chung: /api/ping, /api/sync, /api/write (giống hệt máy chủ Cloudflare của dự án,
      nên trang web không cần sửa gì – nó tự nhận ra máy chủ này).
 
-Dữ liệu lưu trong file du-lieu/du-lieu.db (SQLite). Mỗi lần mở máy chủ tự sao lưu ra du-lieu/sao-luu/.
+Dữ liệu lưu trong file du-lieu/du-lieu.db (SQLite). Tự sao lưu ra du-lieu/sao-luu/: mỗi lần mở máy chủ (giữ 20 bản),
+mỗi ngày (giữ 30 bản) và mỗi tuần (giữ 26 bản) khi máy chủ đang chạy.
 Cách chạy: bấm đúp CHAY-MAY-CHU.bat.  Tuỳ chọn:
   --port 8080          đổi cổng
   --doi-mat-khau       đặt lại mật khẩu chung
@@ -95,21 +96,50 @@ LOCK = threading.Lock()
 db = None
 
 
+BK_DIR = os.path.join(DATA, 'sao-luu')
+# loại bản sao lưu: tiền tố tên file -> số bản giữ lại
+BK_KEEP = {'du-lieu-': 20, 'ngay-': 30, 'tuan-': 26}
+
+
+def backup(name, prefix):
+    """Chép toàn bộ dữ liệu ra du-lieu/sao-luu/<name>.db rồi xoá bớt bản cũ cùng loại."""
+    if not (os.path.isfile(DB_FILE) and os.path.getsize(DB_FILE) > 0):
+        return
+    os.makedirs(BK_DIR, exist_ok=True)
+    dst = os.path.join(BK_DIR, name + '.db')
+    src = sqlite3.connect(DB_FILE)
+    out = sqlite3.connect(dst)
+    try:
+        src.backup(out)
+    finally:
+        out.close()
+        src.close()
+    old = sorted(f for f in os.listdir(BK_DIR) if f.startswith(prefix) and f.endswith('.db'))
+    for f in old[:-BK_KEEP[prefix]]:
+        os.remove(os.path.join(BK_DIR, f))
+
+
+def auto_backup():
+    """Chạy nền: mỗi ngày 1 bản (giữ 30 ngày), mỗi tuần 1 bản (giữ 26 tuần ≈ 6 tháng)."""
+    while True:
+        try:
+            now = datetime.now()
+            y, w, _ = now.isocalendar()
+            jobs = [('ngay-' + now.strftime('%Y%m%d'), 'ngay-'), ('tuan-%d-W%02d' % (y, w), 'tuan-')]
+            for name, prefix in jobs:
+                if not os.path.isfile(os.path.join(BK_DIR, name + '.db')):
+                    with LOCK:
+                        backup(name, prefix)
+                    print(' Đã tự sao lưu: sao-luu/%s.db' % name)
+        except Exception as e:  # noqa
+            print(' Lỗi tự sao lưu:', e)
+        time.sleep(1800)  # kiểm tra lại sau 30 phút
+
+
 def open_db():
     global db
     os.makedirs(DATA, exist_ok=True)
-    if os.path.isfile(DB_FILE) and os.path.getsize(DB_FILE) > 0:
-        bk = os.path.join(DATA, 'sao-luu')
-        os.makedirs(bk, exist_ok=True)
-        dst = os.path.join(bk, 'du-lieu-' + datetime.now().strftime('%Y%m%d-%H%M%S') + '.db')
-        src = sqlite3.connect(DB_FILE)
-        out = sqlite3.connect(dst)
-        src.backup(out)
-        out.close()
-        src.close()
-        old = sorted(f for f in os.listdir(bk) if f.endswith('.db'))
-        for f in old[:-20]:  # giữ 20 bản gần nhất
-            os.remove(os.path.join(bk, f))
+    backup('du-lieu-' + datetime.now().strftime('%Y%m%d-%H%M%S'), 'du-lieu-')  # mỗi lần mở máy chủ
     db = sqlite3.connect(DB_FILE, check_same_thread=False, isolation_level=None)
     db.execute('PRAGMA journal_mode=WAL')
     db.execute('PRAGMA synchronous=FULL')
@@ -275,6 +305,7 @@ def main():
         return download_libs()
     PASSWORD = get_password(a.doi_mat_khau)
     open_db()
+    threading.Thread(target=auto_backup, daemon=True).start()
     srv = ThreadingHTTPServer(('0.0.0.0', a.port), H)
     srv.daemon_threads = True
     print('=' * 60)
@@ -284,6 +315,7 @@ def main():
     for ip in lan_ips():
         print(' Trên các máy con mở:   http://%s:%d' % (ip, a.port))
     print(' Dữ liệu lưu tại:       ' + DB_FILE)
+    print(' Tự sao lưu tại:        ' + BK_DIR + ' (mỗi ngày, mỗi tuần)')
     print(' (Giữ cửa sổ này mở. Đóng cửa sổ = tắt máy chủ.)')
     print('=' * 60)
     try:
