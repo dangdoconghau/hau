@@ -7,6 +7,45 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 32 – 10/12/2026
+
+Đợt kiểm thử tổng quát: 4 tester đóng vai người dùng chạy thử mọi chức năng với file thật, cộng 1 người soát code. Không phát hiện lỗi mất dữ liệu hay ghép nhầm người. Đã sửa các lỗi sau.
+
+**Duyệt DAT, LT online, Cabin**
+- Vừa duyệt xong không còn báo nhầm "Có dữ liệu mới". Nhập lại file không đổi số liệu cũng không còn báo cả khoá có số liệu mới.
+- "Duyệt tất cả" chỉ duyệt đúng những người đang hiện theo bộ lọc và ô tìm kiếm.
+- Xoá dòng cabin, hoặc đổi học viên của một dòng cabin, thì phiếu thí sinh của người đó về "Chưa duyệt".
+- Xoá số liệu LT chi tiết thì phiếu quay về cách tính % cũ.
+- Học viên có 2 dòng cabin thì dòng thừa hiện "Trùng học viên", không duyệt nhầm.
+
+**Kỳ sát hạch**
+- Tỉ lệ đạt ở trang Tổng quan nay không tính người vắng, khớp với trang Kỳ sát hạch.
+- Nhập kết quả vào kỳ mới bắt buộc có ngày sát hạch.
+- Năm chưa có kết quả thì bảng thống kê ghi rõ "Chưa có kết quả".
+
+**Học viên, Báo cáo 1, mẫu biểu**
+- Chuyển bước hàng loạt bỏ qua người đã chọn nhưng đang bị ẩn bởi ô tìm kiếm hoặc bộ lọc, và có báo trước.
+- Nhập Báo cáo 1 báo "Cần xác nhận" khi trùng tên và ngày sinh với nhiều người. File Excel có ngày sinh hoặc CCCD sai thì có cảnh báo.
+- Tải mẫu biểu bị hỏng thì báo lỗi bằng tiếng Việt. Mẫu Word có vòng lặp thiếu thẻ đóng thì báo ngay khi tải lên.
+
+**Giao diện**
+- Chữ màu xanh, vàng, đỏ ở chế độ sáng (giao diện Mặc định, 1–4) đậm hơn, dễ đọc hơn.
+- Số bước ở trang Quy trình dễ đọc hơn.
+- Nút chính của giao diện Tối giản bản tối dễ đọc hơn.
+- Trên điện thoại, tên trang ở thanh trên hiện đủ.
+
+**Tốc độ và mã nguồn**
+- Trang Duyệt Cabin và danh sách học viên vẽ nhanh hơn khi có nhiều người.
+- Đã xoá phần mã thừa còn sót từ các tính năng cũ và gộp các đoạn lặp.
+
+**Máy chủ nội bộ**
+- Bản sao lưu đang ghi dở mà mất điện không còn bị coi là đã xong.
+- Nếu dùng máy chủ nội bộ, chép đè cả `may-chu-noi-bo\server.py` rồi mở lại máy chủ.
+
+**Bạn cần làm:** tải lại trang (Ctrl+F5) trên mọi máy.
+
+---
+
 ## Bản 31 – 09/12/2026
 
 **Duyệt LT online và Duyệt Cabin giống Duyệt DAT**

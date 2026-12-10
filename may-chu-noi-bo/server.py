@@ -107,16 +107,31 @@ def backup(name, prefix):
         return
     os.makedirs(BK_DIR, exist_ok=True)
     dst = os.path.join(BK_DIR, name + '.db')
+    tmp = dst + '.tmp'  # chép ra file tạm, xong mới đổi tên: bản dở dang không bị coi là đã sao lưu
+    if os.path.exists(tmp):
+        os.remove(tmp)
     src = sqlite3.connect(DB_FILE)
-    out = sqlite3.connect(dst)
+    out = sqlite3.connect(tmp)
     try:
         src.backup(out)
     finally:
         out.close()
         src.close()
+    os.replace(tmp, dst)
     old = sorted(f for f in os.listdir(BK_DIR) if f.startswith(prefix) and f.endswith('.db'))
     for f in old[:-BK_KEEP[prefix]]:
         os.remove(os.path.join(BK_DIR, f))
+
+
+def say(msg):
+    """In ra màn hình; lỗi in (bảng mã cửa sổ lệnh không có tiếng Việt…) không làm dừng luồng sao lưu."""
+    try:
+        print(msg)
+    except Exception:  # noqa
+        try:
+            print(msg.encode('ascii', 'replace').decode('ascii'))
+        except Exception:  # noqa
+            pass
 
 
 def auto_backup():
@@ -130,9 +145,9 @@ def auto_backup():
                 if not os.path.isfile(os.path.join(BK_DIR, name + '.db')):
                     with LOCK:
                         backup(name, prefix)
-                    print(' Đã tự sao lưu: sao-luu/%s.db' % name)
+                    say(' Đã tự sao lưu: sao-luu/%s.db' % name)
         except Exception as e:  # noqa
-            print(' Lỗi tự sao lưu:', e)
+            say(' Lỗi tự sao lưu: %s' % e)
         time.sleep(1800)  # kiểm tra lại sau 30 phút
 
 
