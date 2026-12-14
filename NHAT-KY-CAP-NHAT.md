@@ -7,6 +7,20 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 33.1 – 14/12/2026
+
+- **Bảng Tổng hợp DAT có đủ các cột như công cụ V6**, gồm Ngày sinh, CCCD, Giáo viên · Xe, Tên giáo viên, Mã giáo viên, Mã phiên, Biển số, Nguồn, Tổng giờ/KM, Giờ số sàn, Phiên quá hạn, Phiên trùng giờ, Phiên trùng giờ xe, Thời gian bắt đầu/kết thúc…
+- **Cột "Giáo viên · Xe"** ghi mỗi cặp một dòng, ví dụ "Đinh Thế Tôn 51A1234 SS".
+- **Nút "Cột hiển thị":**
+  - ẩn/hiện cột và đổi thứ tự cột, lưu riêng từng máy và từng nguồn;
+  - mở lần đầu hiện bộ cột gọn;
+  - xuất Excel theo đúng các cột đang hiện.
+- Mục Lý thuyết trực tuyến và Cabin không còn hàng 4 ô số ở đầu trang.
+
+**Bạn cần làm:** tải lại trang (Ctrl+F5).
+
+---
+
 ## Bản 33 – 14/12/2026
 
 **Duyệt DAT gộp Công cụ kiểm tra DAT V6** (kết quả tính khớp V6 trên file thật)
