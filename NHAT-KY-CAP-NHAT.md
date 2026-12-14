@@ -7,6 +7,29 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 33 – 14/12/2026
+
+**Duyệt DAT gộp Công cụ kiểm tra DAT V6** (kết quả tính khớp V6 trên file thật)
+- Nạp thêm file **DAT tổng hợp** (Danh sách phiên học), ngoài Bình Anh và Tổng cục.
+- Kiểm tra **trùng giờ xe** giữa 2 học viên.
+- **Tự nhận xe số tự động hay số sàn** theo biển số. Biển số viết khác kiểu vẫn khớp.
+- Giờ đêm mặc định **18:00–05:00**.
+- File thiếu cột hạng hoặc khoá thì tự đoán, có ghi chữ "tự đoán".
+- Người có phiên trùng giờ, trùng giờ xe hoặc xe quá hạn xếp **Lỗi**:
+  - không vào "Duyệt tất cả";
+  - vẫn duyệt tay được, có cảnh báo trước khi duyệt.
+- Có thêm trang **Giáo viên**, trang **Đối sánh** (Bình Anh ↔ Tổng cục, DAT tổng hợp ↔ Tổng cục) và bảng **Thống kê theo hạng**.
+- Có thêm bộ lọc theo khoảng thời gian, theo giáo viên, ngày cuối và loại lỗi.
+- Cài đặt DAT có thêm nạp file mã giáo viên, file khoá → hạng và file quy đổi khoá.
+
+**Menu bên trái:** dưới "Báo cáo thí sinh" có nút xổ ra 3 mục con: Lý thuyết trực tuyến, Cabin, DAT.
+
+**Lưu ý:** cách tính nay khớp V6 hơn, nên một số người đã duyệt DAT có thể hiện "Có dữ liệu mới". Khi đó bạn xem lại rồi duyệt lại. Dữ liệu đã duyệt không bị mất.
+
+**Bạn cần làm:** tải lại trang (Ctrl+F5) trên mọi máy.
+
+---
+
 ## Bản 32 – 10/12/2026
 
 Đợt kiểm thử tổng quát: 4 tester đóng vai người dùng chạy thử mọi chức năng với file thật, cộng 1 người soát code. Không phát hiện lỗi mất dữ liệu hay ghép nhầm người. Đã sửa các lỗi sau.
