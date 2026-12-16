@@ -7,6 +7,33 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 34 – 16/12/2026
+
+**Dữ liệu lưu trong phần mềm theo học viên, không theo file Excel**
+- Nạp file Excel (DAT, Cabin, LT online, Kỳ sát hạch) xong thì dữ liệu nằm trong phần mềm. File trên máy tính xoá đi cũng không sao.
+- DAT không còn xoá theo file. Cài đặt DAT chỉ còn "Lịch sử nạp file" để xem.
+- **Nạp lại file DAT là gộp vào:**
+  - phiên mới thì thêm;
+  - không xoá phiên nào;
+  - phiên đã có mà khác số liệu thì **phần mềm hỏi trước**, mặc định giữ dữ liệu đang có.
+
+**Xoá dữ liệu ở từng chức năng (DAT, Cabin, LT online, Kỳ sát hạch)**
+- Xoá được theo 4 mức: từng người, những người đã tích chọn, theo khoá, toàn bộ.
+- Hộp xác nhận ghi rõ số lượng, khoá, và ảnh hưởng tới phiếu thí sinh, thống kê, bước quy trình.
+- Ô tick **"Xoá luôn kết quả đã duyệt trên phiếu"** mặc định không tick, nên phiếu vẫn giữ kết quả đã duyệt.
+- Kỳ sát hạch có thêm ô tick "Cập nhật bước học viên theo kết quả còn lại".
+
+**Trang mới "Quản lý dữ liệu"** (menu Hệ thống)
+- Mỗi chức năng đang lưu bao nhiêu khoá, học viên, dòng, dung lượng.
+- Xoá theo khoá hoặc xoá toàn bộ ngay tại đó, có nhắc Sao lưu trước.
+- Trên điện thoại hiện dạng thẻ.
+
+**Bạn cần làm:**
+- Tải lại trang (Ctrl+F5) trên **mọi máy**. Cách lưu phiên DAT có thay đổi nhỏ, máy chạy bản cũ có thể ghi lệch.
+- Trước khi xoá nhiều, nên bấm **Sao lưu dữ liệu**.
+
+---
+
 ## Bản 33.1 – 14/12/2026
 
 - **Bảng Tổng hợp DAT có đủ các cột như công cụ V6**, gồm Ngày sinh, CCCD, Giáo viên · Xe, Tên giáo viên, Mã giáo viên, Mã phiên, Biển số, Nguồn, Tổng giờ/KM, Giờ số sàn, Phiên quá hạn, Phiên trùng giờ, Phiên trùng giờ xe, Thời gian bắt đầu/kết thúc…
