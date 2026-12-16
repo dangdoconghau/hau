@@ -7,7 +7,8 @@ Máy chủ làm 2 việc, cùng một địa chỉ:
      nên trang web không cần sửa gì – nó tự nhận ra máy chủ này).
 
 Dữ liệu lưu trong file du-lieu/du-lieu.db (SQLite). Tự sao lưu ra du-lieu/sao-luu/: mỗi lần mở máy chủ (giữ 20 bản),
-mỗi ngày (giữ 30 bản) và mỗi tuần (giữ 26 bản) khi máy chủ đang chạy.
+mỗi ngày (giữ 30 bản, chụp lại sau mỗi 3 giờ nếu dữ liệu đổi) và mỗi tuần (giữ 26 bản, chụp lại mỗi ngày)
+khi máy chủ đang chạy.
 Cách chạy: bấm đúp CHAY-MAY-CHU.bat.  Tuỳ chọn:
   --port 8080          đổi cổng
   --doi-mat-khau       đặt lại mật khẩu chung
@@ -134,18 +135,48 @@ def say(msg):
             pass
 
 
+DAY_REFRESH = 3 * 3600  # bản của ngày được chụp lại sau mỗi 3 giờ (nếu dữ liệu đã đổi)
+
+
+def data_ver(path):
+    """Số phiên bản dữ liệu (meta.ver) trong một file .db; không đọc được thì None."""
+    try:
+        con = sqlite3.connect(path)
+        try:
+            return con.execute('SELECT ver FROM meta WHERE id=1').fetchone()[0]
+        finally:
+            con.close()
+    except Exception:  # noqa
+        return None
+
+
 def auto_backup():
-    """Chạy nền: mỗi ngày 1 bản (giữ 30 ngày), mỗi tuần 1 bản (giữ 26 tuần ≈ 6 tháng)."""
+    """Chạy nền: mỗi ngày 1 bản (giữ 30 ngày), mỗi tuần 1 bản (giữ 26 tuần ≈ 6 tháng).
+    Bản của ngày được chụp lại (ghi đè) sau mỗi 3 giờ, bản của tuần chụp lại mỗi ngày – chỉ khi dữ liệu
+    đã đổi kể từ lần chụp (so meta.ver hiện tại với meta.ver trong file sao lưu)."""
     while True:
         try:
             now = datetime.now()
             y, w, _ = now.isocalendar()
+            with LOCK:
+                cur = db.execute('SELECT ver FROM meta WHERE id=1').fetchone()[0]
             jobs = [('ngay-' + now.strftime('%Y%m%d'), 'ngay-'), ('tuan-%d-W%02d' % (y, w), 'tuan-')]
             for name, prefix in jobs:
-                if not os.path.isfile(os.path.join(BK_DIR, name + '.db')):
-                    with LOCK:
-                        backup(name, prefix)
-                    say(' Đã tự sao lưu: sao-luu/%s.db' % name)
+                path = os.path.join(BK_DIR, name + '.db')
+                if os.path.isfile(path):
+                    mt = os.path.getmtime(path)
+                    if prefix == 'ngay-':
+                        due = time.time() - mt >= DAY_REFRESH
+                    else:
+                        due = datetime.fromtimestamp(mt).date() != now.date()
+                    if not due or data_ver(path) == cur:
+                        continue
+                    what = 'làm mới'
+                else:
+                    what = 'tạo'
+                with LOCK:
+                    backup(name, prefix)
+                say(' Đã tự sao lưu (%s): sao-luu/%s.db' % (what, name))
         except Exception as e:  # noqa
             say(' Lỗi tự sao lưu: %s' % e)
         time.sleep(1800)  # kiểm tra lại sau 30 phút
