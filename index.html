@@ -940,13 +940,9 @@ function emptyState(){return{v:1,settings:Object.assign({},DEF_SETTINGS,loadPref
 let S=emptyState();
 const UI={procStep:0,weekOff:0,schedTab:'week',fT:'',fV:'',fH:'',q:'',fCourse:'',fStep:'',fHang:'',cq:'',cH:'',cBC:'',pq:'',pH:'',sel:new Set(),viewStep:{},sideOpen:{dt:true}};
 const DB={db:null,mode:'loading',ready:false,synced:new Map(),sig:'',queue:Promise.resolve(),readOnly:false,loaded:new Set(),pending:0,delPend:new Set(),needAdvance:0,writing:0,rbLater:false,saveErr:false,
-  /* v34.4: redoK = bản ghi chưa ghi được (khoá → {b: bản trên máy chủ lúc lỗi, w: nội dung muốn ghi}); còn bản ghi chờ thì HOÃN rebuild (không dựng lại S từ máy chủ, giữ thay đổi);
-     errAt / lastOk: lúc ghi lỗi / lúc kéo dữ liệu về thành công gần nhất; lostRed: thay đổi lúc mất kết nối đã bị thay – giữ trạng thái đỏ tới lần người dùng lưu kế tiếp;
+  /* errTr: lỗi ghi gần nhất là lỗi mạng / máy chủ tạm lỗi (tự thử lại); lostRed: đã dựng lại dữ liệu từ máy chủ khi còn thay đổi chưa lưu – đỏ "Cần kiểm tra lại" tới lần người dùng lưu được;
      inAuto: đang chạy việc tự động (autoAdvance, cabAutoLink, apprMat, exMigAll, datMigNE, migAddr); dcFail: đang ở màn "Không kết nối được máy chủ dữ liệu" */
-  redoK:new Map(),errAt:0,lastOk:0,lostRed:false,inAuto:0,dcFail:false,
-  /* v34.5: badK = bản ghi máy chủ từ chối hẳn (khoá → {w, why}); wrote = bản máy này đã ghi được trong lô lỗi dở (khoá → nội dung); rbSince: lúc bắt đầu hoãn dựng lại */
-  badK:new Map(),wrote:new Map(),rbSince:0};
-const RB_MAX=120000; /* hoãn dựng lại dữ liệu tối đa 2 phút */
+  errTr:false,lostRed:false,inAuto:0,dcFail:false};
 const COLS=['courses','teachers','vehicles','exams','examres','roster','sessions','datcfg','datfiles','datsess','bc1files','forms','cabin'];
 /* các bản ghi phiên DAT không đổi sau khi tạo: nhớ sẵn chuỗi JSON để lưu nhanh khi dữ liệu lớn */
 const JC=new WeakMap(),jsC=v=>{let s=JC.get(v);if(s==null){s=JSON.stringify(v);JC.set(v,s)}return s},docStr=(k,v)=>(k.startsWith('datsess/')||k.startsWith('bc1files/')||k.startsWith('forms/'))?jsC(v):JSON.stringify(v);
@@ -993,96 +989,50 @@ function save(){savePrefs();stuIdxReset();trainReset();
   if(DB.readOnly){toast('Bạn chỉ có quyền xem – thay đổi không được lưu.','warn');return}
   /* v34.3: chưa tải được dữ liệu từ máy chủ (lần tải đầu lỗi) → KHÔNG ghi (tránh ghi đè dữ liệu chung bằng dữ liệu trống); tự thử lại.
      v34.4: việc tự động (DB.inAuto) hoặc trước khi trang sẵn sàng → bỏ qua im lặng (không bật "Chưa lưu được", không cảnh báo khi rời trang) */
-  if(DB.db&&DB.db.ok0&&!DB.db.ok0()){if(!DB.ready||DB.inAuto)return;DB.saveErr=true;setSync();if(!DB._blk){DB._blk=1;toast('Chưa tải được dữ liệu từ máy chủ nên chưa lưu được. Phần mềm đang tự kết nối lại – hãy làm lại thao tác sau khi dữ liệu hiện ra.','bad')}dbRetry();return}
-  if(!DB.quiet&&!DB.inAuto&&DB.lostRed){DB.lostRed=false;setSync()} /* người dùng thao tác lại sau cảnh báo mất thay đổi */
+  if(DB.db&&DB.db.ok0&&!DB.db.ok0()){if(!DB.ready||DB.inAuto)return;DB.saveErr=true;DB.errTr=true;setSync();if(!DB._blk){DB._blk=1;toast('Chưa tải được dữ liệu từ máy chủ nên chưa lưu được. Phần mềm đang tự kết nối lại – hãy làm lại thao tác sau khi dữ liệu hiện ra.','bad')}dbRetry();return}
   const want=new Map();toDocs(S).forEach((v,k)=>want.set(k,docStr(k,v)));
-  let ops=[];want.forEach((j,k)=>{if(DB.synced.get(k)!==j)ops.push([k,j])});DB.synced.forEach((j,k)=>{if(!want.has(k))ops.push([k,null])});
-  /* v34.5: bản ghi máy chủ đã từ chối (lỗi cố định: quá dung lượng, không hợp lệ) – nội dung chưa đổi thì không gửi lại; đổi rồi thì thử lại */
-  const skip=[];ops=ops.filter(([k,j])=>{const b=DB.badK.get(k);if(!b)return true;if(b.w===j){skip.push(k);return false}DB.badK.delete(k);return true});
-  {const ko=new Set(ops.map(o=>o[0]));DB.redoK.forEach((_,k)=>{if(!ko.has(k)){DB.redoK.delete(k);DB.wrote.delete(k)}})} /* bản ghi chờ mà nay không còn gì để ghi (đã đổi lại như cũ) */
-  if(!ops.length){const se=DB.badK.size>0;if(DB.saveErr!==se){DB.saveErr=se;DB.quiet=false;setSync()}if(!DB.redoK.size)dbRbLater();return}
-  {const old=DB.synced;skip.forEach(k=>{old.has(k)?want.set(k,old.get(k)):want.delete(k)});DB.synced=want}DB.pending++;setSync();
-  /* v34.4: bản ghi ghi lại sau lỗi mà máy chủ đã đổi (máy khác sửa cùng bản ghi trong lúc mất kết nối) → ghi xong thì cảnh báo.
-     v34.5: so với bản máy chủ lúc lỗi (b) VÀ bản máy này đã ghi được (DB.wrote) – khác cả hai mới là của máy khác */
-  const cf=ops.filter(([k])=>{const o=DB.redoK.get(k);if(!o)return false;const cur=dbCur(k);return cur!==o.b&&cur!==DB.wrote.get(k)}).map(([k])=>k);
-  /* Cloudflare: mỗi lần gửi là 1 lô nguyên tử, lệnh ghi đứng trước lệnh xoá; lô lỗi thì các lô sau (gồm lệnh xoá) không được gửi.
-     v34.5: lỗi tạm thời (mạng, quá giờ, 5xx) → giữ để ghi lại; lỗi cố định → gửi lại TỪNG bản ghi để tìm bản bị từ chối, các bản khác vẫn lưu */
-  if(DB.db.batchWrite){DB.queue=DB.queue.then(async()=>{const bad=[];
-    const send=async L=>{let last=null;for(let t=0;t<3;t++){try{await DB.db.batchWrite(L.map(([k,j])=>[k,j===null?null:JSON.parse(j)]));return null}
-      catch(e){last=e;(e.sent||[]).forEach(k=>{const o=L.find(x=>x[0]===k);if(o)DB.wrote.set(k,o[1]===null?DB_NONE:o[1])});if(!dbTrans(e))return e;if(t<2)await new Promise(r=>setTimeout(r,800*(t+1)))}}return last};
-    let e=await send(ops),fail=[];
-    if(e&&!dbTrans(e)){if(ops.length>1){e=null;for(let i=0;i<ops.length;i++){const e2=await send([ops[i]]);if(!e2)continue;if(dbTrans(e2)){e=e2;fail=ops.slice(i);break}bad.push([ops[i],e2])}}else{bad.push([ops[0],e]);e=null}}
-    else if(e)fail=ops;
-    const fk=new Set(fail.map(o=>o[0]));bad.forEach(([o])=>fk.add(o[0]));ops.forEach(([k])=>{if(!fk.has(k)){DB.redoK.delete(k);DB.wrote.delete(k)}});
-    if(bad.length)dbBad(bad);if(fail.length){dbErr(e);dbRedo(fail,true)}else{DB.quiet=false;dbConflictMsg(cf.filter(k=>!fk.has(k)))}
-    DB.saveErr=fail.length>0||DB.badK.size>0;DB.pending--;setSync();if(!fail.length)dbRbLater()});return}
+  const ops=[];want.forEach((j,k)=>{if(DB.synced.get(k)!==j)ops.push([k,j])});DB.synced.forEach((j,k)=>{if(!want.has(k))ops.push([k,null])});
+  if(!ops.length)return;DB.synced=want;DB.pending++;setSync();
+  /* v34.6: usr = người dùng tự lưu (không phải lần tự thử lại / việc tự động) – lưu được thì hết trạng thái đỏ "Cần kiểm tra lại" */
+  const usr=!DB.quiet&&!DB.inAuto,q=!!DB.quiet;
+  /* Cloudflare: mỗi lần gửi là 1 lô nguyên tử, lệnh ghi đứng trước lệnh xoá; lô lỗi thì các lô sau (gồm lệnh xoá) không được gửi */
+  if(DB.db.batchWrite){DB.queue=DB.queue.then(async()=>{let ok=false;for(let t=0;t<3&&!ok;t++){try{await DB.db.batchWrite(ops.map(([k,j])=>[k,j===null?null:JSON.parse(j)]));ok=true}catch(e){if(e.code!=='unavailable'||t===2){dbErr(e,q);break}await new Promise(r=>setTimeout(r,800*(t+1)))}}if(ok)dbOk(usr);else dbRedo(ops);DB.pending--;setSync()});return}
   /* claude.ai: ghi từng bản ghi. Có lệnh ghi lỗi thì KHÔNG chạy các lệnh xoá còn lại (vd roster/<cid> cũ khi roster/<cid>-n mới chưa ghi được) */
   ops.forEach(([k,j])=>{if(j===null&&k.startsWith('roster/'))DB.delPend.add(k)});
   /* DB.writing: trong lúc vòng ghi đang chạy, ảnh chụp dữ liệu về (onSnapshot) chỉ cập nhật remote, rebuild() để dành tới khi ghi xong
      (tránh dựng S từ trạng thái nửa chừng: roster mới mới ghi được 1 phần) */
-  DB.queue=DB.queue.then(async()=>{let bad=false,err=false,perm=false;const redo=[],rej=[];DB.writing++;
-    try{for(const[k,j]of ops){if(bad&&j===null){(perm?rej:redo).push([k,j]);DB.delPend.delete(k);continue}
-        try{await dbWrite(k,j,true);DB.redoK.delete(k);DB.wrote.delete(k)}catch(e){if(dbTrans(e)){dbErr(e);err=true;redo.push([k,j])}else{rej.push([[k,j],e]);perm=true}if(j!==null)bad=true}finally{if(j===null)DB.delPend.delete(k)}}
-      /* lệnh xoá bị bỏ qua vì bản ghi trước bị từ chối hẳn: không hoãn, để lần lưu sau làm lại (không đưa vào bản ghi chờ) */
-      const rj=rej.filter(x=>Array.isArray(x[0])),sk=rej.filter(x=>!Array.isArray(x[0]));if(rj.length)dbBad(rj);dbRedo(sk,false);
-      dbRedo(redo,true);if(!err){DB.quiet=false;dbConflictMsg(cf)}DB.saveErr=err||DB.badK.size>0}
-    catch(e){dbErr(e)}
+  DB.queue=DB.queue.then(async()=>{let bad=false,err=false;const redo=[];DB.writing++;
+    try{for(const[k,j]of ops){if(bad&&j===null){redo.push([k,j]);DB.delPend.delete(k);continue}
+        try{await dbWrite(k,j,true)}catch(e){dbErr(e,q||err);err=true;redo.push([k,j]);if(j!==null)bad=true}finally{if(j===null)DB.delPend.delete(k)}}
+      dbRedo(redo);if(!err)dbOk(usr)}
+    catch(e){dbErr(e,q)}
     finally{ops.forEach(([k,j])=>{if(j===null)DB.delPend.delete(k)});DB.writing--;DB.pending--;setSync();if(DB.writing<=0){DB.writing=0;if(DB.rbLater){DB.rbLater=false;rebuild()}}}});
 }
-/* bản ghi ghi lỗi / lệnh xoá bị bỏ qua: sửa DB.synced để lần save() sau làm lại.
-   v34.4: tr (lỗi tạm thời) → nhớ vào DB.redoK bản trên máy chủ lúc lỗi (b, giữ bản của lần lỗi đầu tiên) và nội dung muốn ghi (w) */
-function dbRedo(list,tr){list.forEach(([k,j])=>{if(j===null){if(!DB.synced.has(k))DB.synced.set(k,'\u0000lai')}else if(DB.synced.get(k)===j)DB.synced.delete(k);
-  if(tr){const o=DB.redoK.get(k);DB.redoK.set(k,{b:o?o.b:dbCur(k),w:j})}})}
-/* ===================== LỖI GHI TẠM THỜI / CỐ ĐỊNH (v34.5) ===================== */
-const DB_NONE='\u0000khong';
-/* lỗi tạm thời: mạng, quá giờ, máy chủ 5xx (unavailable), cần đăng nhập lại… → giữ thay đổi, ghi lại sau. Còn lại (413 quá dung lượng, 400 không hợp lệ,
-   claude.ai invalid_argument: bản ghi quá 256 KB…) là lỗi cố định: gửi lại cũng không được */
-function dbTrans(e){const c=e&&e.code;return !c||c==='unavailable'||c==='unauthorized'||/deadline|aborted|internal|unknown|cancel/.test(c)}
-/* nội dung bản ghi trên máy chủ theo dữ liệu máy này đang biết: máy chủ riêng – bản trong cloudDb (peek); claude.ai – remote */
-function dbCur(k){return DB.db&&DB.db.peek?DB.db.peek(k):dbRemStr(k)}
-function dbWhy(e){const c=e&&e.code,m=String(e&&e.message||'');
-  return c==='quota_exceeded'?'quá dung lượng máy chủ cho phép (bản ghi quá lớn hoặc bộ nhớ đầy)':c==='invalid_argument'?(/256|size|large/i.test(m)?'bản ghi quá lớn (giới hạn khoảng 256 KB)':'dữ liệu không hợp lệ'):c==='bad_request'?'máy chủ từ chối (dữ liệu hoặc tên bản ghi không hợp lệ)':'lỗi '+(c||m||'không rõ')}
-/* L = [[[k,j],e]…] bị từ chối hẳn: đánh dấu, không tự thử lại với đúng nội dung đó; báo rõ bản ghi nào và vì sao */
-function dbBad(L){const nw=[];L.forEach(([[k,j],e])=>{const c=e&&e.code;
-  if(c==='invalid_argument'&&!/256|size|large|deep/i.test(e.message||'')){if(!DB.readOnly){DB.readOnly=true;toast('Bạn chỉ có quyền xem – thay đổi không được lưu.','bad')}return}
-  if(!DB.badK.has(k))nw.push(dbKeyLbl(k)+': '+dbWhy(e));DB.badK.set(k,{w:j,why:dbWhy(e)});DB.redoK.delete(k);DB.wrote.delete(k);dbRedo([[k,j]],false)});
-  if(nw.length)toast('Máy chủ từ chối lưu '+nw.length+' phần dữ liệu – '+[...new Set(nw)].slice(0,3).join('; ')+(nw.length>3?'…':'')+'. Phần mềm không tự gửi lại phần này; hãy xoá bớt / sửa rồi lưu lại, hoặc báo người quản trị.','bad')}
+/* bản ghi ghi lỗi / lệnh xoá bị bỏ qua: sửa DB.synced để lần save() sau làm lại */
+function dbRedo(list){list.forEach(([k,j])=>{if(j===null){if(!DB.synced.has(k))DB.synced.set(k,'\u0000lai')}else if(DB.synced.get(k)===j)DB.synced.delete(k)})}
 async function dbWrite(k,j,retry){try{if(j===null)await DB.db.doc(k).delete();else await DB.db.doc(k).set(JSON.parse(j))}
   catch(e){if(e&&e.code==='unavailable'&&retry){await new Promise(r=>setTimeout(r,400+Math.random()*600));return dbWrite(k,j,false)}throw e}}
-/* lỗi ghi TẠM THỜI (v34.5: lỗi cố định đi qua dbBad) */
-function dbErr(e){const c=e&&e.code;DB.saveErr=true; /* ô trạng thái hiện "Chưa lưu được" tới lần lưu thành công kế tiếp */
-  DB.errAt=Date.now();
-  if(!DB.quiet)toast('Chưa lưu được thay đổi ('+(c==='unavailable'?'mất kết nối máy chủ':c||'lỗi')+'). Phần mềm giữ thay đổi trên trang này và tự lưu lại khi kết nối được máy chủ – đừng đóng trang.','bad');
-  dbRetry()}
-/* ===================== TỰ LƯU LẠI KHI LỖI (v34.3) ===================== */
-/* "Chưa lưu được": cứ ~10 giây thử save() lại (bản ghi lỗi đã được dbRedo đánh dấu khác DB.synced) tới khi được; các lần thử lại không báo lỗi lặp (DB.quiet).
-   v34.4: máy chủ dữ liệu riêng (cloud): chỉ thử lại khi đã kéo dữ liệu về thành công ít nhất 1 lần kể từ lúc lỗi (máy chủ đã trả lời lại) */
+/* ===================== LƯU LỖI – CẢNH BÁO VÀ TỰ THỬ LẠI (v34.6) ===================== */
+/* Giữ đúng cách đồng bộ của 34.2, chỉ thêm: lỗi mạng / máy chủ tạm lỗi (5xx) → cứ 10 giây gọi lại save() (dbRedo đã đánh dấu để gửi lại);
+   lỗi bị từ chối (413 quá dung lượng, 400 không hợp lệ…) thì không tự thử lại. Dữ liệu được dựng lại từ máy chủ trong lúc còn "Chưa lưu được"
+   → không báo xanh: trạng thái đỏ "Cần kiểm tra lại" (DB.lostRed) tới lần người dùng tự lưu được */
+function dbOk(usr){DB.saveErr=false;DB.errTr=false;clearTimeout(DB._rt);if(usr&&DB.lostRed)DB.lostRed=false}
+function dbErr(e,quiet){const c=e&&e.code;DB.saveErr=true; /* ô trạng thái hiện "Chưa lưu được" tới lần lưu thành công kế tiếp */
+  if(c==='invalid_argument'&&!/256|size|large|deep/i.test(e.message||'')){DB.readOnly=true;DB.errTr=false;toast('Bạn chỉ có quyền xem – thay đổi không được lưu.','bad');return}
+  DB.errTr=!c||c==='unavailable'||/deadline|aborted|internal/.test(c);
+  if(!quiet){if(c==='quota_exceeded')toast('Chưa lưu được: máy chủ từ chối vì quá dung lượng (bản ghi quá lớn hoặc bộ nhớ đầy). Hãy xoá bớt dữ liệu cũ rồi làm lại.','bad');
+    else if(DB.errTr)toast('Chưa lưu được – phần mềm sẽ thử lại; nếu mất kết nối lâu hãy kiểm tra lại thay đổi.','bad');
+    else toast('Chưa lưu được thay đổi ('+(c||'lỗi')+') – máy chủ từ chối. Hãy kiểm tra lại dữ liệu rồi làm lại.','bad')}
+  if(DB.errTr)dbRetry()}
 function dbRetry(){clearTimeout(DB._rt);if(DB.readOnly||DB.mode!=='db')return;
-  DB._rt=setTimeout(()=>{if(DB.mode!=='db'||DB.readOnly||!DB.saveErr||dbOnlyBad())return;if(DB.pending||(DB.db&&DB.db.cloud&&DB.lastOk<=DB.errAt)){dbRetry();return}DB.quiet=true;save();if(DB.saveErr&&!DB.pending&&!dbOnlyBad())dbRetry()},10000)}
-/* chỉ còn bản ghi bị từ chối hẳn (không có gì chờ ghi lại) → không tự thử lại */
-const dbOnlyBad=()=>DB.badK.size>0&&!DB.redoK.size&&!(DB.db&&DB.db.ok0&&!DB.db.ok0());
-/* v34.5: kéo dữ liệu về thành công mà đang "Chưa lưu được" (còn bản chờ, hoặc chưa tải xong lúc người dùng lưu) → thử lưu lại NGAY */
-function dbPulled(){DB.lastOk=Date.now();if(DB.mode!=='db'||DB.readOnly||!DB.saveErr||DB.pending||dbOnlyBad())return;clearTimeout(DB._rt);
-  DB._rt=setTimeout(()=>{if(!DB.saveErr||DB.pending)return;DB.quiet=true;save();if(DB.saveErr&&!DB.pending&&!dbOnlyBad())dbRetry()},0)}
-/* nội dung bản ghi k đang có trên máy chủ (theo dữ liệu đã kéo về), dạng chuỗi để so */
-function dbRemStr(k){const i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1);const v=k==='app/config'?remoteCfg:(remote[c]?remote[c].get(id):undefined);return v==null?DB_NONE:JSON.stringify(v)}
-/* ghi lại xong: dựng lại S theo dữ liệu máy chủ đã hoãn. Máy chủ riêng: kéo dữ liệu mới ngay (có cả bản vừa ghi) rồi mới dựng lại */
-function dbRbLater(){if(!DB.redoK.size)DB.rbSince=0;if(!DB.rbLater||DB.writing>0||DB.redoK.size)return;DB.rbLater=false;if(DB.db&&DB.db.pullNow)DB.db.pullNow(true);else rebuild()}
-const DBL={roster:'học viên khoá',courses:'khoá học',exams:'kỳ sát hạch',examres:'kết quả kỳ sát hạch',cabin:'Cabin khoá',datsess:'phiên DAT',sessions:'lịch học tháng',app:'cài đặt'};
-function dbKeyLbl(k){const i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1),cid=id.replace(/-\d+$/,'');
-  return (DBL[c]||c)+((c==='roster'||c==='cabin')?' '+((course(cid)||{}).name||cid):c==='courses'?' '+((course(id)||{}).name||id):c==='sessions'?' '+id:'')}
-function dbConflictMsg(cf){if(!cf||!cf.length)return;const L=[...new Set(cf.map(dbKeyLbl))];DB.lostRed=true;setSync();
-  toast('Trong lúc mất kết nối, máy khác cũng sửa cùng phần dữ liệu ('+L.slice(0,4).join('; ')+(L.length>4?'…':'')+'). Đã lưu thay đổi của máy này đè lên – thay đổi của máy kia ở phần đó có thể mất, hãy kiểm tra lại.','bad')}
+  DB._rt=setTimeout(()=>{if(DB.mode!=='db'||DB.readOnly||!DB.saveErr||!DB.errTr)return;if(DB.pending){dbRetry();return}DB.quiet=true;try{save()}finally{DB.quiet=false}if(DB.saveErr&&DB.errTr&&!DB.pending)dbRetry()},10000)}
 /* rời trang khi còn thay đổi chưa lưu (đang lưu, lưu lỗi, hoặc lưu trên máy bị lỗi) → trình duyệt hỏi lại; chỉ có quyền xem thì không hỏi */
-window.addEventListener('beforeunload',e=>{const bad=DB.mode==='db'?!DB.readOnly&&(DB.pending>0||DB.saveErr||DB.redoK.size>0||DB.badK.size>0):DB.mode==='local'&&LSX.err;if(bad){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{const bad=DB.mode==='db'?!DB.readOnly&&(DB.pending>0||DB.saveErr):DB.mode==='local'&&LSX.err;if(bad){e.preventDefault();e.returnValue=''}});
 const dbFail={n:0};
 function setSync(){const e=document.getElementById('syncState');if(!e)return;
   const fail=DB.mode==='db'&&!DB.pending&&(DB.saveErr||DB.lostRed);
   e.textContent=DB.mode==='db'?(DB.pending?'Đang lưu…':fail?(DB.saveErr?'Chưa lưu được':'Cần kiểm tra lại'):DB.db&&DB.db.cloud?'Đã lưu lên đám mây':'Đã lưu'):DB.mode==='local'?'Lưu trên máy này':'Đang tải…';e.title=e.textContent;e.className='badge '+(DB.pending?'b-warn':fail?'b-bad':DB.mode==='db'?'b-ok':'')}
 function rebuild(){if(DB.writing>0){DB.rbLater=true;return} /* đang ghi tuần tự (claude.ai): dựng lại S sau khi ghi xong */
-  /* v34.4: còn thay đổi chưa ghi được (lỗi tạm thời) → hoãn, giữ thay đổi; v34.5: hoãn tối đa 2 phút, quá hạn thì vẫn dựng lại (lưới an toàn bên dưới báo mất) */
-  if(DB.redoK.size&&!DB.readOnly){if(!DB.rbSince)DB.rbSince=Date.now();const left=RB_MAX-(Date.now()-DB.rbSince);if(left>0){DB.rbLater=true;clearTimeout(DB._rbT);DB._rbT=setTimeout(rebuild,left+50);return}}
-  clearTimeout(DB._rbT);DB.rbSince=0;DB.rbLater=false;
   stuIdxReset();trainReset();const cl=x=>JSON.parse(JSON.stringify(x));
   S.courses=[...remote.courses.values()].map(cl);S.teachers=[...remote.teachers.values()].map(cl);
   S.vehicles=[...remote.vehicles.values()].map(cl);
@@ -1107,11 +1057,8 @@ function rebuild(){if(DB.writing>0){DB.rbLater=true;return} /* đang ghi tuần 
   const oldC=new Set();remote.roster.forEach((d,id)=>{if(d&&!(d.n!=null&&d.c!=null)&&!DB.delPend.has('roster/'+id))oldC.add(id)});
   [...m.keys()].forEach(k=>{if(!k.startsWith('roster/'))return;const d=remote.roster.get(k.slice(7));if(!d)m.delete(k);else if(oldC.has(d.c))m.set(k,'\u0000cu')});
   remote.roster.forEach((d,id)=>{if(!m.has('roster/'+id))m.set('roster/'+id,'\u0000cu')});
-  /* v34.4 lưới an toàn: vẫn dựng lại khi còn thay đổi chưa ghi (chỉ có quyền xem…) mà nội dung mới khác thay đổi đó → báo rõ, giữ trạng thái đỏ */
-  /* v34.5: bản ghi bị từ chối mà dữ liệu dựng lại không còn nội dung đó → bỏ đánh dấu; trạng thái đỏ "Cần kiểm tra lại" tới lần người dùng lưu kế tiếp */
-  if(DB.badK.size){let n=0;DB.badK.forEach((o,k)=>{if((m.get(k)??null)!==o.w){DB.badK.delete(k);n++}});if(n){DB.saveErr=DB.badK.size>0||DB.redoK.size>0;DB.lostRed=true;setSync()}}
-  if(DB.redoK.size){const lost=[...DB.redoK.entries()].filter(([k,o])=>(m.get(k)??null)!==o.w).map(([k])=>k);DB.redoK.clear();DB.wrote.clear();DB.saveErr=DB.badK.size>0;clearTimeout(DB._rt);
-    if(lost.length&&!DB.readOnly){DB.lostRed=true;toast('Thay đổi lúc mất kết nối đã bị thay bằng dữ liệu mới từ máy khác ('+[...new Set(lost.map(dbKeyLbl))].slice(0,4).join('; ')+') – hãy kiểm tra và làm lại.','bad')}setSync()}
+  /* v34.6: dựng lại từ máy chủ trong lúc còn thay đổi chưa lưu được → thay đổi đó có thể đã mất: không báo xanh, đỏ "Cần kiểm tra lại" + báo 1 lần */
+  if(DB.saveErr&&!DB.readOnly&&DB.ready&&!DB.pending){DB.saveErr=false;DB.errTr=false;clearTimeout(DB._rt);if(!DB.lostRed){DB.lostRed=true;toast('Có thay đổi lúc mất kết nối chưa lưu được – có thể đã bị thay bằng dữ liệu mới, hãy kiểm tra và làm lại.','bad')}setSync()}
   DB.synced=m;
   if(DB.ready)exMigSoon(); /* kỳ đến từ máy dùng bản cũ (chưa có oldRule) / bản ghi còn dạng r.x */
   if(DB.needAdvance&&!(DB.db&&DB.db.cloud)){clearTimeout(DB._adv);DB._adv=setTimeout(()=>dbFresh(),1500)}
@@ -1134,8 +1081,10 @@ const DC_ERR='\u0000err';
 async function detectCloud(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return '';
   for(let t=0;t<3;t++){let r;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000+t*750);try{r=await fetch(location.origin+'/api/ping',{cache:'no-store',signal:ac.signal})}finally{clearTimeout(tm)}}catch(e){r=null}
     /* v34.4: chỉ 404 / 405 mới là máy chủ tĩnh (→ lưu trên máy); 5xx thử lại; 4xx khác hoặc trả lời không phải của phần mềm → màn lỗi */
-    /* v34.5: trả lời 200 mà không phải JSON (trang tĩnh trả index.html cho mọi đường dẫn…) → máy chủ tĩnh như trước 34.4; JSON mà không đúng của phần mềm → màn lỗi */
-    if(r){if(r.status===404||r.status===405)return '';if(r.status<500){if(!r.ok)return DC_ERR;if(!/json/i.test(r.headers.get('content-type')||''))return '';let j=null;try{j=await r.json()}catch(e){}return j&&j.app==='tb-dao-tao'?location.origin:DC_ERR}}
+    /* v34.6: trả lời 200 là chính trang HTML của phần mềm (máy chủ tĩnh trả index.html cho mọi đường dẫn) → lưu trên máy như trước; JSON không đúng của phần mềm,
+       trang khác, 4xx khác → màn lỗi */
+    if(r){if(r.status===404||r.status===405)return '';if(r.status<500){if(!r.ok)return DC_ERR;let t='';try{t=await r.text()}catch(e){}
+      let j=null;try{j=JSON.parse(t)}catch(e){}if(j&&j.app==='tb-dao-tao')return location.origin;if(!j&&/TB Đào tạo|CHANGELOG/.test(t))return '';return DC_ERR}}
     if(t<2)await new Promise(z=>setTimeout(z,300))}
   return DC_ERR}
 /* màn lỗi khi trang được phát từ máy chủ dữ liệu (nội bộ / Cloudflare) mà không kết nối được */
@@ -1143,44 +1092,35 @@ function dcFailScreen(){DB.mode='loading';DB.dcFail=true;setSync();const sb=docu
   <h2 style="margin:.2rem 0 .6rem">Không kết nối được máy chủ dữ liệu</h2><p class="muted">Trang được mở từ máy chủ của trung tâm nhưng máy chủ dữ liệu chưa trả lời. Kiểm tra máy chủ (cửa sổ máy chủ nội bộ còn mở không) và kết nối mạng, rồi bấm Thử lại.</p>
   <p class="small muted">Phần mềm không chuyển sang lưu trên máy này để tránh dữ liệu bị tách làm hai nơi.</p><button class="btn btn-primary mt" onclick="location.reload()">${ic('refresh')} Thử lại</button></div>`}
 const CLOUD_PASS_KEY=LS_KEY+'_cloudpass';
-function cloudDb(api,pass){const base=api.replace(/\/+$/,'');let ver=0,timer=null,busy=false,stopped=false,okFirst=false,part=null,forceAt=0;
+function cloudDb(api,pass){const base=api.replace(/\/+$/,'');let ver=0,timer=null,busy=false,stopped=false,okFirst=false;
   const data=new Map(),pend=new Map(),subs=[];
   const col=k=>k.split('/')[0],id=k=>k.slice(k.indexOf('/')+1);
-  /* v34.4/34.5: chờ máy chủ trả lời (phần đầu) tối đa hw ms – kéo 20 giây, ghi 60 giây; phần thân không giới hạn tổng thời gian (dữ liệu lớn),
-     chỉ huỷ khi 30 giây liền không nhận thêm được gì. Quá giờ / mất mạng / thân hỏng = lỗi tạm thời (unavailable) */
-  const NET=m=>{const e=new Error(m||'network');e.code='unavailable';return e};
-  const req=async(path,opt={},hw=20000)=>{let r;const ac=new AbortController();let tm=setTimeout(()=>ac.abort(),hw);
-    try{r=await fetch(base+path,{...opt,headers:{'Content-Type':'application/json','X-App-Pass':pass,...(opt.headers||{})},cache:'no-store',signal:ac.signal})}catch(x){throw NET()}finally{clearTimeout(tm)}
-    let txt='';try{if(r.body&&r.body.getReader){const rd=r.body.getReader(),B=[];for(;;){tm=setTimeout(()=>ac.abort(),30000);let x;try{x=await rd.read()}finally{clearTimeout(tm)}if(x.done)break;B.push(x.value)}txt=await new Blob(B).text()}else txt=await r.text()}catch(x){if(r.ok)throw NET('body')}
-    let j=null;try{j=JSON.parse(txt)}catch(e){}
-    if(!r.ok){const e=new Error((j&&j.error)||('http_'+r.status));e.code=r.status===401?'unauthorized':r.status===413?'quota_exceeded':(r.status>=500||r.status===0)?'unavailable':'bad_request';throw e}if(j==null||typeof j!=='object')throw NET('bad_json');return j};
+  const req=async(path,opt={})=>{let r;try{r=await fetch(base+path,{...opt,headers:{'Content-Type':'application/json','X-App-Pass':pass,...(opt.headers||{})},cache:'no-store'})}catch(x){const e=new Error('network');e.code='unavailable';throw e}
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){const e=new Error((j&&j.error)||('http_'+r.status));e.code=r.status===401?'unauthorized':r.status===413?'quota_exceeded':(r.status>=500||r.status===0)?'unavailable':'bad_request';throw e}return j};
   const emit=(only)=>subs.forEach(s=>{if(only&&!only.has(s.c))return;
     if(s.doc){const v=data.get(s.doc);s.cb({exists:v!==undefined,data:()=>v,metadata:{fromCache:false}})}
     else{const docs=[];data.forEach((v,k)=>{if(col(k)===s.c)docs.push({id:id(k),data:()=>v})});s.cb({docs,metadata:{fromCache:false}})}});
   async function pull(){if(busy||stopped)return;busy=true;const t0=Date.now();
-    /* v34.5: kéo nhiều trang mà lỗi giữa chừng → lần sau đi tiếp từ trang đang dở (part), không làm lại từ đầu; máy chủ trả lại đúng con trỏ cũ → dừng (không lặp vô hạn) */
-    try{let j=null,after='',docs=[];if(part&&part.since===ver)({j,after,docs}=part);
-      do{const r=await req('/api/sync?since='+ver+'&after='+encodeURIComponent(after));if(!j)j=r;docs=docs.concat(Array.isArray(r.docs)?r.docs:[]);const nx=r.more||'';if(nx&&nx===after)throw NET('cursor');after=nx;part=after?{since:ver,j,after,docs}:null}while(after);part=null;const ch=new Set();
+    try{let j=null,after='',docs=[];do{const r=await req('/api/sync?since='+ver+'&after='+encodeURIComponent(after));if(!j)j=r;docs=docs.concat(r.docs||[]);after=r.more||''}while(after);const ch=new Set();
       /* bản ghi máy này đang ghi dở: không lấy bản máy chủ, nhưng vẫn phát lại collection từ dữ liệu cục bộ (ver đã tăng qua bản ghi này) */
       docs.forEach(d=>{ch.add(col(d.k));if(pend.has(d.k))return;if(d.d)data.delete(d.k);else data.set(d.k,d.v)});
-      const first=ver===0;ver=j.ver||ver;okFirst=true;dbPulled();
-      /* v34.5: pullNow(true) sau khi ghi lại xong → dựng lại dù lần kéo không có bản ghi mới (bản vừa ghi đã có trong data) */
-      const frc=forceAt&&t0>=forceAt;if(frc)forceAt=0;if(first||ch.size)emit(first?null:ch);else if(frc)emit(new Set(['courses']));if(cloudDb.err&&cloudDb.told)toast('Đã kết nối lại máy chủ dữ liệu','ok');cloudDb.err=null;cloudDb.told=false;dbFresh(t0)}
+      const first=ver===0;ver=j.ver||ver;okFirst=true;if(first||ch.size)emit(first?null:ch);if(cloudDb.err&&cloudDb.told)toast('Đã kết nối lại máy chủ dữ liệu','ok');cloudDb.err=null;cloudDb.told=false;dbFresh(t0)}
     catch(e){cloudDb.err=e;if(e.code==='unauthorized'){stopped=true;cloudAskPass('Mật khẩu không đúng hoặc đã đổi. Nhập lại mật khẩu.')}else if(ver===0&&!cloudDb.told){cloudDb.told=true;subs.forEach(s=>s.err&&s.err(e))}}
-    finally{busy=false;if(!stopped){clearTimeout(timer);timer=setTimeout(pull,forceAt?300:document.hidden?30000:4000)}}} /* còn yêu cầu kéo ngay (pullNow(true) lúc đang kéo) → kéo lại sau 0,3 giây */
+    finally{busy=false;if(!stopped){clearTimeout(timer);timer=setTimeout(pull,document.hidden?30000:4000)}}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stopped){clearTimeout(timer);pull()}});
   let started=false;const start=()=>{if(!started){started=true;setTimeout(pull,0)}};
-  const api_={cloud:true,ok0:()=>ver>0||okFirst,pullNow:f=>{if(stopped)return;if(f)forceAt=Date.now();clearTimeout(timer);if(busy)timer=setTimeout(pull,300);else pull()},
-    peek:k=>{const v=data.get(k);return v===undefined?DB_NONE:JSON.stringify(v)},
+  /* v34.3: ok0() = đã tải được dữ liệu từ máy chủ ít nhất 1 lần (chưa tải được thì save() không ghi) */
+  const api_={cloud:true,ok0:()=>ver>0||okFirst,
     collection:c=>({onSnapshot:(cb,err)=>{subs.push({c,cb,err});start()}}),
     doc:k=>({onSnapshot:(cb,err)=>{subs.push({c:col(k),doc:k,cb,err});start()},set:v=>api_.batchWrite([[k,v]]),delete:()=>api_.batchWrite([[k,null]])}),
     /* ghi nhiều bản ghi trong 1 lần gửi, chia nhỏ để không vượt giới hạn */
     async batchWrite(ops){const prev=new Map(),sent=new Set();
       ops.forEach(([k,v])=>{if(!prev.has(k))prev.set(k,data.has(k)?{v:data.get(k)}:null);pend.set(k,(pend.get(k)||0)+1);if(v===null)data.delete(k);else data.set(k,v)});
-      try{let part=[],size=0;const send=async()=>{if(part.length){await req('/api/write',{method:'POST',body:JSON.stringify({ops:part})},60000);part.forEach(o=>sent.add(o.k));part=[];size=0}};
+      try{let part=[],size=0;const send=async()=>{if(part.length){await req('/api/write',{method:'POST',body:JSON.stringify({ops:part})});part.forEach(o=>sent.add(o.k));part=[];size=0}};
         for(const[k,v]of ops){const s=v===null?4:JSON.stringify(v).length;if(part.length&&(size+s>3e6||part.length>=300))await send();part.push({k,v});size+=s}await send()}
       /* lô chưa gửi được: trả lại dữ liệu cục bộ như trước (không giữ bản ghi "đã xoá"/"đã ghi" mà máy chủ chưa nhận) */
-      catch(e){prev.forEach((p,k)=>{if(sent.has(k))return;if(p)data.set(k,p.v);else data.delete(k)});e.sent=[...sent];throw e}
+      catch(e){prev.forEach((p,k)=>{if(sent.has(k))return;if(p)data.set(k,p.v);else data.delete(k)});throw e}
       finally{ops.forEach(([k])=>{const n=pend.get(k)-1;n>0?pend.set(k,n):pend.delete(k)})}}};
   return api_}
 function cloudAskPass(msg){return new Promise(res=>{const o=document.createElement('div');o.className='overlay';o.style.zIndex=9999;
@@ -1234,7 +1174,7 @@ async function initDb(){
   DB.db=db;DB.mode='db';const need=COLS.length+1;
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
   const done=k=>{if(DB.loaded.has(k))return;DB.loaded.add(k);if(DB.loaded.size===need){clearTimeout(timer);if(!DB.ready)afterLoad();else if(!DB.apMat){DB.apMat=1;apprMat();datMigNE()}}}; /* v32: tải quá 10 giây → afterLoad đã chạy sớm, chạy lại apprMat 1 lần khi đủ dữ liệu */
-  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>m.set(d.id,d.data()));remote[c]=m;if(!snap.metadata.fromCache)dbPulled();rebuild();if(!snap.metadata.fromCache)done(c)},
+  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>m.set(d.id,d.data()));remote[c]=m;rebuild();if(!snap.metadata.fromCache)done(c)},
     e=>{done(c);if(!dbFail.n++)toast('Không tải được dữ liệu từ máy chủ'+(e&&e.message&&!/^(network|http_)/.test(e.message)?': '+e.message:' ('+(e&&e.code)+')')+'. Phần mềm sẽ tự thử lại.','bad')}));
   db.doc('app/config').onSnapshot(d=>{remoteCfg=d.exists?d.data():null;rebuild();if(!d.metadata.fromCache)done('cfg')},()=>done('cfg'));
 }
@@ -4592,6 +4532,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+  ['34.6','2026-12-17','Đưa phần đồng bộ dữ liệu chung (lưu / tải từ máy chủ) về cách làm cũ ổn định của bản 34.2, bỏ các cơ chế hoãn / ghi lại phức tạp của 34.4–34.5. Giữ cảnh báo khi chưa lưu được: lỗi mạng thì tự thử lưu lại mỗi 10 giây; máy chủ từ chối thì báo rõ, không tự thử lại; nếu dữ liệu đã được tải lại từ máy chủ khi còn thay đổi chưa lưu thì hiện đỏ "Cần kiểm tra lại" và nhắc kiểm tra, làm lại; hỏi trước khi đóng trang khi còn thay đổi chưa lưu. Máy chủ tĩnh trả trang của phần mềm cho /api/ping vẫn chạy lưu trên máy'],
   ['34.5','2026-12-17','Sửa phần đồng bộ của 34.4: phân biệt lỗi ghi tạm thời (mất mạng, quá giờ, máy chủ lỗi) với lỗi cố định (quá dung lượng, không hợp lệ) – bản ghi bị từ chối được báo rõ và không gửi lại mãi, các phần khác vẫn lưu; hoãn dựng lại dữ liệu tối đa 2 phút; tải lần đầu với dữ liệu lớn không bị cắt sau 20 giây (chỉ giới hạn thời gian chờ máy chủ trả lời), kéo dữ liệu lỗi giữa chừng đi tiếp từ trang đang dở; không cảnh báo xung đột giả khi chính máy này đã ghi; kết nối lại thì lưu lại ngay và luôn dựng lại dữ liệu sau khi ghi; Ghi đè nhiều tab không làm sống lại bản sao BC1 / mẫu biểu vừa xoá; máy chủ tĩnh trả trang HTML cho /api/ping vẫn chạy lưu trên máy'],
   ['34.4','2026-12-17','Sửa lỗi kiểm thử vòng 3: mất kết nối lúc lưu – giữ thay đổi trên trang, không dựng lại dữ liệu từ máy chủ cho tới khi lưu lại được (chỉ thử lại sau khi máy chủ trả lời), báo rõ khi máy khác cũng sửa cùng phần dữ liệu hoặc thay đổi bị thay; mỗi lần gọi máy chủ tối đa 20 giây; Ghi đè ở nhiều tab giữ bản sao BC1 / mẫu biểu tab kia vừa thêm; chỉ 404 / 405 mới coi là không có máy chủ, lỗi khác hiện màn Không kết nối được (khoá menu, chỉ còn Thử lại); không hỏi khi rời trang nếu chỉ có quyền xem; việc tự động không báo lỗi khi chưa tải xong dữ liệu; khôi phục giữ Cabin thì bỏ ghép tới học viên không còn; xuất phân công giáo viên luôn có tên tuần; chữ số thẻ Duyệt DAT đủ tương phản ở giao diện sáng'],
   ['34.3','2026-12-16','Sửa lỗi kiểm thử vòng 2: Cabin không gộp nhầm sinh đôi khi nhập lại; tìm học viên không bỏ sót người (khớp rải trên các trường, địa chỉ ở cuối), gõ không dấu ưu tiên đúng trọn từ; Kỳ sát hạch không gộp / không nhân đôi dòng sinh đôi khi nạp lại; nhiều tab lưu trên máy hỏi Tải lại / Ghi đè; nạp DAT hỏi gán khoá trước bảng tóm tắt, giờ âm không cộng vào giờ số tự động / số sàn, nạp lại file cũ không báo lại Số liệu lạ; khôi phục giữ Cabin / bản sao BC1 / mẫu biểu khi file không có hoặc sai kiểu; file Excel xuất, ô chọn xe / khoá và thẻ mẫu biểu ghi B.01; DS ĐẠT / CHƯA ĐẠT ghi mã học viên dạng 79047-20261021-000040, vùng dữ liệu bắt đầu từ cột A; mở từ máy chủ mà không kết nối được thì thử lại và hiện màn báo lỗi (không tự lưu trên máy); Chưa lưu được tự thử lưu lại mỗi 10 giây, cảnh báo khi rời trang; máy chủ nội bộ làm mới bản sao lưu ngày (3 giờ / lần) và tuần (mỗi ngày) khi dữ liệu đổi'],

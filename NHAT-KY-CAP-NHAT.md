@@ -7,6 +7,42 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 34.1 → 34.6 – 16–17/12/2026 (đội kiểm thử liên tục, 4 vòng)
+
+**Giao diện Cài đặt gọn gàng (34.1)**
+- Trang Cài đặt, Cài đặt giao diện và Quản lý dữ liệu chia thành các mục thu/mở. Mỗi mục có một dòng tóm tắt. Có nút "Mở tất cả / Thu tất cả". Mỗi máy nhớ riêng mục nào đang mở.
+- Menu trái có nhóm "Cài đặt & dữ liệu" xổ ra/thu vào.
+
+**Sửa lỗi do đội kiểm thử tìm ra**
+- Không còn ghép nhầm 2 người sinh đôi (trùng tên, trùng ngày sinh, không có mã) ở Cabin và Kỳ sát hạch. Dòng không chắc thì để bạn tự chọn người.
+- Ô tìm kiếm: người khớp đúng dấu, đúng từ trong tên lên đầu, ví dụ gõ "tran" thì Trần đứng trước Trang. Không mất người nào so với trước. Người khớp địa chỉ xếp cuối.
+- Hạng B số tự động hiện thống nhất là **B.01**, cả trên màn hình, file Excel xuất ra và mẫu biểu in. Dữ liệu bên trong không đổi.
+- Trên điện thoại, nút trong bảng to hơn và nút Xoá cách xa nút Sửa.
+- Ô lọc Cabin ghi "Máy 1 · N dòng (M đạt)".
+- Nạp DAT nhiều file thì có tóm tắt từng file, và luôn hỏi gán khoá cho mã khoá mới.
+- Giờ cabin hoặc km DAT vô lý thì gắn nhãn "Số liệu lạ". Km âm không được cộng.
+- Nạp nhầm file vào Kỳ sát hạch thì có cảnh báo đỏ, phải xác nhận thêm mới lưu được.
+- Mã học viên trong DS ĐẠT/CHƯA ĐẠT ghi có dấu "-" như hệ thống đào tạo.
+- Khôi phục file sao lưu bị hỏng hoặc thiếu phần nào thì không còn báo lỗi. Phần file không có thì giữ nguyên dữ liệu đang có, và hộp hỏi ghi rõ phần nào được giữ.
+- Chữ số trên các ô số ở trang DAT dễ đọc hơn ở chế độ sáng.
+
+**Kết nối máy chủ an toàn hơn**
+- Máy chủ chậm hoặc tắt lúc mở trang: phần mềm hiện màn "Không kết nối được máy chủ dữ liệu" kèm nút **Thử lại**. Trước đây phần mềm lặng lẽ chuyển sang lưu riêng trên máy, làm dữ liệu bị tách.
+- Mất mạng lúc đang làm thì hiện **"Chưa lưu được"**, phần mềm tự thử lưu lại sau mỗi 10 giây. Đóng trang lúc đó thì có cảnh báo.
+- Nếu trong lúc mất mạng máy khác đã sửa dữ liệu, thay đổi của máy này có thể không lưu được. Khi đó phần mềm hiện đỏ **"Cần kiểm tra lại"**, không bao giờ báo "Đã lưu" sai.
+- Lưu trên máy mà mở 2 tab: tab kia vừa lưu thì tab này hỏi "Tải lại" hay "Ghi đè", không ghi đè im lặng.
+- Máy chủ nội bộ: bản sao lưu theo ngày được cập nhật trong ngày, nên luôn có dữ liệu mới nhất.
+
+**Giới hạn đã biết**
+- Mất mạng lâu trong lúc máy khác cũng sửa thì thay đổi làm lúc mất mạng có thể phải làm lại. Phần mềm sẽ báo đỏ.
+- Hai người sửa 2 học viên của **cùng một khoá** đúng cùng lúc có thể ghi đè nhau.
+
+**Bạn cần làm:**
+- Tải lại trang (Ctrl+F5) trên mọi máy.
+- Nếu dùng máy chủ nội bộ: chép đè `index.html` và `may-chu-noi-bo\server.py`, rồi mở lại máy chủ.
+
+---
+
 ## Bản 34 – 16/12/2026
 
 **Dữ liệu lưu trong phần mềm theo học viên, không theo file Excel**
