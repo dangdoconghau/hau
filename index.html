@@ -85,6 +85,11 @@ html[data-r631] .sidebar .nav-x:hover{background:rgba(255,255,255,.1);color:#fff
 .card-h{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
 .card-h h3{margin:0;font-size:1rem;font-weight:650}
 .card-h .sub{color:var(--muted);font-size:.8rem}
+/* v34.2: tên khoá / kỳ / học viên dài không dấu cách không làm vỡ bố cục */
+.card-h h3,.card-h h2,.card-h .sub,.topbar h1,.crumb{overflow-wrap:anywhere;min-width:0}
+.kv>div>*{min-width:0;overflow-wrap:anywhere}
+.ph-head>*{min-width:0;overflow-wrap:anywhere}
+.grid>*{min-width:0;overflow-wrap:break-word}
 .grid{display:grid;gap:1rem}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g-dash{grid-template-columns:1.4fr 1fr}
@@ -293,6 +298,28 @@ table.exs tr.exs-tot td{border-top:2px solid var(--border);font-weight:650;backg
 .set-row:last-child{border-bottom:0}
 .set-row .lab{flex:1;min-width:200px}
 .set-row .lab b{display:block;font-size:.9rem}.set-row .lab span{font-size:.78rem;color:var(--muted)}
+/* ----- v34.1: mục thu/mở (accordion) cho Cài đặt, Cài đặt giao diện, Quản lý dữ liệu. Nền đặc, không transform lâu dài ----- */
+.acc-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
+.acc-bar .hint{flex:1;min-width:180px;color:var(--muted);font-size:.82rem}
+.acc-list{display:flex;flex-direction:column;gap:.65rem}
+.acc{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-r);box-shadow:var(--shadow);min-width:0}
+.acc>summary{list-style:none;display:flex;align-items:center;gap:.8rem;min-height:56px;padding:.6rem var(--pad);cursor:pointer;border-radius:var(--card-r);user-select:none;-webkit-tap-highlight-color:transparent;transition:background var(--dur) var(--ease)}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.acc>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.acc[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.acc-ic{width:2.25rem;height:2.25rem;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--text);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.acc-ic svg{width:1.2rem;height:1.2rem}
+.acc-t{flex:1;min-width:0}
+.acc-t b{display:block;font-size:.98rem;font-weight:650}
+.acc-t small{display:block;margin-top:.1rem;color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-chev{width:1.25rem;height:1.25rem;flex:none;color:var(--muted);transition:transform var(--dur) var(--ease)}
+.acc[open]>summary .acc-chev{transform:rotate(180deg)}
+.acc-b{padding:0 var(--pad) var(--pad);border-top:1px solid var(--border);min-width:0}
+.acc[open]>.acc-b{animation:accIn calc(var(--dur)*1.1) var(--ease)}
+@keyframes accIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.acc-b>.table-wrap:first-child,.acc-b>.set-row:first-child{margin-top:.2rem}
+@media (max-width:600px){.acc>summary{padding:.55rem .85rem;gap:.65rem}.acc-b{padding:0 .85rem .85rem}.acc-bar .btn{flex:1}.acc-bar .hint{flex-basis:100%}}
 input[type=range]{accent-color:var(--accent);width:180px}
 input[type=checkbox]{accent-color:var(--accent);width:1rem;height:1rem}
 .switch{width:2.8rem;height:1.6rem;border-radius:99px;background:var(--border);position:relative;cursor:pointer;transition:background var(--dur);border:0;flex:none}
@@ -449,7 +476,7 @@ html[data-skin="1"] body::after{inset:-25%;background:radial-gradient(30% 26% at
 html[data-skin="1"][data-theme=light] body::before,html[data-skin="1"][data-theme=light] body::after{opacity:.5}
 html[data-skin="1"] .sidebar,html[data-skin="1"] .topbar{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
 html[data-skin="1"] .topbar{background:color-mix(in srgb,var(--bg) 55%,transparent)}
-html[data-skin="1"] .card{border-color:var(--border);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-skin="1"] .card,html[data-skin="1"] .acc{border-color:var(--border);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
 html[data-skin="1"] .brand-logo{background:linear-gradient(135deg,#7c3aed,#06b6d4);box-shadow:0 6px 22px rgba(124,58,237,.5)}
 html[data-skin="1"] .nav-item.active{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 32%,transparent),color-mix(in srgb,#06b6d4 14%,transparent))}
 html[data-skin="1"] .kpi .ico{box-shadow:0 0 22px -4px currentColor}
@@ -563,7 +590,7 @@ html[data-r631] .top-search:focus-within{border-color:var(--sec)}
 html[data-r631] .btn:hover,html[data-r631] .kpi:hover{border-color:color-mix(in srgb,var(--sec) 40%,var(--border))}
 html[data-r631] .skin-tile.on{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 18%,transparent)}
 html[data-r631] th.drop{box-shadow:inset 3px 0 0 var(--sec)}
-html[data-r631] .card{box-shadow:var(--shadow)}
+html[data-r631] .card,html[data-r631] .acc{box-shadow:var(--shadow)}
 /* 10%: màu nhấn chỉ cho nút chính (dạng viên thuốc), liên kết, chấm thông báo */
 html[data-r631] .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--acc-ink);border-radius:99px;padding:0 1.15rem;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
 html[data-r631][data-btn=soft] .btn-primary,html[data-r631][data-btn=outline] .btn-primary{color:var(--acc-text);box-shadow:none}
@@ -594,7 +621,7 @@ html[data-skin="9"] .sidebar,html[data-skin="9"] .topbar{backdrop-filter:blur(22
 html[data-skin="9"] .sidebar{background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%),var(--bg2);border:1px solid var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge)}
 html[data-skin="9"] .side-in{border-radius:inherit}
 html[data-skin="9"] .topbar{background:var(--bg2);border-bottom-color:var(--edge)}
-html[data-skin="9"] .card{background:var(--panel);border-color:var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge)}
+html[data-skin="9"] .card,html[data-skin="9"] .acc{background:var(--panel);border-color:var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge)}
 html[data-skin="9"] .sidebar .nav-item{color:color-mix(in srgb,var(--text) 86%,transparent);border-radius:12px}
 html[data-skin="9"] .sidebar .nav-item:hover{color:var(--text)}
 html[data-skin="9"] .sidebar .nav-item.active{background:var(--act);color:var(--text);box-shadow:inset 0 0 0 1px var(--edge),0 4px 14px rgba(20,30,70,.12)}
@@ -721,6 +748,12 @@ html[data-anim=off]::view-transition-old(root),html[data-anim=off]::view-transit
 html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 /* tắt hiệu ứng lặp khi hệ điều hành bật "giảm chuyển động" */
 @media (prefers-reduced-motion:reduce){html[data-skin] *,html[data-skin] *::before,html[data-skin] *::after,html[data-skin] body::before,html[data-skin] body::after{animation:none!important}}
+/* v34.2: điện thoại – nút nhỏ trong bảng / hàng cao ~36px, nút Xoá cách xa nút Sửa */
+@media (max-width:600px){
+  .btn-sm{height:36px;min-height:36px}.btn-icon,.btn-sm.btn-icon{width:36px;height:36px;min-width:36px}
+  .chip{height:36px}.seg button{min-height:36px}.modal-h .btn-icon{width:36px;height:36px}
+  .btn+.btn.btn-danger.btn-icon,.btn+.btn.btn-danger.btn-sm{margin-left:12px}
+}
 </style>
 <div class="app">
   <aside class="sidebar" id="sidebar"></aside>
@@ -745,7 +778,7 @@ html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!import
 /* ===================== CONSTANTS ===================== */
 const LS_KEY='tb_daotao_v1';
 const HANGS=['B.AT','B','C1','C','D1','D2','D','CE'];
-const HANG_NAME={'B.AT':'B số tự động','B':'B','C1':'C1','C':'C','D1':'D1','D2':'D2','D':'D','CE':'CE'};
+const HANG_NAME={'B.AT':'B.01 (số tự động)','B':'B','C1':'C1','C':'C','D1':'D1','D2':'D2','D':'D','CE':'CE'};
 const DEFAULT_REQ={
   'B.AT':{cabin:2,h:15,km:710,days:80},'B':{cabin:3,h:20,km:810,days:90},'C1':{cabin:3,h:24,km:825,days:120},
   'C':{cabin:3,h:24,km:825,days:150},'D1':{cabin:3,h:12,km:300,days:60},'D2':{cabin:3,h:12,km:300,days:60},
@@ -862,6 +895,20 @@ const qmatch=(q,...f)=>{q=norm(q);if(!q)return true;const h=norm(f.join(' '));re
 /* tìm người: khớp khi mọi từ nằm trong HỌ TÊN, hoặc cả chuỗi nằm trong một trường khác (CCCD, SĐT, mã, khoá, địa chỉ…)
    – tránh "Vũ Tiến" ra "Trần Tiến An" chỉ vì địa chỉ có "Vũ Thư" */
 const nameMatch=(q,name,...f)=>{q=norm(q);if(!q)return true;const n=norm(name);if(q.split(' ').every(t=>n.includes(t)))return true;return f.some(x=>norm(x).includes(q))};
+/* ===================== TÌM NGƯỜI – XẾP HẠNG (v34.2) ===================== */
+/* Dùng chung cho các ô tìm học viên / thí sinh: khớp tên (mọi từ gõ nằm trong họ tên, so không dấu) → xếp người đúng dấu và đúng trọn từ lên đầu;
+   không khớp tên thì cả chuỗi phải nằm trong 1 trường khác (CCCD, SĐT, mã, khoá…); địa chỉ chỉ dùng khi không ai khớp tên / trường khác.
+   Chuẩn hoá có cache theo chuỗi gốc để gõ nhanh không chậm */
+const PQC=new Map();
+function pqInfo(v){v=String(v??'');let o=PQC.get(v);if(!o){if(PQC.size>30000)PQC.clear();const n=norm(v),a=v.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+  o={n,a,W:new Set(n.split(' ')),AW:new Set(a.split(' '))};PQC.set(v,o)}return o}
+/* điểm khớp tên: 0 = không khớp; 1 khớp không dấu; +2 đúng trọn từ; +4 đúng dấu; +8 đúng dấu và đúng trọn từ */
+function pqScore(q,name){const Q=pqInfo(q);if(!Q.n)return 1;const N=pqInfo(name),T=Q.n.split(' ');if(!T.every(t=>N.n.includes(t)))return 0;
+  let sc=1;if(T.every(t=>N.W.has(t)))sc+=2;const A=Q.a.split(' ');if(A.every(t=>N.a.includes(t)))sc+=A.every(t=>N.AW.has(t))?12:4;return sc}
+/* lọc + xếp hạng danh sách L (giữ thứ tự sẵn có trong cùng mức điểm). get(x) → [họ tên, [trường khác…], [địa chỉ…]] */
+function pplRank(L,q,get){const Q=pqInfo(q);if(!Q.n)return L;const A=[],B=[],C=[],has=V=>(V||[]).some(v=>v!=null&&v!==''&&pqInfo(v).n.includes(Q.n));
+  L.forEach((x,i)=>{const g=get(x),sc=pqScore(q,g[0]);if(sc)A.push([sc,i,x]);else if(has(g[1]))B.push(x);else if(has(g[2]))C.push(x)});
+  if(!A.length&&!B.length)return C;A.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);return A.map(a=>a[2]).concat(B)}
 const initials=n=>{const p=String(n).trim().split(/\s+/);return ((p[p.length-2]||'')[0]||'')+((p[p.length-1]||'')[0]||'')};
 const r1=n=>Math.round(n*10)/10;
 function parseDate(v){
@@ -1049,11 +1096,23 @@ function cloudAskPass(msg){return new Promise(res=>{const o=document.createEleme
   o.querySelector('#cpl').onclick=()=>{o.remove();res(null)}})}
 function cloudPass(){try{return sessionStorage.getItem(CLOUD_PASS_KEY)||localStorage.getItem(CLOUD_PASS_KEY)}catch(e){return null}}
 function cloudLogout(){try{localStorage.removeItem(CLOUD_PASS_KEY);sessionStorage.removeItem(CLOUD_PASS_KEY)}catch(e){}location.reload()}
+/* ===================== LƯU CỤC BỘ – NHIỀU TAB (v34.2) ===================== */
+/* đọc S từ localStorage (chế độ local) */
+function lsLoad(){try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);try{S.forms=JSON.parse(localStorage.getItem(LS_KEY+'_forms'))||[]}catch(e){S.forms=[]}save._fj=JSON.stringify(S.forms);(S.exams||[]).forEach(exMigExam);S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.cab=S.cab||[];S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{}),ltCfg:(s.settings||{}).ltCfg||null});return true}}catch(e){}return false}
+/* tab khác lưu dữ liệu (sự kiện "storage") → nạp lại; đang mở hộp nhập liệu (có thể chưa lưu) thì chờ người dùng đóng hộp rồi hỏi */
+const LSX={pend:false,t:0};
+function lsWatch(){window.addEventListener('storage',ev=>{if(DB.mode!=='local'||!ev.key||!ev.key.startsWith(LS_KEY)||ev.key.endsWith('_prefs'))return;
+  if(document.querySelector('#modal-root .overlay')){if(!LSX.pend){LSX.pend=true;toast('Dữ liệu vừa được thay đổi ở tab khác – đóng hộp đang mở để tải lại','warn');
+    clearInterval(LSX.t);LSX.t=setInterval(()=>{if(document.querySelector('#modal-root .overlay'))return;clearInterval(LSX.t);LSX.pend=false;
+      confirmBox('Dữ liệu vừa được thay đổi ở tab khác. Tải lại dữ liệu mới nhất? (Thay đổi chưa lưu ở tab này sẽ mất.)',()=>lsReload(),'Tải lại')},800)}return}
+  clearTimeout(LSX.d);LSX.d=setTimeout(lsReload,150)})}
+function lsReload(){if(!lsLoad())return;stuIdxReset();trainReset();cabDirty();exFlagAll();applySettings();renderSidebar();renderPage();toast('Dữ liệu vừa được thay đổi ở tab khác – đã tải lại','warn')}
+
 async function initDb(){
   try{window.claude&&window.claude.use('downloads').then(x=>DL=x,()=>{})}catch(e){}
   let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
   if(!db){const capi=CLOUD_API||await detectCloud();if(capi){CLOUD_BASE=capi;let p=cloudPass();if(!p)p=await cloudAskPass();if(p){db=cloudDb(capi,p)}}}
-  if(!db){DB.mode='local';try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){S=s;try{S.bc1files=JSON.parse(localStorage.getItem(LS_KEY+'_bc1'))||[]}catch(e){S.bc1files=[]}save._bj=JSON.stringify(S.bc1files);try{S.forms=JSON.parse(localStorage.getItem(LS_KEY+'_forms'))||[]}catch(e){S.forms=[]}save._fj=JSON.stringify(S.forms);(S.exams||[]).forEach(exMigExam);S.dat=S.dat?{cfg:Object.assign(DAT_DEF(),S.dat.cfg||{}),files:S.dat.files||[],sess:S.dat.sess||[]}:emptyDat();S.cab=S.cab||[];S.settings=Object.assign({},DEF_SETTINGS,loadPrefs(),{req:Object.assign({},DEFAULT_REQ,(s.settings||{}).req||{}),ltCfg:(s.settings||{}).ltCfg||null})}}catch(e){}afterLoad();return}
+  if(!db){DB.mode='local';lsLoad();lsWatch();afterLoad();return}
   DB.db=db;DB.mode='db';const need=COLS.length+1;
   const timer=setTimeout(()=>{if(!DB.ready){toast('Chưa kết nối được dữ liệu. Nội dung có thể chưa đầy đủ.','warn');afterLoad()}},10000);
   const done=k=>{if(DB.loaded.has(k))return;DB.loaded.add(k);if(DB.loaded.size===need){clearTimeout(timer);if(!DB.ready)afterLoad();else if(!DB.apMat){DB.apMat=1;apprMat();datMigNE()}}}; /* v32: tải quá 10 giây → afterLoad đã chạy sớm, chạy lại apprMat 1 lần khi đủ dữ liệu */
@@ -1261,6 +1320,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.s
 const NAV_DT=[['process','Quy trình khoá học','flow'],['courses','Khoá học – Báo cáo 1','book'],['schedule','Thời khoá biểu','cal'],['candidates','Báo cáo thí sinh','users'],['exams','Kỳ sát hạch','clip'],['forms','Mẫu biểu in','file']];
 function renderSidebar(){
   const p=curPage,cs=crSubOf();if(cs&&UI._crAuto!==cs){UI.sideOpen.cr=true;UI.sideOpen.dt=true}UI._crAuto=cs;UI._crSide=cs;const it=(id,label,icon,extra='')=>`<a class="nav-item ${p===id?'active':''}" href="#${id}" onclick="toggleSide(false)" aria-label="${esc(label)}" data-tip="${esc(label)}">${ic(icon)}<span class="grow">${label}</span>${extra}</a>`;
+  const sysActive=curPage==='giaodien'||curPage==='caidat'||curPage==='dulieu';if(sysActive&&!UI._sysIn)UI.sideOpen.sys=true;UI._sysIn=sysActive; /* v34.1: vào trang trong nhóm Hệ thống thì tự xổ ra */
   const dtActive=NAV_DT.some(n=>n[0]===p)||p==='course'||p==='exam'||p==='dat';
   /* khung tĩnh (nút thu/mở, vệt rê chuột) tạo một lần; mỗi lần đổi trang chỉ vẽ lại phần .side-in */
   const sb=document.getElementById('sidebar');let inr=sb.querySelector(':scope>.side-in');
@@ -1272,9 +1332,8 @@ function renderSidebar(){
   <button class="nav-item nav-grp ${dtActive&&!UI.sideOpen.dt?'active':''}" onclick="UI.sideOpen.dt=!UI.sideOpen.dt;renderSidebar()" aria-expanded="${UI.sideOpen.dt?'true':'false'}">${ic('grad')}<span class="grow">Phòng Đào tạo</span>${ic('chevD','chev '+(UI.sideOpen.dt?'':'rot'))}</button>
   <div class="nav-sub ${UI.sideOpen.dt?'':'closed'}"><div>${NAV_DT.map(n=>n[0]==='candidates'?navCrHTML(p,cs):`<a class="nav-item ${p===n[0]||(p==='course'&&n[0]==='courses')||(p==='exam'&&n[0]==='exams')?'active':''}" href="#${n[0]}" onclick="toggleSide(false)" aria-label="${esc(n[1])}" data-tip="${esc(n[1])}">${ic(n[2])}<span class="grow">${n[1]}</span></a>`).join('')}</div></div>
   <div class="nav-label">Hệ thống</div>
-  ${it('giaodien','Cài đặt giao diện','palette')}
-  ${it('caidat','Cài đặt','gear')}
-  ${it('dulieu','Quản lý dữ liệu','db')}
+  <button class="nav-item nav-grp ${sysActive&&!UI.sideOpen.sys?'active':''}" onclick="UI.sideOpen.sys=!UI.sideOpen.sys;renderSidebar()" aria-expanded="${UI.sideOpen.sys?'true':'false'}">${ic('gear')}<span class="grow">Cài đặt &amp; dữ liệu</span>${ic('chevD','chev '+(UI.sideOpen.sys?'':'rot'))}</button>
+  <div class="nav-sub ${UI.sideOpen.sys?'':'closed'}"><div>${it('giaodien','Cài đặt giao diện','palette')}${it('caidat','Cài đặt','gear')}${it('dulieu','Quản lý dữ liệu','db')}</div></div>
   <div class="side-foot">Dữ liệu dùng chung cho mọi người được chia sẻ trang. Nên sao lưu định kỳ trong <a class="link" href="#caidat">Cài đặt</a>.</div>`;
 }
 /* ----- Báo cáo thí sinh: 3 mục điều kiện LT online / Cabin / DAT là mục con xổ ra / thu vào (v33) ----- */
@@ -1349,7 +1408,9 @@ const field=(label,html,full)=>`<div class="field ${full?'full':''}"><label>${la
 const inp=(id,val='',type='text',extra='')=>`<input class="input" id="${id}" type="${type}" value="${esc(val)}" ${type==='date'?'min="1900-01-01" max="2100-12-31" ':''}${extra}>`;
 const sel=(id,opts,val,extra='')=>`<select class="input" id="${id}" ${extra}>${opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select>`;
 const hangOpts=()=>HANGS.map(h=>[h,HANG_NAME[h]]);
-const hangChip=h=>`<span class="hang">${esc(h==='B.AT'?'B-AT':h)}</span>`;
+/* v34.2: hạng B số tự động lưu nội bộ là 'B.AT', hiển thị thống nhất 'B.01' */
+const hangLbl=h=>h==='B.AT'?'B.01':(h||'');
+const hangChip=h=>`<span class="hang">${esc(hangLbl(h))}</span>`;
 const stepBadge=n=>{const s=STEPS[n-1];return s?`<span class="badge tone" style="--bc:${s.c}"><span class="dot"></span>${n}. ${s.name}</span>`:''};
 
 /* ===================== HỘP HỎI LỒNG =====================
@@ -1590,10 +1651,10 @@ function editCourse(id){if(id&&!course(id)){goneMsg();return} /* khoá đã bị
      const apply=()=>{let nh=0;if(id){const c=course(id);if(!c){goneMsg();return}Object.assign(c,d);
          /* hạng của học viên đi theo hạng của khoá (đổi khoá B → B số tự động thì mọi học viên trong khoá cũng đổi) */
          studentsOf(c.id).forEach(s=>{if(s.hang!==hang){s.hang=hang;nh++}});setCourseStep(c,step)}else S.courses.push({id:uid(),...d,step,bc1Sent:null,bc1No:'',tasks:{}});
-       save();renderPage();toast('Đã lưu khoá '+name+(nh?` · đổi hạng ${nh} học viên sang ${hang==='B.AT'?'B số tự động':hang}`:''),'ok')};
+       save();renderPage();toast('Đã lưu khoá '+name+(nh?` · đổi hạng ${nh} học viên sang ${hang==='B.AT'?'B.01 (số tự động)':hang}`:''),'ok')};
      /* tên trùng khoá khác (không phân biệt hoa thường, bỏ dấu cách thừa) → hỏi trước khi lưu */
      const nk=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim(),dup=S.courses.find(x=>x.id!==id&&nk(x.name)===nk(name));
-     if(dup){confirmBack(`Đã có khoá tên <b>${esc(dup.name)}</b> (hạng ${esc(dup.hang)}, khai giảng ${fmt(dup.khaiGiang)}, ${studentsOf(dup.id).length} học viên). Vẫn lưu khoá này với tên trùng?`,apply,'Vẫn lưu',()=>editCourse(id));return false}
+     if(dup){confirmBack(`Đã có khoá tên <b>${esc(dup.name)}</b> (hạng ${esc(hangLbl(dup.hang))}, khai giảng ${fmt(dup.khaiGiang)}, ${studentsOf(dup.id).length} học viên). Vẫn lưu khoá này với tên trùng?`,apply,'Vẫn lưu',()=>editCourse(id));return false}
      apply()}});
 }
 /* Xoá khoá: xoá học viên, lịch DAT, bản ghi cabin của khoá; gỡ khoá khỏi kỳ sát hạch; kết quả sát hạch giữ nguyên (bỏ liên kết tới học viên bị xoá) */
@@ -1863,10 +1924,10 @@ function warnsOf(s){const w=[],c=course(s.courseId),t=trainOf(s);
   return w}
 const givenKey=n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1]+' '+p.slice(0,-1).join(' ')};
 function filteredCandidates(){const nq=norm(CR.nameQ);
-  let L=S.students.filter(s=>{if(CR.courses.length&&!CR.courses.includes(s.courseId))return false;if(UI.fStep&&s.step!==+UI.fStep)return false;if(UI.fHang&&s.hang!==UI.fHang)return false;if(nq&&!norm(s.name).includes(nq))return false;
-    if(!UI.q)return true;const c=course(s.courseId)||{};return nameMatch(UI.q,s.name,c.name,s.hang,HANG_NAME[s.hang],s.cccd,s.phone,s.address,fmt(s.dob),s.maDK,s.soHS)});
+  let L=S.students.filter(s=>{if(CR.courses.length&&!CR.courses.includes(s.courseId))return false;if(UI.fStep&&s.step!==+UI.fStep)return false;if(UI.fHang&&s.hang!==UI.fHang)return false;if(nq&&!norm(s.name).includes(nq))return false;return true});
   if(CR.sort){const{k,d}=CR.sort;const key=k==='name'?s=>givenKey(s.name):k==='ho'?s=>s.name:s=>(course(s.courseId)||{}).name||'';
     L=L.map(s=>[key(s),s]).sort((a,b)=>d*a[0].localeCompare(b[0],'vi',{sensitivity:'base',numeric:true})||a[1].name.localeCompare(b[1].name,'vi')).map(x=>x[1])}
+  if(UI.q)L=pplRank(L,UI.q,s=>{const c=course(s.courseId)||{};return[s.name,[c.name,s.hang,hangLbl(s.hang),HANG_NAME[s.hang],s.cccd,s.phone,fmt(s.dob),s.maDK,s.soHS],[s.address]]});
   return L}
 function selAll(on){filteredCandidates().forEach(s=>UI.sel[on?'add':'delete'](s.id));renderPage()}
 function crReset(){UI.q='';CR.courses=[];UI.fStep='';UI.fHang='';CR.nameQ='';CR.sort=null;renderPage()}
@@ -2139,12 +2200,13 @@ function dBuild(PL,C,PT){const m=new Map(),okS=String(C.okSt).split(',').map(nor
   /* trùng giờ xe: cùng biển số, 2 học viên khác nhau, chồng giờ (nối tiếp đúng phút không tính) – quét theo xe đã sắp theo giờ */
   pv.forEach(a=>{a.sort((p,q)=>p.s-q.s);let act=[];a.forEach(x=>{act=act.filter(y=>y.e>x.s);act.forEach(y=>{if(y.c!==x.c&&x.e>y.s&&x.e>x.s&&y.e>y.s){x.ovx=1;y.ovx=1;x.ovp.push(y);y.ovp.push(x)}});act.push(x)})});
   m.forEach((a,code)=>{a.sort((p,q)=>p.s-q.s);let me=-Infinity,mi=0;a.forEach(x=>x.ov=0);a.forEach((x,i)=>{if(x.s<me){x.ov=1;a[mi].ov=1}if(x.e>me){me=x.e;mi=i}});
-    const u=k=>[...new Set(a.map(x=>x[k]).filter(Boolean))],r={code,name:a[0].nm,dob:u('b').join(', '),cccd:u('cccd').join(', '),gv:u('gv').join(', '),gvm:u('gvm').join(', '),dsx:u('pl').join(', '),src:a[0].src,n:a.length,tk:0,th:0,vh:0,vkm:0,auto:0,man:0,night:0,unk:0,exp:0,ov:0,ovx:0,vnn:0,last:0,
+    const u=k=>[...new Set(a.map(x=>x[k]).filter(Boolean))],r={code,name:a[0].nm,dob:u('b').join(', '),cccd:u('cccd').join(', '),gv:u('gv').join(', '),gvm:u('gvm').join(', '),dsx:u('pl').join(', '),src:a[0].src,n:a.length,tk:0,th:0,vh:0,vkm:0,auto:0,man:0,night:0,unk:0,exp:0,ov:0,ovx:0,vnn:0,odd:0,last:0,
       ses:a,kh:a[a.length-1].kh,khi:a[a.length-1].khi?1:0,fst:a[0].s,lst:Math.max(...a.map(x=>x.e))},cc={},vm={};
     a.forEach(x=>{x.vs=dVeh(x,C);const vv=dVget(x.pl,C)||{},vn=(vv.note||'').trim();x.vn=vn;if(vn){r.vnn++;(vm[x.pl]=vm[x.pl]||{n:0,t:vn}).n++}
       x.ty=vv.type||(x.pl?PT.get(dPkey(x.pl)):'')||'';x.tyi=!vv.type&&!!x.ty;x.ok=okS.includes(norm(x.st))&&x.vs==='ok'&&!(C.exOv&&(x.ov||x.ovx));x.nt=dNight(x.s,x.e,C);
+      x.odd=x.km<0||x.h<0||x.h>24?1:0;if(x.odd)r.odd++; /* v34.2: km / giờ vô lý (âm, phiên > 24 giờ): vẫn nhận, gắn cờ; km / giờ âm không cộng vào số hợp lệ */
       r.tk+=x.km;r.th+=x.h;if(x.vs==='unk')r.unk++;if(x.vs==='exp')r.exp++;if(x.ov)r.ov++;if(x.ovx)r.ovx++;
-      if(x.ok){r.vh+=x.h;r.vkm+=x.km;r.night+=x.nt;if(x.ty==='auto')r.auto+=x.h;if(x.ty==='manual')r.man+=x.h;if(x.e>r.last)r.last=x.e}cc[x.ct]=(cc[x.ct]||0)+1});
+      if(x.ok){r.vh+=Math.max(0,x.h);r.vkm+=Math.max(0,x.km);r.night+=x.nt;if(x.ty==='auto')r.auto+=x.h;if(x.ty==='manual')r.man+=x.h;if(x.e>r.last)r.last=x.e}cc[x.ct]=(cc[x.ct]||0)+1});
     r.ct=Object.keys(cc).sort((p,q)=>cc[q]-cc[p])[0]||'';{const L=a.filter(x=>x.ct===r.ct);r.cti=L.length&&L.every(x=>x.cti===1)?1:0}
     r.hi=C.hang.findIndex(h=>String(h.al).split(',').map(norm).includes(norm(r.ct)));
     const h=C.hang[r.hi];r.hang=h?h.k:(r.ct||'?');const ms=[];let any=0;
@@ -2172,7 +2234,7 @@ const dCls=c=>c==='ok'?'b-ok':c==='warn'?'b-warn':c==='bad'?'b-bad':'';
 const dColor=c=>c==='ok'?'var(--ok-t)':c==='warn'?'var(--warn-t)':c==='bad'?'var(--bad-t)':'inherit';
 const khx=k=>S.dat.cfg.kmap[k]?k+' → '+S.dat.cfg.kmap[k]:k;
 const dGuess=(on,t)=>on?`<div class="small muted" title="${esc(t)}">tự đoán</div>`:'';
-const dHangCell=r=>esc(r.hang)+dGuess(r.cti,'File không có cột hạng – đoán theo phiên cùng mã ở nguồn khác hoặc chữ đầu tên khoá. Khai báo ở Cài đặt › Phân biệt khoá học.');
+const dHangCell=r=>esc(hangLbl(r.hang))+dGuess(r.cti,'File không có cột hạng – đoán theo phiên cùng mã ở nguồn khác hoặc chữ đầu tên khoá. Khai báo ở Cài đặt › Phân biệt khoá học.');
 const dKhCell=r=>esc(khx(r.kh))+dGuess(r.khi,'File không có cột khoá – lấy theo phiên cùng mã ở nguồn khác hoặc khoá gần nhất của học viên.');
 /* tìm học viên theo mã: bản đang hiển thị (theo khoảng thời gian) / bản đầy đủ (dùng khi duyệt) */
 function dFind(code,src){dCalc();for(const s of[src||DT.src,...DSRC]){const r=DT.BY[s]&&DT.BY[s].RM.get(code);if(r)return r}return null}
@@ -2248,7 +2310,9 @@ function datGo(sid){const s=student(sid);if(s&&s.datCode){location.hash=datHref(
 function datPickFiles(){filePick('.xlsx,.xls,.csv',true,F=>datImport(F))}
 /* nội dung một dòng phiên theo các cột phần mềm dùng (không phụ thuộc thứ tự cột của file) – so khi nạp trùng mã phiên */
 const dRowSig=(r,f)=>{if(!f)return'';const I=dIdx(f);return JSON.stringify(Object.keys(DFM).map(k=>I[k]<0?'':dNfc(r[I[k]])))};
-async function datImport(files){if(!needXlsx())return;
+/* v34.2: số liệu từng file của lần nạp (lỗi giờ, số liệu lạ, phiên trùng khác nội dung) */
+let DSTAT=new Map(),DSUMKH=null;
+async function datImport(files){if(!needXlsx())return;DSTAT=new Map();
   /* v34: dữ liệu quản lý theo học viên – nạp lại (kể cả file cùng tên) là GỘP: phiên mới thêm; trùng mã phiên trong cùng nguồn: giống thì bỏ qua,
      khác thì HỎI (mặc định giữ dữ liệu đang có; chọn cập nhật thì dòng chuyển sang bản ghi file mới để xuất nguồn đúng tiêu đề); không xoá phiên nào */
   const D=S.dat;let bad=0,anyOk=0;const sess=D.sess.slice(),fl=D.files.slice(),fm=new Map(fl.map(x=>[x.id,x])),metas=[],pend=new Map();
@@ -2256,13 +2320,14 @@ async function datImport(files){if(!needXlsx())return;
     for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
       const hi=rows.findIndex(dHrow);if(hi<0)continue;ok=1;anyOk=1;
       const hd=rows[hi].map(dNfc),name=f.name+(wb.SheetNames.length>1?' #'+sn:''),src=dsrc(hd);
-      const meta={id:uid(),name,src,hd,pre:rows.slice(0,hi),n:0,u:0,k:0,at:Date.now()},I=dIdx(meta),sn0=DSCODE[src];fm.set(meta.id,meta);metas.push(meta);
+      const meta={id:uid(),name,src,hd,pre:rows.slice(0,hi),n:0,u:0,k:0,at:Date.now()},MS={b:0,o:0,p:0},I=dIdx(meta),sn0=DSCODE[src];fm.set(meta.id,meta);metas.push(meta);
       const ex=new Map();sess.forEach((q,j)=>{const g=fm.get(q.f);if(g&&dSrcN(g)===sn0){const x=dIdx(g);if(x.id>=0)ex.set(String(q.r[x.id]??'').trim(),j)}});
-      for(const r of rows.slice(hi+1)){const id=String(r[I.id]??'').trim();if(!id)continue;if(!dPt(r[I.s])){bad++;continue}const j=ex.get(id);
+      DSTAT.set(meta,MS);for(const r of rows.slice(hi+1)){const id=String(r[I.id]??'').trim();if(!id)continue;if(!dPt(r[I.s])){bad++;MS.b++;continue}const j=ex.get(id);
+        if((I.km>=0&&dNum(r[I.km])<0)||(I.h>=0&&(dHrs(r[I.h])<0||dHrs(r[I.h])>24)))MS.o++; /* v34.2: km / giờ vô lý – vẫn nhận, đếm để báo */
         if(j==null){sess.push({f:meta.id,r});ex.set(id,sess.length-1);meta.n++;continue}
         const P0=pend.get(j),cur=P0?P0.q:sess[j],nw={f:meta.id,r};
         if(dRowSig(cur.r,fm.get(cur.f))===dRowSig(r,meta)){meta.k++;continue}
-        pend.set(j,{q:nw,old:sess[j],m:meta,id})}}
+        if(!P0)MS.p++;pend.set(j,{q:nw,old:sess[j],m:meta,id})}}
     if(!ok)toast('Không nhận diện được '+f.name+' (thiếu cột “Mã phiên học” / “Mã phiên”)','warn')}catch(err){toast('Không đọc được '+f.name,'bad')}}
   if(!anyOk)return;
   DIMP={sess,fl,fm,metas,pend,bad,f0:new Set(D.files.map(f=>f.id)),ref:D.sess};
@@ -2292,7 +2357,16 @@ function datImportFinish(upd){const X=DIMP;DIMP=null;if(!X)return;closeModal();c
   save();renderPage();toast(`Đã nạp: ${add} mới · ${nu} cập nhật · ${same} trùng không đổi`+(kept?` · giữ nguyên ${kept} phiên đang có (không cập nhật)`:'')+(X.bad?` · ${X.bad} dòng không đọc được giờ`:''),add||nu?'ok':'warn');
   /* v29: hỏi khoá Báo cáo 1 cho mã khoá CHƯA gán có trong các phiên vừa thêm / cập nhật */
   const nf=new Set(metas.map(m=>m.id)),kc=D.cfg.kc||{},kh=[...new Set(P1.filter(x=>nf.has(x.f)).map(x=>x.kh))].filter(k=>k&&!kc[k]).sort();
+  /* v34.2: nạp nhiều file / sheet, hoặc có số liệu lạ → bảng tóm tắt từng file; hỏi khoá BC1 sau khi đóng bảng */
+  const odd=metas.reduce((a,m)=>a+((DSTAT.get(m)||{}).o||0),0);
+  if(metas.length>1||odd){DSUMKH=kh;datImpSummary(metas,upd,odd);return}
   if(kh.length)setTimeout(()=>datKcAsk(kh),S.settings.anim?350:30)}
+function datImpSummary(metas,upd,odd){const row=m=>{const t=DSTAT.get(m)||{b:0,o:0,p:0};return `<tr><td class="small">${esc(m.name)}</td><td class="small nowrap">${esc(DSCODE[m.src]||m.src||'')}</td><td>${m.n}</td><td>${upd?t.p:0}</td><td>${m.k}${!upd&&t.p?` <span class="small muted">(+${t.p} giữ nguyên)</span>`:''}</td><td>${t.b?`<span class="badge b-bad">${t.b}</span>`:'0'}</td><td>${t.o?`<span class="badge b-warn">${t.o}</span>`:'0'}</td></tr>`};
+  openModal({title:'Kết quả nạp file DAT',wide:true,body:`${odd?`<div class="alert-row mb"><span style="color:var(--warn-t)">${ic('alert')}</span><span><b>${odd} phiên có số liệu lạ</b> (km hoặc giờ âm, phiên quá 24 giờ) – vẫn nhận, đánh dấu "Số liệu lạ" ở dòng học viên; km / giờ âm không tính vào số hợp lệ.</span></div>`:''}
+   <div class="table-wrap" style="max-height:55vh"><table><thead><tr><th>File</th><th>Nguồn</th><th>Mới</th><th>Cập nhật</th><th>Trùng</th><th>Lỗi giờ</th><th>Số liệu lạ</th></tr></thead><tbody>${metas.map(row).join('')}</tbody></table></div>
+   <p class="small muted" style="margin-bottom:0">"Lỗi giờ": dòng không đọc được giờ bắt đầu – không nạp. "Trùng": phiên đã có, nội dung giống.</p>`,
+   footer:`<div class="modal-f"><button class="btn btn-primary" onclick="datImpSumDone()">Xong</button></div>`})}
+function datImpSumDone(){closeModal();const k=DSUMKH;DSUMKH=null;if(k&&k.length)setTimeout(()=>datKcAsk(k),S.settings.anim?350:30)}
 /* ---------- gán mã khoá DAT → khoá Báo cáo 1 (v29) ---------- */
 function datKhRows(kh){dCalc();const R=[];DSRC.forEach(s=>DT.BYF[s].R.forEach(r=>{if(r.kh===kh)R.push(r)}));return R}
 function datKcAsk(codes){codes=(codes||[]).filter(Boolean);if(!codes.length){toast('Chưa có mã khoá DAT','warn');return}const kc=S.dat.cfg.kc||{};
@@ -2330,7 +2404,7 @@ function dFilt(o){o=o||{};const B=DT.BY[DT.src],F=DT.F,f=F.df?new Date(F.df+'T00
   const L=B.R.filter(r=>{if(F.h&&r.hang!==F.h)return false;if(F.k&&r.kh!==F.k)return false;if(!o.ns&&F.s&&!(DSTF[F.s]||(r=>r.sc===F.s))(r))return false;
     if(f&&!(r.last&&r.last>=f))return false;if(t&&!(r.last&&r.last<=t))return false;if(gs&&!r.ses.some(x=>gs.has(dGk(x))))return false;
     if(!o.ns&&F.lk){const st=datLinkState(r).st;if(F.lk==='approved'?!(st==='ok'||st==='new'):F.lk!==st)return false}
-    return !F.q||qmatch(F.q,r.code,r.name,r.cccd,khx(r.kh))});return o.ns?L:dSort(L)}
+    return true});const R=o.ns?L:dSort(L);return F.q?pplRank(R,F.q,r=>[r.name,[r.code,r.cccd,khx(r.kh)]]):R}
 function datSub(k){DT.sub=k;if(curId&&k!=='det'){location.hash='#dat';return}renderPage()}
 function datRg(k,v){DT.RG[k]=v;DT.F.pg=0;DT.CP.pg=0;DT.SP.pg=0;renderPage()}
 function dSrcRow(){return `<div class="row mb">${DSRC.map(s=>`<button class="btn ${DT.src===s?'btn-primary':''}" onclick="DT.src='${s}';DT.F.h='';DT.F.k='';DT.F.gs=[];DT.F.pg=0;DT.G.k='';DT.G.v='';renderPage()">${s} · ${DT.BY[s].R.length} HV</button>`).join('')}</div>`}
@@ -2377,7 +2451,7 @@ function datSum(){const B=DT.BY[DT.src],F=DT.F,L=dFilt(),L0=dFilt({ns:1}),VC=dat
    ${unm.length?`<div class="alert-row" style="margin:.6rem 0 0;align-items:center"><span style="color:var(--warn-t)">${ic('alert')}</span><span style="flex:1">${unm.length} mã khoá DAT chưa gán khoá Báo cáo 1 (${esc(unm.slice(0,4).join(', '))}${unm.length>4?'…':''}) – đang ghép học viên trên toàn hệ thống.</span><button class="btn btn-sm btn-primary" data-k="${esc(JSON.stringify(unm))}" onclick="datKcAsk(JSON.parse(this.dataset.k))">Gán khoá</button></div>`:''}</div>
   <div class="card"><div class="card-h"><h3>Tổng hợp DAT · ${esc(DT.src)}</h3><span class="badge b-acc">${L.length} học viên</span><span class="spacer"></span>
    ${DT.marks.size?`<span class="badge b-acc">Đã chọn ${DT.marks.size}</span><button class="btn btn-sm btn-ghost" onclick="DT.marks.clear();renderPage()">Bỏ chọn</button><button class="btn btn-primary" onclick="datApproveMany()">${ic('check')} Duyệt ${DT.marks.size} học viên</button><button class="btn btn-danger" onclick="datDelMarked()">${ic('trash')} Xoá phiên đã chọn</button>`:''}
-   <button class="btn ${nNot||!nGo?'':'btn-primary'}" ${nNot||!nGo?'disabled':''} onclick="datApproveAll()" title="${nNot?'Chỉ bật khi mọi học viên của '+esc(AS.lab)+' (trừ người Lỗi) đều Hoàn thành DAT (không tính bộ lọc)':'Đẩy giờ + km DAT sang phiếu thí sinh cho mọi học viên đã khớp, trừ người Lỗi'}">${ic('check')} Duyệt tất cả ${esc(AS.lab)} (${nGo})</button>${nNot&&nGo?`<span class="small" style="color:var(--warn-t)">Còn ${nNot} học viên chưa Hoàn thành DAT</span>`:''}${nBad?`<span class="small" style="color:var(--bad-t)">${nBad} người Lỗi không vào Duyệt tất cả – duyệt tay từng người</span>`:''}
+   <span title="${nNot?'Còn '+nNot+' người chưa Hoàn thành DAT – chỉ bật khi mọi học viên của '+esc(AS.lab)+' (trừ người Lỗi) đều Hoàn thành DAT (không tính bộ lọc)':!nGo?'Chưa có học viên nào để duyệt':'Đẩy giờ + km DAT sang phiếu thí sinh cho mọi học viên đã khớp, trừ người Lỗi'}"><button class="btn ${nNot||!nGo?'':'btn-primary'}" ${nNot||!nGo?'disabled':''} onclick="datApproveAll()">${ic('check')} Duyệt tất cả ${esc(AS.lab)} (${nGo})</button></span>${nNot?`<span class="small" style="color:var(--warn-t)">Còn ${nNot} người chưa Hoàn thành</span>`:!nGo?`<span class="small muted">Chưa có học viên nào để duyệt</span>`:''}${nBad?`<span class="small" style="color:var(--bad-t)">${nBad} người Lỗi không vào Duyệt tất cả – duyệt tay từng người</span>`:''}
    <button class="btn btn-sm" onclick="dFilt().forEach(r=>DT.marks.add(r.code));renderPage()">Chọn tất cả theo lọc</button><button class="btn" onclick="datColsModal()" title="Chọn cột, đổi thứ tự cột (lưu riêng máy này, theo từng nguồn)">${ic('filter')} Cột hiển thị</button><button class="btn" onclick="datExportSum()" title="Xuất đúng các cột đang hiện, đúng thứ tự">${ic('download')} Xuất tổng hợp</button><button class="btn" onclick="datExportSrc()" title="Xuất các dòng gốc của học viên đã chọn, giữ đúng định dạng file nguồn">${ic('download')} Xuất file nguồn</button>${F.k?`<button class="btn btn-ghost btn-danger" onclick="datDelKh()" title="Xoá phiên học của mọi học viên thuộc mã khoá đang lọc">${ic('trash')} Xoá phiên của khoá này</button>`:''}<button class="btn btn-ghost btn-danger" onclick="datDelAll()">${ic('trash')} Xoá toàn bộ</button></div>
   <div class="table-wrap" style="max-height:68vh"><table><thead><tr><th><input type="checkbox" aria-label="Chọn cả trang" ${allSel?'checked':''} onchange="dFilt().slice(${st},${st+F.ps}).forEach(r=>DT.marks[this.checked?'add':'delete'](r.code));renderPage()"></th><th>#</th>${VC.map(c=>`<th class="nowrap" draggable="true" data-k="${c.k}" ondragstart="DT.drag=this.dataset.k" ondragover="event.preventDefault()" ondrop="event.preventDefault();datColDrop(this.dataset.k);renderPage()" style="cursor:grab" title="Kéo để đổi vị trí cột">${esc(c.h())}</th>`).join('')}<th></th></tr></thead><tbody>
   ${P.map((r,j)=>{const ctx={r};return `<tr style="animation-delay:${Math.min(j,20)*10}ms"><td><input type="checkbox" ${DT.marks.has(r.code)?'checked':''} data-code="${esc(r.code)}" onchange="DT.marks[this.checked?'add':'delete'](this.dataset.code);renderPage()"></td><td class="muted">${st+j+1}</td>${VC.map(c=>c.td(r,ctx)).join('')}<td><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá phiên học của học viên này" data-code="${esc(r.code)}" onclick="datDelOne(this.dataset.code,DT.src)">${ic('trash')}</button></td></tr>`}).join('')||`<tr><td colspan="${VC.length+3}"><div class="empty">Không có học viên phù hợp bộ lọc.</div></td></tr>`}</tbody></table></div>
@@ -2396,7 +2470,7 @@ const dTdTxt=(g,cls)=>r=>`<td class="${cls||''}">${esc(g(r)||'')}</td>`;
 const dTdLong=g=>r=>{const v=String(g(r)||'');return `<td class="small" title="${esc(v)}" style="min-width:140px;max-width:260px;white-space:normal;overflow-wrap:anywhere">${esc(v.slice(0,60))}${v.length>60?'…':''}</td>`};
 const DCOLS=[
  {k:'code',h:()=>'Mã HV',td:dTdTxt(r=>r.code,'nowrap small'),x:r=>r.code,w:22},
- {k:'name',h:()=>'Tên học viên',td:r=>`<td class="nowrap"><a class="link" href="#dat-${encodeURIComponent(r.code)}">${esc(r.name)}</a></td>`,x:r=>r.name,w:24},
+ {k:'name',h:()=>'Tên học viên',td:r=>`<td class="nowrap"><a class="link" href="#dat-${encodeURIComponent(r.code)}">${esc(r.name)}</a>${r.odd?` <span class="badge b-warn" title="${r.odd} phiên có km hoặc giờ vô lý (số âm / phiên quá 24 giờ) – km, giờ âm không tính vào số hợp lệ">Số liệu lạ</span>`:''}</td>`,x:r=>r.name,w:24},
  {k:'dob',h:()=>'Ngày sinh',td:dTdTxt(r=>r.dob,'nowrap'),x:r=>r.dob,w:11},
  {k:'cccd',h:()=>'Căn cước công dân',td:dTdTxt(r=>r.cccd,'nowrap small'),x:r=>r.cccd,w:15},
  {k:'gvx',h:()=>'Giáo viên · Xe',td:r=>{const g=r.gx||[],C=S.dat.cfg;return `<td class="small" style="min-width:190px">${g.slice(0,3).map(o=>`<div class="nowrap" title="${esc(dGvxt(o)+(o.t?' – '+C.lab[o.t]+(o.ti?' (tự nhận)':''):''))}">${esc(o.g)} <b>${esc(o.p)}</b>${o.t?` <span class="badge ${o.t==='auto'?'b-acc':''}" style="padding:0 .35rem">${DPTL[o.t]}</span>`:''}</div>`).join('')}${g.length>3?`<div class="muted" title="${esc(g.map(dGvxt).join('\n'))}">+${g.length-3} cặp nữa</div>`:''}</td>`},x:r=>(r.gx||[]).map(dGvxt).join(', '),w:40},
@@ -2450,7 +2524,7 @@ function datColMove(k,d){const V=datView(),o=V.order.map(c=>c.k),i=o.indexOf(k),
 const dOvt=x=>'Trùng giờ xe '+x.pl+' với '+x.ovp.slice(0,3).map(y=>(y.nm||y.c)+' ('+fdtm(y.s)+'–'+(fdm(y.e)===fdm(y.s)?'':fdm(y.e)+' ')+dHm(y.e)+')').join(', ')+(x.ovp.length>3?' và '+(x.ovp.length-3)+' phiên khác':'');
 function vtxt(x){const t=[];if(x.ov)t.push('Trùng giờ');if(x.ovx)t.push(dOvt(x));if(x.vs==='exp')t.push('Xe quá hạn');if(x.vs==='unk')t.push('Xe chưa khai báo');if(x.vn)t.push('Xe có ghi chú: '+x.vn);if(!x.ok&&!x.ov&&!x.ovx&&x.vs==='ok')t.push('Nguồn: '+x.st);return t.length?t.join(', '):'Hợp lệ'}
 const dTyCell=(x,C)=>x.ty?esc(C.lab[x.ty])+(x.tyi?' <span class="small muted" title="Chưa khai báo ở Xe & hạn tập lái; suy ra từ cột Thời gian học số tự động (file DAT tổng hợp)">(tự nhận)</span>':''):'—';
-function datDet(){const items=[];DSRC.forEach(s=>DT.BY[s].R.forEach(r=>items.push({v:r.code,l:r.name+' · '+r.code,sub:`${s} · ${r.hang} · ${khx(r.kh)}${r.cccd?' · '+r.cccd:''}`})));
+function datDet(){const items=[];DSRC.forEach(s=>DT.BY[s].R.forEach(r=>items.push({v:r.code,l:r.name+' · '+r.code,sub:`${s} · ${hangLbl(r.hang)} · ${khx(r.kh)}${r.cccd?' · '+r.cccd:''}`})));
   const pick=combo('dat_det',{placeholder:'Gõ mã, tên hoặc CCCD học viên…',width:'min(440px,100%)',items,onPick:v=>{location.hash='#dat-'+encodeURIComponent(v)}});
   const r=DT.det&&dFind(DT.det,DT.dsrc);
   if(!r)return `<div class="card mb" style="position:relative;z-index:4">${pick}</div><div class="card"><div class="empty">${DT.det?'Không tìm thấy mã '+esc(DT.det)+' trong dữ liệu DAT'+(dRgOn()?' (trong khoảng thời gian đang chọn)':'')+'.':'Chọn học viên để xem toàn bộ phiên học và duyệt DAT.'}</div></div>`;
@@ -2461,7 +2535,7 @@ function datDet(){const items=[];DSRC.forEach(s=>DT.BY[s].R.forEach(r=>items.pus
     <span class="spacer"></span><button class="btn" onclick="crOpen('${L2.s.id}');location.hash='#candidates'">${ic('file')} Phiếu thí sinh</button>${L2.A?`<button class="btn btn-ghost btn-danger" onclick="datUnlink('${L2.s.id}')">Bỏ liên kết</button>`:''}<button class="btn ${r.sc==='bad'?'':'btn-primary'}" data-code="${esc(r.code)}" data-src="${esc(r.src)}" onclick="datApprove(this.dataset.code,'',this.dataset.src)">${ic(r.sc==='bad'?'alert':'check')} ${L2.A?'Duyệt lại':'Duyệt DAT'}</button></div>`
     :`<div class="row" style="flex:1"><span class="badge">Chưa khớp học viên trong hệ thống</span><span class="small muted">Không tìm thấy học viên trùng CCCD hoặc họ tên + ngày sinh.</span><span class="spacer"></span><button class="btn btn-primary" data-code="${esc(r.code)}" data-src="${esc(r.src)}" onclick="datPickStudent(this.dataset.code,this.dataset.src)">${ic('users')} Chọn học viên & duyệt</button></div>`;
   return `<div class="card mb" style="position:relative;z-index:4"><div class="row">${pick}${oth.length>1?`<div class="seg">${oth.map(s=>`<button class="${s===r.src?'on':''}" onclick="DT.dsrc='${s}';renderPage()">${s}</button>`).join('')}</div>`:''}<span class="spacer"></span><button class="btn" data-code="${esc(r.code)}" onclick="datExportDet(this.dataset.code)">${ic('download')} Xuất quá trình học viên</button><button class="btn btn-ghost btn-danger" data-code="${esc(r.code)}" data-src="${esc(r.src)}" onclick="datDelOne(this.dataset.code,this.dataset.src)">${ic('trash')} Xoá phiên học</button></div></div>
-  <div class="card mb"><div class="card-h"><h3 style="font-size:1.15rem">${esc(r.name)}</h3><span class="badge">${esc(r.code)}</span><span class="badge">Nguồn ${esc(r.src)}</span><span class="hang">${esc(r.hang)}</span>${r.cti?'<span class="small muted" title="File không có cột hạng">(hạng tự đoán)</span>':''}<span class="small muted">Khoá ${esc(khx(r.kh))}${r.khi?' (tự đoán)':''}${r.cccd?' · CCCD '+esc(r.cccd):''}${r.dob?' · '+esc(r.dob):''}</span></div>
+  <div class="card mb"><div class="card-h"><h3 style="font-size:1.15rem">${esc(r.name)}</h3><span class="badge">${esc(r.code)}</span><span class="badge">Nguồn ${esc(r.src)}</span><span class="hang">${esc(hangLbl(r.hang))}</span>${r.cti?'<span class="small muted" title="File không có cột hạng">(hạng tự đoán)</span>':''}<span class="small muted">Khoá ${esc(khx(r.kh))}${r.khi?' (tự đoán)':''}${r.cccd?' · CCCD '+esc(r.cccd):''}${r.dob?' · '+esc(r.dob):''}</span></div>
    <div class="alert-row" style="margin:0 0 1rem;align-items:center">${lk}</div>
    <div class="grid mb" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${k('Trạng thái',`<span class="badge ${dCls(r.sc)}" style="font-size:.85rem">${esc(r.stt)}</span>`)}${k('Tổng giờ đào tạo',fhm(r.th))}${k('Giờ hợp lệ',fhm(r.vh),dChk(r,'total',r.vh))}${k('Km hợp lệ',n2(r.vkm),dChk(r,'km',r.vkm))}${k('Giờ '+esc(String(C.lab.auto).toLowerCase()),fhm(r.auto),dChk(r,'auto',r.auto))}${k('Giờ ban đêm',fhm(r.night),dChk(r,'night',r.night))}${k('Ngày cuối chạy DAT',r.last?fdm(r.last):'—')}${k('Số phiên',r.n)}${r.ovx?k('Phiên trùng giờ xe',r.ovx,'bad'):''}${r.ov?k('Phiên trùng giờ',r.ov,'bad'):''}</div>
    <p class="small" style="margin:0 0 .8rem">${esc(r.note||'Đủ điều kiện.')}</p>
@@ -2488,7 +2562,7 @@ function datGv(){const G=DT.G,kl=[...new Set(DT.P.filter(x=>x.src===DT.src).map(
    ${L.map(t=>{const a=dGva(t);return `<tr${t.k===G.v?' style="background:color-mix(in srgb,var(--accent) 10%,transparent)"':''}><td class="small nowrap">${esc(t.gvm||'—')}</td><td class="nowrap"><a class="link" data-k="${esc(t.k)}" onclick="DT.G.v=DT.G.v===this.dataset.k?'':this.dataset.k;renderPage()">${esc(t.gv||'(chưa rõ tên)')}</a>${t.ses.some(x=>x.gvi)?'<div class="small muted">tên theo mã</div>':''}</td><td>${a.st.size}</td><td>${a.n}</td><td>${fhm(a.h)}</td><td>${n2(a.km)}</td><td class="small" title="${esc([...a.kh].map(khx).join(', '))}">${dShort(a.kh,3,khx)}</td><td class="small" title="${esc([...a.pl].join(', '))}">${dShort(a.pl,4)}</td></tr>`}).join('')||'<tr><td colspan="8"><div class="empty">Không có giáo viên phù hợp.</div></td></tr>'}</tbody></table></div></div>
   ${t?`<div class="card"><div class="card-h"><h3>Học viên của ${esc(t.gv||t.k)}</h3>${t.gvm?`<span class="badge">${esc(t.gvm)}</span>`:''}<span class="badge b-acc">${a.st.size} HV · ${a.n} phiên · ${fhm(a.h)} giờ · ${n2(a.km)} km</span><span class="spacer"></span><button class="btn btn-sm btn-ghost" onclick="DT.G.v='';renderPage()">${ic('x')} Đóng</button></div>
    <div class="table-wrap" style="max-height:60vh"><table><thead><tr>${['Mã HV','Tên học viên','Khoá','Hạng','Xe','Số phiên','Tổng giờ','Tổng km','Ngày đầu','Ngày cuối'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
-   ${[...a.st.values()].map(s=>`<tr><td class="small nowrap">${esc(s.c)}</td><td class="nowrap"><a class="link" href="#dat-${encodeURIComponent(s.c)}">${esc(s.nm)}</a></td><td class="small nowrap">${esc(khx(s.kh))}</td><td>${esc(s.hang)}</td><td class="small">${esc([...s.pl].join(', '))}</td><td>${s.n}</td><td>${fhm(s.h)}</td><td>${n2(s.km)}</td><td class="nowrap">${fdm(s.a)}</td><td class="nowrap">${fdm(s.b)}</td></tr>`).join('')}</tbody></table></div></div>`
+   ${[...a.st.values()].map(s=>`<tr><td class="small nowrap">${esc(s.c)}</td><td class="nowrap"><a class="link" href="#dat-${encodeURIComponent(s.c)}">${esc(s.nm)}</a></td><td class="small nowrap">${esc(khx(s.kh))}</td><td>${esc(hangLbl(s.hang))}</td><td class="small">${esc([...s.pl].join(', '))}</td><td>${s.n}</td><td>${fhm(s.h)}</td><td>${n2(s.km)}</td><td class="nowrap">${fdm(s.a)}</td><td class="nowrap">${fdm(s.b)}</td></tr>`).join('')}</tbody></table></div></div>`
   :'<div class="small muted">Bấm tên giáo viên để xem các học viên đã dạy.</div>'}`}
 function datExportGv(){const L=dGvRows(),rd=v=>Math.round(v*100)/100,G=DT.G,rows=[['Mã giáo viên','Tên giáo viên','Mã học viên','Tên học viên','Khoá','Hạng','Xe','Số phiên','Tổng giờ','Tổng km','Ngày đầu','Ngày cuối']];
   L.forEach(t=>dGva(t).st.forEach(s=>rows.push([t.gvm,t.gv,s.c,s.nm,khx(s.kh),s.hang,[...s.pl].join(', '),s.n,rd(s.h),rd(s.km),fdm(s.a),fdm(s.b)])));
@@ -2696,7 +2770,7 @@ const LT_DEF={ratio:0.7,mons:[
 const LT_DEF_BAT={ratio:0.7,mons:LT_DEF.mons.map(m=>{const max={DAO_DUC:14,CAU_TAO:8}[m.k]||m.max;return{...m,max,gt:max<m.max?Math.min(m.gt,max-(m.kt?1:0)):m.gt}})};
 /* C1: giờ tối đa giống B số sàn (theo huelms); giáo trình / kiểm tra như B số sàn. Người dùng tự chỉnh bảng trong Cài đặt. */
 const LT_DEF_C1={ratio:0.7,mons:LT_DEF.mons.map(m=>({...m}))};
-const LT_DEFS={B:LT_DEF,'B.AT':LT_DEF_BAT,C1:LT_DEF_C1},LT_HN={B:'B số sàn','B.AT':'B số tự động',C1:'C1'};
+const LT_DEFS={B:LT_DEF,'B.AT':LT_DEF_BAT,C1:LT_DEF_C1},LT_HN={B:'B số sàn','B.AT':'B.01 (số tự động)',C1:'C1'};
 const ltHN=h=>LT_HN[h]||HANG_NAME[h]||h;
 const LT_EPS=0.01,LTU={f:'',h:'B',marks:new Set()}; /* marks: id học viên đã chọn trong bảng LT online (v34) */
 const r2h=n=>Math.round(n*100)/100,ltN=n=>String(Math.round(n*1000)/1000),ltGe=(a,b)=>a>=b-LT_EPS-1e-9;
@@ -2948,7 +3022,7 @@ function ltCfgCard(){const stored=ltStored(),HS=[...Object.keys(LT_DEFS),...Obje
   const h=LTU.h,C=ltCfgH(h),def=ltIsDefH(h),isDef=!!LT_DEFS[h],num=(i,k,v)=>`<input class="input" type="number" min="0" step="0.5" style="width:84px;height:2rem" value="${esc(v)}" onchange="ltCfgSet(${i},'${k}',this.value)">`;
   const tabs=HS.map(x=>`<button class="${x===h?'on':''}" onclick="LTU.h='${esc(x)}';renderPage()">${esc(ltHN(x))}</button>`).join('');
   const noTab=HANGS.filter(x=>!ltHasTab(x));
-  return `<div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Môn lý thuyết trực tuyến</h3><span class="sub">Điều kiện duyệt LT online theo từng môn, theo hạng – dùng chung cho mọi người</span><span class="spacer"></span>${def?'<span class="badge b-ok">Bảng mặc định</span>':isDef?'<span class="badge b-warn">Đã sửa khác mặc định</span>':'<span class="badge b-info">Hạng thêm mới</span>'}
+  return `<div class="card-h" style="margin-top:.8rem"><span class="sub">Điều kiện duyệt LT online theo từng môn, theo hạng – dùng chung cho mọi người</span><span class="spacer"></span>${def?'<span class="badge b-ok">Bảng mặc định</span>':isDef?'<span class="badge b-warn">Đã sửa khác mặc định</span>':'<span class="badge b-info">Hạng thêm mới</span>'}
    <button class="btn" onclick="ltMonAdd()">${ic('plus')} Thêm môn</button>${isDef?`<button class="btn" onclick="ltCfgReset()" ${def?'disabled':''}>${ic('refresh')} Đặt lại mặc định</button>`:`<button class="btn btn-ghost btn-danger" onclick="ltHangDel()">${ic('trash')} Xoá bảng hạng này</button>`}</div>
    <div class="row mb" style="flex-wrap:wrap;gap:.4rem"><span class="small muted">Bảng môn của hạng:</span><div class="seg" style="flex-wrap:wrap">${tabs}</div>${noTab.length?`<button class="btn btn-sm" onclick="ltHangAdd()">${ic('plus')} Thêm hạng</button>`:''}</div>
    ${noTab.length?`<p class="small muted" style="margin:0 0 .5rem">Hạng chưa có bảng riêng (${esc(noTab.map(ltHN).join(', '))}) dùng bảng B số sàn.</p>`:''}
@@ -2957,7 +3031,8 @@ function ltCfgCard(){const stored=ltStored(),HS=[...Object.keys(LT_DEFS),...Obje
    ${C.mons.map((m,i)=>`<tr><td class="small muted nowrap">${esc(m.k)}</td><td><input class="input" style="min-width:210px;height:2rem" value="${esc(m.name)}" onchange="ltCfgSet(${i},'name',this.value)"></td><td><input class="input" style="width:110px;height:2rem" value="${esc(m.ab||'')}" onchange="ltCfgSet(${i},'ab',this.value)"></td>
     <td>${num(i,'max',m.max)}</td><td>${num(i,'gt',m.gt)}</td><td><input type="checkbox" ${m.kt?'checked':''} onchange="ltCfgSet(${i},'kt',this.checked)" aria-label="Có kiểm tra"></td><td class="nowrap">${esc(ltN(C.ratio*m.max))} giờ</td>
     <td><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá môn" onclick="ltMonDel(${i})">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>
-   <p class="small muted" style="margin:.6rem 0 0">Giáo trình = 0: môn không xét giáo trình (VD Mô phỏng chỉ có ôn luyện). Bỏ tích "Có kiểm tra": môn không xét kiểm tra. Môn có kiểm tra thì bắt buộc đã ôn luyện (> 0 giờ, ít hay nhiều đều được); Mô phỏng chỉ có ôn luyện nên xét qua tổng giờ. So sánh có sai số 0,01 giờ. Bảng môn được chọn theo hạng của học viên (hoặc hạng của khoá). Số liệu từ file huelms chỉ dùng giờ tối đa và tỷ lệ. Đổi bảng môn thì kết quả của mọi học viên đã có số liệu chi tiết được tính lại ngay.</p></div>`}
+   <p class="small muted" style="margin:.6rem 0 0">Giáo trình = 0: môn không xét giáo trình (VD Mô phỏng chỉ có ôn luyện). Bỏ tích "Có kiểm tra": môn không xét kiểm tra. Môn có kiểm tra thì bắt buộc đã ôn luyện (> 0 giờ, ít hay nhiều đều được); Mô phỏng chỉ có ôn luyện nên xét qua tổng giờ. So sánh có sai số 0,01 giờ. Bảng môn được chọn theo hạng của học viên (hoặc hạng của khoá). Số liệu từ file huelms chỉ dùng giờ tối đa và tỷ lệ. Đổi bảng môn thì kết quả của mọi học viên đã có số liệu chi tiết được tính lại ngay.</p>`}
+function ltCfgSum(){const st=ltStored(),HS=[...Object.keys(LT_DEFS),...Object.keys(st).filter(h=>!LT_DEFS[h])],h=HS.includes(LTU.h)?LTU.h:'B';return `Bảng môn LT: ${HS.length} hạng · đang xem ${ltHN(h)} (${ltCfgH(h).mons.length} môn) · ${ltIsDefH(h)?'mặc định':'đã sửa'}`}
 const ltDeep=o=>JSON.parse(JSON.stringify(o));
 function ltCfgSet(i,k,v){const C=ltDeep(ltCfgH(LTU.h)),bad=msg=>{toast(msg,'warn');renderPage()};
   if(k==='ratio'){const n=+v;if(!(n>0&&n<=100))return bad('Tỷ lệ phải từ 1 đến 100%');C.ratio=Math.round(n*100)/10000}
@@ -3196,6 +3271,12 @@ function cabTimeNorm(v){const s=String(v||'').trim();if(!s)return '';
   const m=s.match(/^(\d{1,5})\s*(p|ph|phút)?$/i);return m?cabHM(+m[1]):null}
 const cabHMS=v=>{const t=Math.round(v*86400),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return pad(h)+':'+pad(m)+':'+pad(s)};
 function cabMachineOf(raw){if(typeof raw==='number')return 'm1';const s=String(raw??'').trim();if(/^\d{1,3}:\d{2}(:\d{2})?$/.test(s))return 'm1';if(/^\d+\s*h\s*\d*\s*p?$/i.test(s))return 'm2';return ''}
+/* v34.2: giờ cabin vô lý (Máy 1 hh:mm:ss quá 24 giờ, phút / giây ≥ 60, số âm) → vẫn nhận nhưng gắn cờ "Số liệu lạ" */
+function cabOdd(t){const s=String(cabTFmt(t)??'').trim();if(!s)return '';if(/^-/.test(s))return 'thời gian âm';
+  let m=s.match(/^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/);if(m){if(+m[1]>24)return 'quá 24 giờ';if(+m[2]>=60||(m[3]!=null&&+m[3]>=60))return 'phút / giây ≥ 60';return ''}
+  m=s.match(/^(\d+)\s*h\s*(\d+)/i);if(m&&+m[2]>=60)return 'phút ≥ 60';return ''}
+const cabOddRec=rec=>Object.entries(rec.src||{}).map(([m,v])=>{const o=v&&cabOdd(v.t);return o?CAB_M[m]+': '+cabTFmt(v.t)+' ('+o+')':''}).filter(Boolean).join('; ');
+const cabOddB=t=>`<span class="badge b-warn" title="${esc(t)}">Số liệu lạ</span>`;
 const cabOkOf=note=>{const n=norm(note);return /dap ung/.test(n)&&!/khong/.test(n)};
 const cabHM=min=>{const h=Math.floor(min/60),m=Math.round(min-h*60);return pad(h)+'h'+pad(m)+'p'};
 const cabNow=()=>{const d=new Date();return toISO(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -3281,17 +3362,25 @@ function cabPreview(P){const G=cabGuessCourse(P),I=G.info;
      if(cid==='__new'){const kg=I.kg||TODAY,hang=G.hang||'B';const c={id:'c'+uid(),name:G.nm||I.code||'Khoá cabin',hang,khaiGiang:kg,beGiang:I.bg||addDays(kg,(DEFAULT_REQ[hang]||DEFAULT_REQ.B).days),bc1Sent:'',bc1No:'',step:1,tasks:{},note:'Tạo từ file cabin'+(I.code?' (mã khoá '+I.code+')':'')};const fc=P.map(p=>(String(p.file).match(/\d{5}K\d{2}[A-Za-z]+\d+/)||[''])[0]).find(Boolean);if(fc)c.code=fc.toUpperCase();
        c.plan=suggestPlan(c.khaiGiang,c.beGiang);c.planAuto=true;S.courses.push(c);cid=c.id;autoAdvance(true)}
      setTimeout(()=>cabApply(P,cid,unk),S.settings.anim?320:30)}})}
-function cabFind(r,cid){const mk=maKey(r.ma);if(mk){const x=S.cab.find(c=>maKey(c.ma)===mk);if(x)return x}const n=norm(r.name);
-  return S.cab.find(c=>norm(c.name)===n&&(!r.dob||!c.dob||c.dob===r.dob)&&(!r.ma||!c.ma)&&(!cid||!c.courseId||c.courseId===cid))||null}
+function cabFind(r,cid,used){const mk=maKey(r.ma);if(mk){const x=S.cab.find(c=>maKey(c.ma)===mk);if(x)return x}const n=norm(r.name);
+  const L=S.cab.filter(c=>norm(c.name)===n&&(!r.dob||!c.dob||c.dob===r.dob)&&(!r.ma||!c.ma)&&(!cid||!c.courseId||c.courseId===cid));
+  /* v34.2: dòng không có mã HV mà họ tên + ngày sinh trùng nhiều người (sinh đôi…) → KHÔNG gộp vào bản ghi của ai theo tên;
+     chỉ nhận lại bản ghi riêng chưa có mã của chính dòng này (nhập lại file), còn không thì thành bản ghi mới chờ chọn tay */
+  if(!mk&&cabAmbRow(r,cid,L)){const M=L.filter(c=>!maKey(c.ma)&&!(used&&used.has(c.id+'#'+r.m)));const U=M.filter(c=>!c.studentId);if(U.length===1)return U[0];
+    const m=r.m;return M.find(c=>m&&c.src&&c.src[m]&&c.src[m].t===r.t&&c.src[m].nd===r.nd)||null}
+  return L[0]||null}
+/* mơ hồ: findStudent trả nhiều người, hoặc trong khoá có ≥2 học viên / ≥2 bản ghi cabin cùng họ tên + ngày sinh */
+function cabAmbRow(r,cid,L){if((L||[]).length>1)return true;const f=ckFind({maDK:r.ma,name:r.name,dob:r.dob},cid);if(!f.s&&f.amb&&f.amb.length>1)return true;
+  if(!r.dob)return false;const n=norm(r.name);return (stuIdx().nm.get(n)||[]).filter(x=>x.dob===r.dob&&(!cid||!ckReal(cid)||x.courseId===cid)).length>1}
 function cabLink(rec){if(rec.studentId&&student(rec.studentId))return;rec.studentId='';if(rec.noLink)return; /* người dùng đã chọn "Chưa ghép": không tự ghép lại */
   const s=ckFind({maDK:rec.ma,name:rec.name,dob:rec.dob},rec.courseId).s; /* v29: có khoá → chỉ ghép trong khoá */if(s){rec.studentId=s.id;if(!rec.courseId)rec.courseId=s.courseId}}
 /* học viên thêm vào khoá sau khi đã nhập file cabin: tự khớp lại theo họ tên + ngày sinh */
 function cabAutoLink(){if(DB.readOnly)return 0;let n=0;(S.cab||[]).forEach(r=>{if(r.studentId&&student(r.studentId))return;const o=r.studentId;cabLink(r);if(r.studentId&&r.studentId!==o)n++});if(n){cabDirty();save()}return n}
 function cabApply(P,cid,unk){S.cab=S.cab||[];const st={add:0,upd:0,same:0,kept:0,more:0},now=cabNow(),ch=[];
   /* trong cùng lần nhập: 1 người + 1 máy chỉ lấy 1 dòng tốt nhất */
-  const best=new Map();P.forEach((p,pi)=>p.rows.forEach(r=>{const m=r.m||unk[pi]||'m1',k=(maKey(r.ma)||norm(r.name)+'|'+r.dob)+'#'+m,o=best.get(k);
+  const best=new Map();P.forEach((p,pi)=>p.rows.forEach(r=>{const m=r.m||unk[pi]||'m1',k=(maKey(r.ma)||norm(r.name)+'|'+r.dob+(cabAmbRow(r,cid)?'|'+pi+'.'+r.stt+'.'+r.t:''))+'#'+m,o=best.get(k);
     if(!o||(r.ok&&!o.r.ok)||(r.ok===o.r.ok&&r.mins>o.r.mins))best.set(k,{r,m,file:p.file})}));
-  best.forEach(({r,m,file})=>{let rec=cabFind(r,cid);const v={t:r.t,mins:r.mins,nd:r.nd,note:r.note,ok:r.ok,file,at:now,stt:r.stt};if(Object.keys(r.x).length)v.x=r.x;
+  const used=new Set(),odd=[];best.forEach(({r,m,file})=>{const oo=cabOdd(r.t);if(oo)odd.push(`${r.name} – ${CAB_M[m]}: ${r.t} (${oo})`);let rec=cabFind(Object.assign({},r,{m}),cid,used);const v={t:r.t,mins:r.mins,nd:r.nd,note:r.note,ok:r.ok,file,at:now,stt:r.stt};if(Object.keys(r.x).length)v.x=r.x;
     if(!rec){rec={id:uid(),ma:r.ma,name:r.name,dob:r.dob,courseId:cid||'',src:{[m]:v},man:{},at:now};S.cab.push(rec);st.add++;ch.push([rec,'Thêm mới'])}
     else{const p=rec.src[m];if(!rec.ma&&r.ma)rec.ma=r.ma;if(!rec.dob&&r.dob)rec.dob=r.dob;
       /* v29: người dùng chọn khoá khác khoá cũ → chuyển bản ghi sang khoá mới, ghép lại nếu học viên cũ không thuộc khoá mới */
@@ -3300,9 +3389,10 @@ function cabApply(P,cid,unk){S.cab=S.cab||[];const st={add:0,upd:0,same:0,kept:0
       else if(p.ok&&!r.ok){st.kept++}
       else if(p.t===v.t&&p.nd===v.nd&&p.note===v.note){st.same++}
       else{rec.src[m]=v;rec.at=now;st.upd++;ch.push([rec,'Cập nhật '+CAB_M[m]+(r.ok&&!p.ok?' → đạt':'')])}}
-    cabLink(rec)});
+    used.add(rec.id+'#'+m);cabLink(rec)});
   cabDirty();cabApRelink();save();renderPage();
-  openModal({title:'Kết quả nhập file cabin',wide:true,body:`<div class="row mb" style="flex-wrap:wrap;gap:.5rem"><span class="badge b-ok">Thêm mới ${st.add}</span><span class="badge b-info">Bổ sung máy khác ${st.more}</span><span class="badge b-acc">Cập nhật ${st.upd}</span><span class="badge">Trùng, không đổi ${st.same}</span><span class="badge b-warn">Giữ nguyên vì đã đạt ${st.kept}</span></div>
+  openModal({title:'Kết quả nhập file cabin',wide:true,body:`<div class="row mb" style="flex-wrap:wrap;gap:.5rem"><span class="badge b-ok">Thêm mới ${st.add}</span><span class="badge b-info">Bổ sung máy khác ${st.more}</span><span class="badge b-acc">Cập nhật ${st.upd}</span><span class="badge">Trùng, không đổi ${st.same}</span><span class="badge b-warn">Giữ nguyên vì đã đạt ${st.kept}</span>${odd.length?`<span class="badge b-warn">Số liệu lạ ${odd.length}</span>`:''}</div>
+   ${odd.length?`<div class="alert-row mb"><span style="color:var(--warn-t)">${ic('alert')}</span><span><b>${odd.length} dòng có thời gian vô lý</b> (quá 24 giờ, phút / giây ≥ 60 hoặc số âm) – vẫn nhận, đánh dấu "Số liệu lạ" để kiểm tra lại: ${esc(odd.slice(0,8).join('; '))}${odd.length>8?'…':''}</span></div>`:''}
    ${ch.length?`<div class="table-wrap" style="max-height:50vh"><table><thead><tr><th>Họ và tên</th><th>Mã học viên</th><th>Thay đổi</th><th>Kết quả chung</th></tr></thead><tbody>${ch.map(([r,t])=>{const e=cabEff(r);return `<tr><td>${esc(r.name)}</td><td class="small">${esc(r.ma)}</td><td class="small">${esc(t)}</td><td>${e.ok?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-warn">Chưa đạt</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Không có thay đổi — dữ liệu trong file đã có sẵn.</div>'}`,footer:`<div class="modal-f"><button class="btn btn-primary" onclick="closeModal()">Xong</button></div>`})}
 
 /* ---------- số liệu hiệu lực của 1 học viên ---------- */
@@ -3325,9 +3415,9 @@ function cabText(rec,e,k,i){if(k.startsWith('x:'))return String(e.x[k.slice(2)]?
     case 'by':return e.edited?'Sửa tay':(CAB_M[e.best]||'');case 'course':return (course(rec.courseId)||{}).name||'';
     case 'student':{const s=rec.studentId&&student(rec.studentId);return s?s.name:''}case 'ap':return({ok:'Đã duyệt',none:'Chưa duyệt',new:'Có số liệu mới',nolink:''})[cabApState(rec)];case 'at':return rec.at||'';default:return String(e[k]??'')}}
 function cabCell(rec,e,k,i){const M=rec.man||{},man=Object.prototype.hasOwnProperty.call(M,k)?' <span class="badge b-info" title="Đã sửa tay">tay</span>':'';
-  switch(k){case 'name':return `<a class="link" onclick="cabEdit('${rec.id}')">${esc(e.name)}</a>${man}`;
+  switch(k){case 'name':{const o=cabOddRec(rec);return `<a class="link" onclick="cabEdit('${rec.id}')">${esc(e.name)}</a>${man}${o?' '+cabOddB(o):''}`}
     case 'kq':return (e.ok?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-warn">Chưa đạt</span>')+(e.manOk?' <span class="badge b-info">tay</span>':'')+(e.diff&&!e.manOk?' <span class="small muted" title="Một máy đạt, máy kia chưa">1 máy đạt</span>':'');
-    case 'm1':case 'm2':{const v=rec.src[k];return v?`<span class="badge ${v.ok?'b-ok':'b-warn'}">${v.ok?'Đạt':'Chưa'}</span> <span class="small">${esc(cabTFmt(v.t))} · ${esc(v.nd)} ND</span>`:'<span class="muted small">—</span>'}
+    case 'm1':case 'm2':{const v=rec.src[k],o=v&&cabOdd(v.t);return v?`<span class="badge ${v.ok?'b-ok':'b-warn'}">${v.ok?'Đạt':'Chưa'}</span> <span class="small">${esc(cabTFmt(v.t))} · ${esc(v.nd)} ND</span>${o?' '+cabOddB(CAB_M[k]+': '+o):''}`:'<span class="muted small">—</span>'}
     case 'note':return `<span class="${e.ok?'':'muted'}">${esc(e.note)}</span>${man}`;
     case 'student':{const s=rec.studentId&&student(rec.studentId);return s?`<a class="link" onclick="crOpen('${s.id}')">${esc(s.name)}</a>`:`<a class="link small" onclick="cabEdit('${rec.id}')" style="color:var(--warn-t)">Chưa khớp – chọn</a>`}
     case 'ap':return cabApCell(rec);
@@ -3336,11 +3426,11 @@ function cabCell(rec,e,k,i){const M=rec.man||{},man=Object.prototype.hasOwnPrope
 const cabNoC=r=>!r.courseId||!course(r.courseId);
 const cabInC=r=>CU.c==='__none'?cabNoC(r):CU.c?r.courseId===CU.c:(!CR.courses.length||CR.courses.includes(r.courseId));
 function cabRows(){const q=UI.q,CN=new Map(S.courses.map(c=>[c.id,c.name||''])),cn=id=>CN.get(id)||'';let L=(S.cab||[]).filter(cabInC).map(r=>({r,e:cabEff(r)}));
-  if(q)L=L.filter(({r,e})=>nameMatch(q,e.name,e.ma,fmt(e.dob),CN.has(r.courseId)?cn(r.courseId):undefined,e.note));
   L.forEach(x=>{x.k1=cn(x.r.courseId);x.k2=givenKey(x.e.name)}); /* v32: tính khoá sắp xếp 1 lần, so bằng Intl.Collator (cùng kết quả localeCompare, nhanh hơn nhiều) */
-  return L.sort((a,b)=>CAB_C1.compare(a.k1,b.k1)||CAB_C2.compare(a.k2,b.k2))}
+  L.sort((a,b)=>CAB_C1.compare(a.k1,b.k1)||CAB_C2.compare(a.k2,b.k2));
+  return q?pplRank(L,q,({r,e})=>[e.name,[e.ma,fmt(e.dob),CN.has(r.courseId)?cn(r.courseId):'',e.note]]):L}
 const CAB_C1=new Intl.Collator('vi',{numeric:true}),CAB_C2=new Intl.Collator('vi',{sensitivity:'base'});
-const CAB_F=[['all','Tất cả',()=>1],['ok','Đạt',x=>x.e.ok],['no','Chưa đạt',x=>!x.e.ok],['m1','Máy 1',x=>!!(x.r.src.m1&&x.r.src.m1.ok)],['m2','Máy 2',x=>!!(x.r.src.m2&&x.r.src.m2.ok)],['man','Đã sửa tay',x=>x.e.edited],['unl','Chưa khớp học viên',x=>!x.r.studentId]];
+const CAB_F=[['all','Tất cả',()=>1],['ok','Đạt',x=>x.e.ok],['no','Chưa đạt',x=>!x.e.ok],['m1','Máy 1',x=>!!x.r.src.m1],['m2','Máy 2',x=>!!x.r.src.m2],['man','Đã sửa tay',x=>x.e.edited],['unl','Chưa khớp học viên',x=>!x.r.studentId]];
 /* chỉ chạy tự ghép khi danh sách học viên / bản ghi cabin thay đổi (không chạy lại mỗi lần gõ tìm kiếm) và còn bản ghi chưa ghép */
 let CAL={s:null,ns:-1,c:null,nc:-1};
 function cabAutoLinkMaybe(){const C=S.cab||[];if(CAL.s===S.students&&CAL.ns===S.students.length&&CAL.c===C&&CAL.nc===C.length)return;
@@ -3361,7 +3451,7 @@ function cabPanel(){cabAutoLinkMaybe();if(CU.c&&CU.c!=='__none'&&!course(CU.c))C
    <div class="row mb" style="flex-wrap:wrap;gap:.5rem"><span class="small muted">Khoá Báo cáo 1:</span>${cSel}<span class="spacer"></span>
     ${CU.marks.size?`<span class="badge b-acc">Đã chọn ${CU.marks.size}</span><button class="btn btn-sm btn-ghost" onclick="CU.marks.clear();renderPage()">Bỏ chọn</button><button class="btn btn-sm" onclick="cabApproveMarked()">${ic('check')} Duyệt đã chọn</button><button class="btn btn-sm btn-danger" onclick="cabDelMarked()">${ic('trash')} Xoá đã chọn</button>`:''}
     <button class="btn btn-sm" onclick="cabMarkAll()" ${L.length?'':'disabled'}>Chọn tất cả (${L.length})</button>${CU.c?`<button class="btn btn-sm btn-ghost btn-danger" onclick="cabDelCourse()">${ic('trash')} Xoá toàn bộ cabin của ${CU.c==='__none'?'mục này':'khoá này'}</button>`:''}${(S.cab||[]).length?`<button class="btn btn-sm btn-ghost btn-danger" onclick="cabDelAll()">${ic('trash')} Xoá toàn bộ cabin (${(S.cab||[]).length})</button>`:''}</div>
-   <div class="row mb" style="flex-wrap:wrap;gap:.4rem">${CAB_F.map(([k,l,fn])=>`<button class="btn btn-sm ${CU.f===k?'btn-primary':''}" ${k==='m1'||k==='m2'?`title="Học viên đạt ở ${l}"`:''} onclick="CU.f='${k}';renderPage()">${l} <span class="badge" style="margin-left:.3rem">${all.filter(fn).length}</span></button>`).join('')}
+   <div class="row mb" style="flex-wrap:wrap;gap:.4rem">${CAB_F.map(([k,l,fn])=>{const mm=k==='m1'||k==='m2',L2=mm?all.filter(fn):null;return `<button class="btn btn-sm ${CU.f===k?'btn-primary':''}" ${mm?`title="Mọi dòng có số liệu ${l} (cả đạt và chưa đạt)"`:''} onclick="CU.f='${k}';renderPage()">${l} <span class="badge" style="margin-left:.3rem">${mm?`${L2.length} dòng (${L2.filter(x=>x.r.src[k].ok).length} đạt)`:all.filter(fn).length}</span></button>`}).join('')}
    ${cids.length&&noData?`<span class="small muted" style="align-self:center;margin-left:.4rem">· ${noData} học viên của ${CU.c?'khoá '+esc(cName):'khoá đang lọc'} chưa có trong file cabin</span>`:''}</div>
    ${(S.cab||[]).length?`<div class="table-wrap" style="max-height:66vh"><table><thead><tr><th><input type="checkbox" aria-label="Chọn các dòng đang hiện" ${allPg?'checked':''} onchange="cabMarkPage(this.checked)"></th>${cols.map(c=>`<th class="nowrap" draggable="true" data-k="${esc(c.k)}" ondragstart="CU.drag=this.dataset.k" ondragover="event.preventDefault()" ondrop="event.preventDefault();cabDrop(this.dataset.k)" style="cursor:grab" title="Kéo để đổi vị trí cột">${esc(c.h)}</th>`).join('')}<th></th></tr></thead><tbody>
    ${pageSel.map(({r,e},i)=>`<tr><td><input type="checkbox" aria-label="Chọn dòng" data-id="${esc(r.id)}" ${CU.marks.has(r.id)?'checked':''} onchange="CU.marks[this.checked?'add':'delete'](this.dataset.id);renderPage()"></td>${cols.map(c=>`<td class="${['name','ma','t','kq','m1','m2','student','course','dob','ap'].includes(c.k)?'nowrap':''}">${cabCell(r,e,c.k,i)}</td>`).join('')}<td class="nowrap"><button class="btn btn-sm btn-icon btn-ghost" title="Sửa" onclick="cabEdit('${r.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá" onclick="cabDel('${r.id}')">${ic('trash')}</button></td></tr>`).join('')||`<tr><td colspan="${cols.length+2}"><div class="empty">Không có học viên phù hợp.</div></td></tr>`}
@@ -3696,14 +3786,14 @@ function dmRows(){const D=S.dat,stu=S.students,nC=m=>{let n=0;m.forEach((v,c)=>{
    {k:'ex',n:'Kỳ sát hạch (kết quả)',c:nC(dmCourses('ex')),hv:exS.size,rows:`${exR} kết quả · ${S.exams.length} kỳ`,b:jl(S.exams),at:0,atTxt:S.exams.length?'Kỳ gần nhất '+fmt(S.exams.map(e=>e.date||'').sort().pop()):'—'},
    {k:'tkb',n:'Thời khoá biểu',c:nC(dmCourses('tkb')),hv:new Set(S.sessions.map(x=>x.studentId)).size,rows:S.sessions.length+' buổi',b:jl(S.sessions),at:0,atTxt:S.sessions.length?'Buổi gần nhất '+fmt(S.sessions.map(x=>x.date||'').sort().pop()):'—'},
    {k:'forms',n:'Mẫu biểu in',c:'—',hv:'—',rows:fm.length+' mẫu',b:pl(fm),at:dmMax(fm.map(f=>f.at)),link:['#forms','Mở Mẫu biểu in'],note:'Xoá từng mẫu ở trang Mẫu biểu in'}]}
-function pgDulieu(){const R=dmRows(),tot=R.reduce((a,r)=>a+r.b,0),ro=DB.readOnly;
-  return `<div class="card mb"><div class="card-h"><h3>Quản lý dữ liệu</h3><span class="sub">Ước tính tổng ${fsz(tot)}</span><span class="spacer"></span><button class="btn btn-primary" onclick="backup()">${ic('download')} Sao lưu dữ liệu</button></div>
-   <p class="small" style="margin:0 0 .5rem">Số liệu nạp từ file Excel (DAT, Cabin, LT online, Kỳ sát hạch) đã được <b>lưu trong phần mềm theo từng học viên</b>. Xoá hay chuyển file Excel trên máy tính <b>không</b> làm mất dữ liệu – không cần giữ lại các file đó.</p>
-   <div class="alert-row" style="margin:0"><span style="color:var(--warn-t)">${ic('alert')}</span><span><b>Nên Sao lưu dữ liệu trước khi xoá.</b> Xoá ở đây không hoàn tác được${DB.mode==='db'?' và áp dụng cho <b>mọi người</b> dùng chung dữ liệu':''}. Mỗi lần xoá đều hiện rõ số lượng, khoá và ảnh hưởng để xác nhận; người đã duyệt mặc định giữ kết quả trên phiếu thí sinh.</span></div></div>
-  <div class="card"><div class="table-wrap dm-cards"><table><thead><tr><th>Chức năng</th><th>Số khoá</th><th>Học viên có dữ liệu</th><th>Số dòng / phiên</th><th>Dung lượng (ước tính)</th><th>Nạp / cập nhật gần nhất</th><th></th></tr></thead><tbody>
+function pgDulieu(){const R=dmRows(),tot=R.reduce((a,r)=>a+r.b,0),ro=DB.readOnly,nHas=R.filter(r=>r.b>2&&r.rows&&!/^0 /.test(r.rows)).length;
+  return `<div class="alert-row" style="margin:0 0 .8rem"><span style="color:var(--warn-t)">${ic('alert')}</span><span><b>Nên Sao lưu dữ liệu trước khi xoá.</b> Xoá ở đây không hoàn tác được${DB.mode==='db'?' và áp dụng cho <b>mọi người</b> dùng chung dữ liệu':''}.</span><span class="spacer"></span><button class="btn btn-primary btn-sm" onclick="backup()">${ic('download')} Sao lưu dữ liệu</button></div>`+accBar('Bấm tiêu đề để mở hoặc thu từng mục.')+`<div class="acc-list">
+  ${acc('dl.bang','db','Dữ liệu theo chức năng',`Ước tính tổng ${fsz(tot)} · ${R.length} chức năng · ${nHas} chức năng đang có dữ liệu`,`<div class="table-wrap dm-cards" style="margin-top:.8rem"><table><thead><tr><th>Chức năng</th><th>Số khoá</th><th>Học viên có dữ liệu</th><th>Số dòng / phiên</th><th>Dung lượng (ước tính)</th><th>Nạp / cập nhật gần nhất</th><th></th></tr></thead><tbody>
    ${R.map(r=>{const can=!!DM_ALL[r.k],has=r.b>2&&r.rows&&!/^0 /.test(r.rows);return `<tr><td class="dm-full"><b>${esc(r.n)}</b>${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}</td><td data-l="Số khoá">${r.c}</td><td data-l="Học viên có dữ liệu">${r.hv}</td><td class="nowrap" data-l="Số dòng / phiên">${esc(r.rows)}</td><td class="nowrap" data-l="Dung lượng (ước tính)">${fsz(r.b)}</td><td class="nowrap small dm-full" data-l="Nạp / cập nhật gần nhất">${r.atTxt?esc(r.atTxt):dmAt(r.at)}</td>
     <td class="nowrap dm-full dm-act">${r.link?`<a class="btn btn-sm" href="${r.link[0]}">${esc(r.link[1])}</a> `:''}${can?`<button class="btn btn-sm" ${has&&!ro?'':'disabled'} onclick="dmPick('${r.k}')">${ic('trash')} Xoá theo khoá…</button> <button class="btn btn-sm btn-danger" ${has&&!ro?'':'disabled'} onclick="DM_ALL['${r.k}']()">${ic('trash')} Xoá toàn bộ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
-   <p class="small muted" style="margin:.7rem 0 0">Dung lượng là ước tính theo độ dài dữ liệu đã lưu. Xoá theo từng học viên hoặc những người đã chọn: làm ở chính trang của chức năng (Duyệt DAT, Báo cáo thí sinh › Cabin / Lý thuyết trực tuyến, trang chi tiết kỳ sát hạch).</p></div>`}
+   `,1)}
+  ${acc('dl.luu','shield','Lưu ý khi xoá dữ liệu','Dữ liệu lưu theo học viên · xoá có xác nhận, không hoàn tác',`<p class="small" style="margin:.8rem 0 .5rem">Số liệu nạp từ file Excel (DAT, Cabin, LT online, Kỳ sát hạch) đã được <b>lưu trong phần mềm theo từng học viên</b>. Xoá hay chuyển file Excel trên máy tính <b>không</b> làm mất dữ liệu – không cần giữ lại các file đó.</p><p class="small" style="margin:0 0 .5rem">Mỗi lần xoá đều hiện rõ số lượng, khoá và ảnh hưởng để xác nhận; người đã duyệt mặc định giữ kết quả trên phiếu thí sinh.</p><p class="small muted" style="margin:0">Dung lượng là ước tính theo độ dài dữ liệu đã lưu. Xoá theo từng học viên hoặc những người đã chọn: làm ở chính trang của chức năng (Duyệt DAT, Báo cáo thí sinh › Cabin / Lý thuyết trực tuyến, trang chi tiết kỳ sát hạch).</p>`)}
+  </div>`}
 
 /* ===================== SCHEDULE ===================== */
 function pgSchedule(){
@@ -3731,7 +3821,7 @@ function pgSchedule(){
     return head+`<div class="card"><div class="card-h"><h3>Phân công giáo viên</h3>${wk}<span class="spacer"></span>${sum}<button class="btn btn-sm" onclick="exportAssign('${ws}')">${ic('download')} Xuất bảng phân công</button></div>
     <div class="table-wrap"><table><thead><tr><th>Giáo viên</th>${days.map((d,i)=>`<th>${DOW[i]} ${fmtS(d)}</th>`).join('')}<th>Tổng</th></tr></thead><tbody>
     ${T.map(t=>{const L=ses.filter(s=>s.teacherId===t.id);const h=r1(L.reduce((a,s)=>a+sessH(s),0));
-     return `<tr><td class="nowrap"><div class="row" style="flex-wrap:nowrap"><span class="avatar">${esc(initials(t.name))}</span><div><b>${esc(t.name)}</b><div class="small muted">Hạng ${esc(t.hang)}</div></div></div></td>
+     return `<tr><td class="nowrap"><div class="row" style="flex-wrap:nowrap"><span class="avatar">${esc(initials(t.name))}</span><div><b>${esc(t.name)}</b><div class="small muted">Hạng ${esc(hangLbl(t.hang))}</div></div></div></td>
      ${days.map(d=>`<td style="vertical-align:top;min-width:140px">${L.filter(s=>s.date===d).map(s=>{const st=student(s.studentId)||{},v=vehicle(s.vehicleId)||{};return `<div class="small" style="padding:.3rem .45rem;margin-bottom:.3rem;border-radius:8px;background:var(--panel2);cursor:pointer" onclick="editSession('${s.id}')"><b>${s.start}–${s.end}</b> · ${esc(v.plate||'')}<br><span class="muted">${esc(st.name||'')}</span></div>`}).join('')||'<span class="muted small">—</span>'}</td>`).join('')}
      <td class="nowrap"><b>${L.length}</b> buổi<div class="small muted">${h} giờ · ${L.reduce((a,s)=>a+(+s.km||0),0)} km</div></td></tr>`}).join('')}</tbody></table></div></div>`;
   }
@@ -3747,9 +3837,9 @@ function conflicts(s,day){const o=(day||S.sessions).filter(x=>x.id!==s.id&&x.dat
 function editSession(id,date){
   const s=id?S.sessions.find(x=>x.id===id):{date:date||TODAY,start:'07:00',end:'09:00',studentId:'',teacherId:S.teachers[0]?.id,vehicleId:S.vehicles[0]?.id,km:70,note:''};
   const pool=S.students.filter(x=>x.step===4||x.id===s.studentId);buildCX();
-  const groups=S.courses.map(c=>{const L=pool.filter(x=>x.courseId===c.id);return L.length?`<optgroup label="${esc(c.name)} (${esc(c.hang)})">${L.map(x=>`<option value="${x.id}" ${x.id===s.studentId?'selected':''}>${esc(x.name)} – ${datC(x).km}/${REQ(x.hang).km} km</option>`).join('')}</optgroup>`:''}).join('');
+  const groups=S.courses.map(c=>{const L=pool.filter(x=>x.courseId===c.id);return L.length?`<optgroup label="${esc(c.name)} (${esc(hangLbl(c.hang))})">${L.map(x=>`<option value="${x.id}" ${x.id===s.studentId?'selected':''}>${esc(x.name)} – ${datC(x).km}/${REQ(x.hang).km} km</option>`).join('')}</optgroup>`:''}).join('');
   /* giáo viên / xe đã bị xoá: giữ nguyên giá trị cũ với nhãn "(đã xoá)" thay vì tự chọn người đầu tiên */
-  const vOpts=S.vehicles.map(v=>[v.id,`${v.plate} · ${v.hang} · ${v.type}`]),tOpts=S.teachers.map(t=>[t.id,t.name]);
+  const vOpts=S.vehicles.map(v=>[v.id,`${v.plate} · ${hangLbl(v.hang)} · ${v.type}`]),tOpts=S.teachers.map(t=>[t.id,t.name]);
   if(s.vehicleId&&!vehicle(s.vehicleId))vOpts.unshift([s.vehicleId,'(đã xoá)']);if(s.teacherId&&!teacher(s.teacherId))tOpts.unshift([s.teacherId,'(đã xoá)']);
   if(!vOpts.length)vOpts.push(['','— chưa có xe —']);if(!tOpts.length)tOpts.push(['','— chưa có giáo viên —']);
   openModal({title:id?'Sửa buổi chạy DAT':'Thêm buổi chạy DAT',body:`<div class="form-grid" oninput="xWarnReset(event)" onchange="xWarnReset(event)">
@@ -3775,7 +3865,7 @@ function saveSession(id){const b=document.getElementById('x_save');if(!b||b.disa
 function delSession(id){confirmBox('Xoá buổi chạy DAT này?',()=>{S.sessions=S.sessions.filter(x=>x.id!==id);save();renderPage();toast('Đã xoá','ok')})}
 function catalogView(){
   return `<div class="grid g2"><div class="card"><div class="card-h"><h3>Giáo viên</h3><span class="badge">${S.teachers.length}</span><span class="spacer"></span><button class="btn btn-sm btn-primary" onclick="editTeacher()">${ic('plus')} Thêm</button></div>
-   ${S.teachers.map(t=>`<div class="list-item"><span class="avatar">${esc(initials(t.name))}</span><div style="flex:1"><b>${esc(t.name)}</b><div class="small muted">${esc(t.phone||'')} · dạy hạng ${esc(t.hang)}</div></div><button class="btn btn-sm btn-icon btn-ghost" onclick="editTeacher('${t.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" onclick="delTeacher('${t.id}')">${ic('trash')}</button></div>`).join('')}</div>
+   ${S.teachers.map(t=>`<div class="list-item"><span class="avatar">${esc(initials(t.name))}</span><div style="flex:1"><b>${esc(t.name)}</b><div class="small muted">${esc(t.phone||'')} · dạy hạng ${esc(hangLbl(t.hang))}</div></div><button class="btn btn-sm btn-icon btn-ghost" onclick="editTeacher('${t.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" onclick="delTeacher('${t.id}')">${ic('trash')}</button></div>`).join('')}</div>
   <div class="card"><div class="card-h"><h3>Xe tập lái</h3><span class="badge">${S.vehicles.length}</span><span class="spacer"></span><button class="btn btn-sm btn-primary" onclick="editVehicle()">${ic('plus')} Thêm</button></div>
    ${S.vehicles.map(v=>`<div class="list-item"><span class="avatar">${ic('car')}</span><div style="flex:1"><b>${esc(v.plate)}</b> ${hangChip(v.hang)}<div class="small muted">${esc(v.type)} · GV phụ trách: ${esc((teacher(v.tid)||{}).name||'—')}</div></div><button class="btn btn-sm btn-icon btn-ghost" onclick="editVehicle('${v.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" onclick="delVehicle('${v.id}')">${ic('trash')}</button></div>`).join('')}</div></div>`;
 }
@@ -4100,7 +4190,10 @@ function importExamRows(rows,fname,eid){(()=>{
   /* ngày trên tên file dạng dd-mm-yyyy (VD 17-06-2026.xlsx) → gợi ý ngày kỳ mới và ô "quy định cũ" */
   const fm=String(fname).match(/(\d{1,2})[-_.](\d{1,2})[-_.](\d{4})/),fDate=fm&&isoOk(`${fm[3]}-${pad(+fm[2])}-${pad(+fm[1])}`)?`${fm[3]}-${pad(+fm[2])}-${pad(+fm[1])}`:'';
   EXIMP={groups,res,pv,hasMP,fDate};groups.forEach(g=>{g.old=exImpSugOld(g.target,fDate||TODAY);g.rows.forEach(r=>exSetOr(r,g.old))});
-  openModal({title:`Nhập kết quả sát hạch – ${res.length} thí sinh`,wide:true,ok:'Lưu kết quả',body:`
+  /* v34.2: nhận < một nửa số cột chuẩn VÀ không khớp học viên nào → có thể nhầm file: cảnh báo đỏ, nút "Vẫn lưu" và hỏi lại */
+  const weak=found.length<EXC.length/2&&!matched;
+  openModal({title:`Nhập kết quả sát hạch – ${res.length} thí sinh`,wide:true,ok:weak?'Vẫn lưu':'Lưu kết quả',danger:weak,body:`
+   ${weak?`<div class="alert-row mb" style="border-color:var(--bad)"><span style="color:var(--bad-t)">${ic('alert')}</span><span style="color:var(--bad-t)"><b>File này có thể không phải file kết quả sát hạch:</b> chỉ nhận ra ${found.length}/${EXC.length} cột chuẩn và không khớp được học viên nào. Kiểm tra lại file trước khi lưu.</span></div>`:''}
    ${groups.map((g,gi)=>`<div class="card mb" style="padding:1rem;box-shadow:none"><div class="row mb"><b>${g.code?'Mã kỳ SH '+esc(g.code):'Không có mã kỳ'}</b><span class="badge">${g.rows.length} thí sinh</span></div>
     ${ex?`<p class="small" style="margin:0">Lưu vào kỳ <b>${esc(ex.name)}</b>. Thí sinh trùng CCCD hoặc số báo danh sẽ được cập nhật.</p>`:`<div class="form-grid">${field('Lưu vào',sel('g_t'+gi,[['new','+ Tạo kỳ sát hạch mới'],...S.exams.map(e=>[e.id,e.name+(e.code?' · '+e.code:'')])],g.target,`onchange="document.getElementById('g_new${gi}').style.display=this.value==='new'?'':'none';exImpSug(${gi})"`))}<div></div>
      <div id="g_new${gi}" class="form-grid full" style="display:${g.target==='new'?'':'none'};grid-column:1/-1">${field('Tên kỳ',inp('g_n'+gi,'Kỳ sát hạch '+(g.code||fname.replace(/\.[^.]+$/,''))))}${field('Ngày sát hạch',inp('g_d'+gi,fDate||TODAY,'date',`onchange="exImpSug(${gi})"`))}${field('Địa điểm',inp('g_l'+gi,'Trung tâm sát hạch Thái Bình'))}${field('Hạng chính',sel('g_h'+gi,hangOpts(),topHang(g.rows)))}</div></div>`}
@@ -4132,13 +4225,17 @@ function importExamRows(rows,fname,eid){(()=>{
     /* lưu vào kỳ đã có kết quả mà ô "quy định cũ" khác quy định hiện tại của kỳ → hỏi lại, nêu số người đổi Đạt/Rớt */
     const ask=groups.map((g,gi)=>{const v=V[gi],e=ex2||(v.t!=='new'&&examById(v.t));if(!e||!e.results.length||v.old===exOld(e))return '';const d=exRuleDiff(e,v.old);
       return `<li>Kỳ <b>${esc(e.name)}</b> → ${v.old?'quy định cũ (kết quả theo file)':'quy định mới (tự tính)'}: <b>${d.toPass}</b> thí sinh đổi thành Đạt, <b>${d.toFail}</b> đổi thành Rớt/Vắng${d.toNone?`, ${d.toNone} thành chưa có kết quả`:''}</li>`}).filter(Boolean);
-    if(ask.length){confirmBack(`Ô "Kỳ theo quy định cũ" khác với quy định hiện tại của kỳ đích:<ul style="margin:.5rem 0;padding-left:1.2rem">${ask.join('')}</ul>Kết quả các thí sinh đã có trong kỳ sẽ tính lại theo quy định vừa chọn; chỉ đổi bước của học viên đang có bước theo kỳ này. Muốn giữ nguyên quy định hiện tại của kỳ thì bấm Huỷ rồi đổi lại ô đánh dấu.`,go,'Lưu và đổi quy định',()=>importExamRows(rows,fname,eid));return false}
-    go()}});
+    const fin=()=>{if(ask.length){confirmBack(`Ô "Kỳ theo quy định cũ" khác với quy định hiện tại của kỳ đích:<ul style="margin:.5rem 0;padding-left:1.2rem">${ask.join('')}</ul>Kết quả các thí sinh đã có trong kỳ sẽ tính lại theo quy định vừa chọn; chỉ đổi bước của học viên đang có bước theo kỳ này. Muốn giữ nguyên quy định hiện tại của kỳ thì bấm Huỷ rồi đổi lại ô đánh dấu.`,go,'Lưu và đổi quy định',()=>importExamRows(rows,fname,eid));return false}
+    go()};
+    if(weak){confirmBack(`File <b>${esc(fname)}</b> chỉ có ${found.length}/${EXC.length} cột chuẩn của file kết quả sát hạch và <b>không khớp học viên nào</b>. Bạn chắc chắn vẫn lưu ${res.length} dòng này?`,fin,'Vẫn lưu',()=>importExamRows(rows,fname,eid));return false}
+    return fin()}});
 })()}
 /* Nhập lại file Excel kết quả: tìm dòng cũ của cùng thí sinh (CCCD, Mã ĐK, SBD + họ tên, học viên đã ghép, họ tên + ngày sinh) */
 function exFindOld(L,r){const cc=ccKey(r.cccd),nm=norm(r.name);
   return L.find(x=>cc.length>=9&&ccKey(x.cccd)===cc)||(maKey(r.maDK)&&L.find(x=>maKey(x.maDK)===maKey(r.maDK)))||(r.sbd&&L.find(x=>sbdKey(x.sbd)===sbdKey(r.sbd)&&norm(x.name)===nm))
-    ||(r.studentId&&L.find(x=>x.studentId===r.studentId))||(r.dob&&L.find(x=>norm(x.name)===nm&&x.dob&&x.dob===r.dob&&!(cc.length>=9&&ccKey(x.cccd).length>=9)))||null}
+    ||(r.studentId&&L.find(x=>x.studentId===r.studentId))||exOneNd(L,r,nm,cc)}
+/* v34.2: họ tên + ngày sinh chỉ dùng khi đúng 1 dòng cũ khớp (sinh đôi / trùng tên → không gộp, thêm dòng mới) */
+function exOneNd(L,r,nm,cc){if(!r.dob)return null;const M=L.filter(x=>norm(x.name)===nm&&x.dob&&x.dob===r.dob&&!(cc.length>=9&&ccKey(x.cccd).length>=9)&&!(maKey(r.maDK)&&maKey(x.maDK)));return M.length===1?M[0]:null}
 /* gộp từng trường (giống nhánh XML): ô trống không xoá dữ liệu cũ, giữ học viên đã ghép và các trường lấy từ XML của Sở */
 const EX_XML_KEEP=['maDK','soHS','kqX','soQD','ngayQD','soGplx','mpD','lanSH'];
 function exMergeRow(o,r){Object.keys(r).forEach(k=>{const v=r[k];if(k==='studentId'||k==='x'||v===''||v==null)return;if(EX_XML_KEEP.includes(k)&&o[k])return;o[k]=v});
@@ -4158,11 +4255,11 @@ function partBadge(v){v=String(v??'');const n=norm(v);if(!n)return '';if(n==='x'
 /* ---------- Trang chi tiết kỳ ---------- */
 const EXU={q:'',kq:'',gplx:'',nd:'',sort:null,limit:300,drag:null,marks:new Set(),mk:''}; /* marks: chữ ký dòng (resSig) đã chọn của kỳ mk (v34) */
 function exRows(e){let R=e.results.map((r,i)=>({r,i}));
-  R=R.filter(({r})=>(!EXU.kq||rclass(r)===EXU.kq)&&(!EXU.gplx||r.gplx===EXU.gplx)&&(!EXU.nd||r.nd===EXU.nd)&&(!EXU.q||qmatch(EXU.q,r.name,r.sbd,r.cccd,r.addr,cellText(r,'course'),kqText(r),r.maDK,r.soHS)));
+  R=R.filter(({r})=>(!EXU.kq||rclass(r)===EXU.kq)&&(!EXU.gplx||r.gplx===EXU.gplx)&&(!EXU.nd||r.nd===EXU.nd));
   if(EXU.sort){const{k,d}=EXU.sort;const num=['stt','sbd','ltD','mpD','hD','dD','maKy'].includes(k);
     R.sort((a,b)=>{const x=cellText(a.r,k),y=cellText(b.r,k);if(num){const nx=parseFloat(x),ny=parseFloat(y);if(!isNaN(nx)||!isNaN(ny))return d*((isNaN(nx)?-1e9:nx)-(isNaN(ny)?-1e9:ny))}
       return d*(k==='name'?givenKey(x).localeCompare(givenKey(y),'vi'):x.localeCompare(y,'vi',{numeric:true}))})}
-  return R}
+  return EXU.q?pplRank(R,EXU.q,({r})=>[r.name,[r.sbd,r.cccd,cellText(r,'course'),kqText(r),r.maDK,r.soHS],[r.addr]]):R}
 function exCell(r,c,e){const v=cellText(r,c.k);
   switch(c.k){case 'name':return `<td class="nowrap">${v?`<b>${esc(v)}</b>`:`<span class="badge" title="Chưa khớp học viên theo Mã đăng ký">Chưa khớp${r.maDK?' · '+esc(r.maDK):''}</span>`}</td>`;
    case 'maDK':case 'soHS':case 'lanSH':case 'soQD':case 'ngayQD':case 'soGplx':return `<td class="nowrap small">${esc(v)}</td>`;
@@ -4356,6 +4453,8 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+ ['34.2','2026-12-16','Sửa lỗi sau vòng kiểm thử 1: nạp Cabin không còn gộp nhầm 2 người trùng họ tên và ngày sinh (sinh đôi) – dòng không có mã học viên mà trùng nhiều người sẽ để riêng chờ chọn tay, không sửa số liệu của ai (Kỳ sát hạch nạp lại cũng vậy). Tên khoá / kỳ / học viên quá dài không còn làm vỡ trang. Khôi phục sao lưu bị lỗi dữ liệu trống không còn treo, hộp xác nhận nói rõ phần nào sẽ thay, phần nào giữ nguyên. Trên điện thoại nút nhỏ to hơn, nút Xoá cách xa nút Sửa. Ô tìm kiếm đưa người khớp đúng dấu, đúng trọn chữ lên đầu (gõ không dấu vẫn tìm được), địa chỉ chỉ dùng khi không ai khớp tên. Hạng B số tự động hiển thị thống nhất là B.01. Lọc Máy 1 / Máy 2 ở Duyệt Cabin hiện cả số dòng và số đạt, lọc mọi dòng có dữ liệu máy đó. Mở nhiều tab: tab khác lưu thì tab này tự tải lại. Giờ cabin, km / giờ DAT vô lý được đánh dấu "Số liệu lạ". Nạp kết quả sát hạch nghi nhầm file thì cảnh báo đỏ và phải bấm "Vẫn lưu". Nạp nhiều file DAT có bảng tóm tắt từng file; nút Duyệt tất cả DAT ghi rõ lý do khi chưa dùng được.'],
+ ['34.1','2026-12-16','Cài đặt, Cài đặt giao diện và Quản lý dữ liệu được chia thành các mục thu/mở gọn gàng, mỗi mục có biểu tượng và một dòng tóm tắt hiện trạng; có nút Mở tất cả / Thu tất cả, máy nào nhớ mục mở của máy đó. Menu trái: Cài đặt giao diện, Cài đặt, Quản lý dữ liệu gom vào nhóm Cài đặt & dữ liệu xổ ra/thu vào.'],
  [34,'2026-12-16','Dữ liệu nạp từ file Excel (DAT, Cabin, LT online, Kỳ sát hạch) được lưu và quản lý trong phần mềm theo từng học viên – xoá hay không giữ file Excel trên máy vẫn còn đủ dữ liệu. Mỗi chức năng xoá được theo 4 mức: từng học viên, những người đã tích chọn, cả khoá, toàn bộ (DAT xoá phiên học theo học viên, hỏi rõ chỉ nguồn đang xem hay mọi nguồn; bảng LT online và bảng kết quả kỳ sát hạch có ô chọn). Mỗi lần xoá đều báo rõ số học viên / số dòng / số phiên, thuộc khoá nào và ảnh hưởng tới phiếu thí sinh, thống kê; người đã duyệt mặc định GIỮ kết quả đã duyệt trên phiếu thí sinh (tích ô nếu muốn xoá luôn); xoá kết quả sát hạch có thể chọn đưa bước học viên về như trước. Duyệt DAT bỏ nút "Xoá dữ liệu file", thay bằng "Lịch sử nạp file" chỉ để xem (ghi mỗi lần nạp); nạp lại file DAT (kể cả cùng tên) là gộp vào: phiên mới thì thêm, phiên trùng mã mà nội dung khác thì hỏi trước (mặc định giữ dữ liệu đang có, hoặc chọn cập nhật theo file mới), giống thì bỏ qua, không xoá phiên nào vì file mới thiếu. Trang mới Quản lý dữ liệu (menu Hệ thống): số khoá, số học viên, số dòng, dung lượng từng chức năng, xoá theo khoá hoặc toàn bộ, nhắc sao lưu trước khi xoá.'],
  ['33.1','2026-12-14','Bảng Tổng hợp DAT có đủ các cột như công cụ DAT V6 (Giáo viên · Xe mỗi cặp một dòng kèm SS/STĐ, tên và mã giáo viên, mã phiên, biển số, nguồn, phiên xe chưa khai báo, tổng giờ/km, phiên quá hạn, trùng giờ, trùng giờ xe, giờ số sàn, thời gian bắt đầu/kết thúc…); nút Cột hiển thị để ẩn/hiện và đổi thứ tự cột (kéo thả), lưu riêng từng máy theo từng nguồn; Xuất tổng hợp theo đúng các cột đang hiện. Trang Báo cáo thí sinh không hiện hàng 4 ô số liệu khi đang ở mục Lý thuyết trực tuyến và Cabin.'],
  [33,'2026-12-14','Duyệt DAT gộp các chức năng của Công cụ kiểm tra DAT V6: nạp thêm file DAT tổng hợp (DANH SÁCH PHIÊN HỌC) thành nguồn thứ 3; học viên có phiên trùng giờ, trùng giờ xe với học viên khác hoặc xe quá hạn là Lỗi dù đủ giờ – không vào Duyệt tất cả, vẫn duyệt tay từng người (hộp duyệt báo rõ lỗi); giờ ban đêm mặc định 18:00–05:00; biển số so không phân biệt dấu cách, chấm, gạch; xe chưa khai báo tự nhận số tự động / số sàn theo file DAT tổng hợp; hạng, khoá thiếu trong file được tự đoán (có ghi chữ tự đoán); lọc theo khoảng thời gian phiên học, giáo viên, ngày cuối chạy DAT, từng loại lỗi; sắp xếp tên A→Z kiểu Việt; thêm trang Giáo viên, trang Đối sánh (Bình Anh / DAT tổng hợp với Tổng cục, theo học viên và theo phiên) và xuất Excel; Cài đặt DAT nạp được DS mã giáo viên, phân biệt khoá học → hạng, quy đổi khoá bằng file. Menu trái: Báo cáo thí sinh có nút xổ ra 3 mục Lý thuyết trực tuyến, Cabin, DAT.'],
@@ -4405,45 +4504,50 @@ const CHANGELOG=[
 const APP_VER={n:CHANGELOG[0][0],date:CHANGELOG[0][1]};
 function changelogHTML(){return `<div class="table-wrap"><table><thead><tr><th>Phiên bản</th><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>${CHANGELOG.map(([n,d,t])=>`<tr><td class="nowrap"><span class="badge ${n===APP_VER.n?'b-ok':''}">v${n}</span></td><td class="nowrap small">${d?fmt(d):'—'}</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`}
 function showChangelog(){openModal({title:`Phiên bản ${APP_VER.n} – lịch sử cập nhật`,wide:true,cancel:'Đóng',body:changelogHTML()})}
-function pgGiaoDien(){const s=S.settings;
+/* ----- v34.1: mục thu/mở. Trạng thái mở/đóng nhớ riêng từng máy: S.settings.acc (savePrefs, không ghi app/config) ----- */
+const accIs=(k,first)=>{const a=S.settings.acc;return a&&k in a?!!a[k]:!!first};
+function acc(k,icon,title,sum,body,first){return `<details class="acc" data-acc="${k}" data-first="${first?1:0}" ${accIs(k,first)?'open':''} ontoggle="accTog(this)"><summary><span class="acc-ic" aria-hidden="true">${ic(icon)}</span><span class="acc-t"><b>${title}</b><small>${sum}</small></span>${ic('chevD','acc-chev')}</summary><div class="acc-b">${body}</div></details>`}
+function accTog(d){const k=d.dataset.acc,a=S.settings.acc||(S.settings.acc={}),cur=k in a?!!a[k]:d.dataset.first==='1';if(cur===d.open)return;a[k]=d.open;savePrefs()}
+function accAll(v){const a=S.settings.acc||(S.settings.acc={});document.querySelectorAll('#content details.acc').forEach(d=>{a[d.dataset.acc]=v;d.open=v});savePrefs()}
+const accBar=hint=>`<div class="acc-bar"><span class="hint">${hint}</span><button class="btn btn-sm" onclick="accAll(true)">Mở tất cả</button><button class="btn btn-sm" onclick="accAll(false)">Thu tất cả</button></div>`;
+function pgGiaoDien(){const s=S.settings,sk=skinOf(),light=document.documentElement.dataset.theme==='light';
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(s[k])===String(v)?'on':''}" onclick="setS('${k}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`).join('')}</div>`;
-  return `<div class="grid g2" style="align-items:start">
-  <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>Chọn giao diện</h3><span class="sub">Chỉ đổi màu sắc và hiệu ứng chuyển động, dữ liệu giữ nguyên. Lưu riêng trên máy này. Mỗi giao diện có bản tối và sáng.</span></div>${skinTiles()}</div>
-  <div class="card"><div class="card-h"><h3>Giao diện</h3></div>
-   <div class="set-row"><div class="lab"><b>Chế độ màu</b><span>Sáng, tối hoặc theo hệ điều hành</span></div>${seg('theme',[['dark','🌙 Tối'],['light','☀️ Sáng'],['auto','Tự động']])}</div>
-   <div class="set-row"><div class="lab"><b>${skinOf().custom?'Màu nhấn':'Màu chủ đạo'}</b><span>${skinOf().custom?'Màu nút chính, mục đang chọn, liên kết':skinOf().n?`Đang theo giao diện ${skinNo(skinOf())}. ${esc(skinOf().name)} – chọn "Mặc định" hoặc "9. Kính mờ" để tự chọn màu`:'Áp dụng cho nút, menu, biểu đồ'}</span></div><div class="row" ${skinOf().n&&!skinOf().custom?'style="opacity:.4;pointer-events:none" aria-disabled="true"':''}>${ACCENTS.map(a=>`<span class="swatch ${s.accent===a?'on':''}" style="background:${a}" onclick="setS('accent','${a}')"></span>`).join('')}<input type="color" value="${s.accent}" onchange="setS('accent',this.value)" style="width:2rem;height:2rem;border:0;background:none;cursor:pointer"></div></div>
-   ${skinOf().custom?`<div class="set-row"><div class="lab"><b>Nền phía sau lớp kính</b><span>${esc(glassOf().name)} – có bản sáng và tối theo chế độ màu</span></div><div class="gbg-grid">${GLASS_BG.map(g=>`<button class="gbg-sw ${glassOf().k===g.k?'on':''}" style="background:${g[document.documentElement.dataset.theme==='light'?'l':'d'][0]}" onclick="setGlassBg('${g.k}')" title="${esc(g.name)}" aria-label="Nền ${esc(g.name)}"></button>`).join('')}</div></div>`:''}
+  const bName={solid:'Đặc',soft:'Nhạt',outline:'Viền',gradient:'Gradient'}[s.btnStyle]||'',bSz={sm:'Nhỏ',md:'Vừa',lg:'Lớn'}[s.btnSize]||'';
+  const mau=`<div class="set-row"><div class="lab"><b>Chế độ màu</b><span>Sáng, tối hoặc theo hệ điều hành</span></div>${seg('theme',[['dark','🌙 Tối'],['light','☀️ Sáng'],['auto','Tự động']])}</div>
+   <div class="set-row"><div class="lab"><b>${sk.custom?'Màu nhấn':'Màu chủ đạo'}</b><span>${sk.custom?'Màu nút chính, mục đang chọn, liên kết':sk.n?`Đang theo giao diện ${skinNo(sk)}. ${esc(sk.name)} – chọn "Mặc định" hoặc "9. Kính mờ" để tự chọn màu`:'Áp dụng cho nút, menu, biểu đồ'}</span></div><div class="row" ${sk.n&&!sk.custom?'style="opacity:.4;pointer-events:none" aria-disabled="true"':''}>${ACCENTS.map(a=>`<span class="swatch ${s.accent===a?'on':''}" style="background:${a}" onclick="setS('accent','${a}')"></span>`).join('')}<input type="color" value="${s.accent}" onchange="setS('accent',this.value)" style="width:2rem;height:2rem;border:0;background:none;cursor:pointer"></div></div>
+   ${sk.custom?`<div class="set-row"><div class="lab"><b>Nền phía sau lớp kính</b><span>${esc(glassOf().name)} – có bản sáng và tối theo chế độ màu</span></div><div class="gbg-grid">${GLASS_BG.map(g=>`<button class="gbg-sw ${glassOf().k===g.k?'on':''}" style="background:${g[light?'l':'d'][0]}" onclick="setGlassBg('${g.k}')" title="${esc(g.name)}" aria-label="Nền ${esc(g.name)}"></button>`).join('')}</div></div>`:''}
    <div class="set-row"><div class="lab"><b>Thu gọn menu trái</b><span>Chỉ còn cột biểu tượng, rê chuột để xem tên. Phím tắt Ctrl+B. Chỉ trên máy tính</span></div><button class="switch ${s.sideMini?'on':''}" onclick="toggleMini()" aria-label="Thu gọn menu trái"></button></div>
    <div class="set-row"><div class="lab"><b>Cỡ chữ</b><span>${s.fontSize}px</span></div><input type="range" min="12" max="19" value="${s.fontSize}" oninput="S.settings.fontSize=+this.value;applySettings();this.closest('.set-row').querySelector('span').textContent=this.value+'px'" onchange="save()"></div>
-   <div class="set-row"><div class="lab"><b>Mật độ hiển thị</b><span>Khoảng cách các dòng, ô</span></div>${seg('density',[['comfortable','Thoải mái'],['compact','Gọn']])}</div>
-  </div>
-  <div class="card"><div class="card-h"><h3>Nút bấm & chuyển động</h3></div>
-   <div class="set-row"><div class="lab"><b>Kiểu nút chính</b></div>${seg('btnStyle',[['solid','Đặc'],['soft','Nhạt'],['outline','Viền'],['gradient','Gradient']])}</div>
+   <div class="set-row"><div class="lab"><b>Mật độ hiển thị</b><span>Khoảng cách các dòng, ô</span></div>${seg('density',[['comfortable','Thoải mái'],['compact','Gọn']])}</div>`;
+  const nut=`<div class="set-row"><div class="lab"><b>Kiểu nút chính</b></div>${seg('btnStyle',[['solid','Đặc'],['soft','Nhạt'],['outline','Viền'],['gradient','Gradient']])}</div>
    <div class="set-row"><div class="lab"><b>Kích thước nút</b></div>${seg('btnSize',[['sm','Nhỏ'],['md','Vừa'],['lg','Lớn']])}</div>
    <div class="set-row"><div class="lab"><b>Bo góc</b><span>${s.radius}px</span></div><input type="range" min="0" max="22" value="${s.radius}" oninput="S.settings.radius=+this.value;applySettings();this.closest('.set-row').querySelector('span').textContent=this.value+'px'" onchange="save()"></div>
-   <div class="set-row"><div class="lab"><b>Hiệu ứng chuyển động</b><span>Tắt nếu máy chậm</span></div><button class="switch ${s.anim?'on':''}" onclick="setS('anim',${!s.anim})"></button></div>
+   <div class="set-row"><div class="lab"><b>Hiệu ứng chuyển động</b><span>Tắt nếu máy chậm</span></div><button class="switch ${s.anim?'on':''}" onclick="setS('anim',${!s.anim})" aria-label="Hiệu ứng chuyển động"></button></div>
    <div class="set-row"><div class="lab"><b>Tốc độ hiệu ứng</b></div>${seg('animSpeed',[[0.6,'Chậm'],[1,'Vừa'],[1.6,'Nhanh']])}</div>
-   <div class="set-row"><div class="lab"><b>Xem trước</b></div><div class="row"><button class="btn btn-primary">${ic('check')} Nút chính</button><button class="btn">Nút phụ</button><span class="badge b-ok">Đạt</span></div></div>
-  </div>
+   <div class="set-row"><div class="lab"><b>Xem trước</b></div><div class="row"><button class="btn btn-primary">${ic('check')} Nút chính</button><button class="btn">Nút phụ</button><span class="badge b-ok">Đạt</span></div></div>`;
+  return accBar('Bấm tiêu đề để mở hoặc thu từng mục. Lưu riêng trên máy này.')+`<div class="acc-list">
+  ${acc('gd.skin','palette','Chọn giao diện',esc((sk.n?skinNo(sk)+'. ':'')+sk.name)+' · '+(light?'Sáng':'Tối')+' · mỗi giao diện có bản tối và sáng',`<p class="small muted" style="margin:.8rem 0">Chỉ đổi màu sắc và hiệu ứng chuyển động, dữ liệu giữ nguyên.</p>${skinTiles()}`,1)}
+  ${acc('gd.mau','sun','Màu sắc & hiển thị',esc(sk.name)+' · '+(s.theme==='auto'?'Tự động':light?'Tối/Sáng: Sáng':'Tối/Sáng: Tối')+' · Cỡ chữ '+s.fontSize+' · '+(s.density==='compact'?'Gọn':'Thoải mái')+(s.sideMini?' · Menu thu gọn':''),mau)}
+  ${acc('gd.nut','tool','Nút bấm & chuyển động','Nút '+bName+', '+bSz+' · Bo góc '+s.radius+'px · Hiệu ứng '+(s.anim?'bật':'tắt'),nut)}
   </div>`;
 }
-function pgSettings(){
-  return `<div class="grid g2" style="align-items:start">
-  <div class="card" style="grid-column:1/-1"><div class="set-row" style="border:0;padding:0"><div class="lab"><b>Màu sắc, cỡ chữ, nút bấm, hiệu ứng</b><span>Đã chuyển sang trang riêng "Cài đặt giao diện".</span></div><a class="btn" href="#giaodien">${ic('palette')} Cài đặt giao diện</a></div></div>
-  <div class="card"><div class="card-h"><h3>Định mức đào tạo theo hạng</h3><span class="sub">Dùng để đánh giá đủ giờ/km DAT – hãy đối chiếu với quy định hiện hành</span></div>
-   <div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Cabin (giờ)</th><th>DAT (giờ)</th><th>DAT (km)</th><th>Thời gian khoá (ngày)</th></tr></thead><tbody>
-   ${HANGS.map(h=>{const r=REQ(h);return `<tr><td>${hangChip(h)}</td>${['cabin','h','km','days'].map(k=>`<td><input class="input" style="width:90px;height:2rem" type="number" min="0" value="${r[k]}" onchange="const v=Math.max(0,+this.value||0);this.value=v;S.settings.req['${h}']={...REQ('${h}'),${k}:v};save();toast('Đã lưu định mức ${h}','ok')"></td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>
-  <div class="card"><div class="card-h"><h3>Dữ liệu</h3></div>
-   ${DB.db&&DB.db.cloud?`<div class="set-row"><div class="lab"><b>Dữ liệu chung (đám mây)</b><span>Đang dùng kho dữ liệu chung của trung tâm. Đăng xuất để xoá mật khẩu đã ghi nhớ trên máy này.</span></div><button class="btn" onclick="cloudLogout()">${ic('x')} Đăng xuất</button></div>`:''}
+function pgSettings(){const rh=HANGS.includes('B')?'B':HANGS[0],rq=REQ(rh),cloud=DB.db&&DB.db.cloud;
+  const dinhMuc=`<p class="small muted" style="margin:.8rem 0 .6rem">Dùng để đánh giá đủ giờ/km DAT – hãy đối chiếu với quy định hiện hành</p><div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Cabin (giờ)</th><th>DAT (giờ)</th><th>DAT (km)</th><th>Thời gian khoá (ngày)</th></tr></thead><tbody>
+   ${HANGS.map(h=>{const r=REQ(h);return `<tr><td>${hangChip(h)}</td>${['cabin','h','km','days'].map(k=>`<td><input class="input" style="width:90px;height:2rem" type="number" min="0" value="${r[k]}" aria-label="${h} – ${k}" onchange="const v=Math.max(0,+this.value||0);this.value=v;S.settings.req['${h}']={...REQ('${h}'),${k}:v};save();toast('Đã lưu định mức ${h}','ok')"></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`;
+  const dulieu=`${cloud?`<div class="set-row"><div class="lab"><b>Dữ liệu chung (đám mây)</b><span>Đang dùng kho dữ liệu chung của trung tâm. Đăng xuất để xoá mật khẩu đã ghi nhớ trên máy này.</span></div><button class="btn" onclick="cloudLogout()">${ic('x')} Đăng xuất</button></div>`:''}
    <div class="set-row"><div class="lab"><b>Quản lý dữ liệu</b><span>Xem dung lượng từng chức năng, xoá dữ liệu DAT, Cabin, LT online, kết quả sát hạch theo khoá hoặc toàn bộ</span></div><a class="btn" href="#dulieu">${ic('db')} Quản lý dữ liệu</a></div>
    <div class="set-row"><div class="lab"><b>Sao lưu dữ liệu</b><span>Tải file JSON toàn bộ dữ liệu</span></div><button class="btn" onclick="backup()">${ic('download')} Sao lưu</button></div>
    <div class="set-row"><div class="lab"><b>Khôi phục</b><span>Nạp lại từ file sao lưu</span></div><button class="btn" onclick="restore()">${ic('upload')} Khôi phục</button></div>
    <div class="set-row"><div class="lab"><b>Dữ liệu mẫu</b><span>Xoá hết và tạo lại dữ liệu demo</span></div><button class="btn btn-danger" onclick="resetSample()">${ic('refresh')} Tạo lại</button></div>
-   <div class="set-row"><div class="lab"><b>Xoá trắng</b><span>Bắt đầu nhập dữ liệu thật</span></div><button class="btn btn-danger" onclick="wipeData()">${ic('trash')} Xoá dữ liệu</button></div>
-  </div>
-  ${ltCfgCard()}
-  <div class="card mb"><div class="card-h"><h3>Mã đơn vị hành chính</h3><span class="sub">34 tỉnh/thành · ${dvhcMap().size.toLocaleString('vi')} phường/xã (sau sắp xếp 01/07/2025)</span><span class="spacer"></span><button class="btn" onclick="dvhcLookup()">${ic('search')} Tra cứu mã</button></div><p class="small muted" style="margin:0">Khi nhập Báo cáo 1 (XML), phần mềm đọc mã phường/xã (NOI_CT_MA_DVHC, NOI_TT_MA_DVHC) và tự ghép thành địa chỉ đầy đủ: số nhà/thôn, phường/xã, tỉnh/thành phố.</p></div>
-  <div class="card"><div class="card-h"><h3>Phiên bản</h3><span class="badge b-ok">v${APP_VER.n}</span><span class="sub">Cập nhật ${fmt(APP_VER.date)}</span></div>${changelogHTML()}</div></div>`;
+   <div class="set-row"><div class="lab"><b>Xoá trắng</b><span>Bắt đầu nhập dữ liệu thật</span></div><button class="btn btn-danger" onclick="wipeData()">${ic('trash')} Xoá dữ liệu</button></div>`;
+  const dv=`<p class="small" style="margin:.8rem 0 0">Khi nhập Báo cáo 1 (XML), phần mềm đọc mã phường/xã (NOI_CT_MA_DVHC, NOI_TT_MA_DVHC) và tự ghép thành địa chỉ đầy đủ: số nhà/thôn, phường/xã, tỉnh/thành phố.</p><div class="row mt"><button class="btn" onclick="dvhcLookup()">${ic('search')} Tra cứu mã</button></div>`;
+  return accBar(`Màu sắc, cỡ chữ, nút bấm nằm ở <a class="link" href="#giaodien">Cài đặt giao diện</a>. Bấm tiêu đề để mở hoặc thu từng mục.`)+`<div class="acc-list">
+  ${acc('st.req','clip','Định mức đào tạo theo hạng',`Hạng ${esc(rh)}: ${rq.cabin} giờ cabin · ${rq.h} giờ/${rq.km} km DAT · ${HANGS.length} hạng`,dinhMuc,1)}
+  ${acc('st.lt','monitor','Môn lý thuyết trực tuyến',esc(ltCfgSum()),ltCfgCard())}
+  ${acc('st.data','db','Dữ liệu & sao lưu',cloud?'Dữ liệu chung (đám mây) · sao lưu, khôi phục, xoá':DB.mode==='db'?'Dữ liệu chung · sao lưu, khôi phục, xoá':'Lưu trên máy này · sao lưu, khôi phục, xoá',dulieu)}
+  ${acc('st.dvhc','building','Mã đơn vị hành chính',`34 tỉnh/thành · ${dvhcMap().size.toLocaleString('vi')} phường/xã (sau 01/07/2025)`,dv)}
+  ${acc('st.ver','shield','Phiên bản & lịch sử cập nhật',`v${APP_VER.n} · cập nhật ${fmt(APP_VER.date)}`,changelogHTML())}
+  </div>`;
 }
 function backup(){return offerFile(`SaoLuu_DaoTao_${TODAY}.json`,JSON.stringify(Object.assign({},S,{savedAt:new Date().toISOString()}),null,1))}
 /* ở chế độ dữ liệu chung, thao tác ghi đè ảnh hưởng mọi người dùng */
@@ -4478,7 +4582,7 @@ function fHv(s,i){const c=course(s.courseId)||{},g=gplxOf(s),t=trainOf(s);
 const num=L=>L.map((x,i)=>Object.assign({},x,{stt:i+1}));
 function fKhoa(c){const ss=studentsOf(c.id),all=ss.map(fHv),pick=f=>num(ss.map((s,i)=>[s,all[i]]).filter(([s])=>f(s)).map(x=>x[1]));
   const du=pick(s=>trainOf(s).ok),tn=pick(s=>s.step>=6),dat=pick(s=>resultOf(s)[0]==='Đã đạt sát hạch');
-  return Object.assign(fCommon(),{ten_khoa:c.name||'',ma_khoa:c.code||'',hang:c.hang||'',hang_ten:HANG_NAME[c.hang]||c.hang||'',khai_giang:dd(c.khaiGiang),be_giang:dd(c.beGiang),so_bc1:c.bc1No||'',ngay_bc1:dd(c.bc1Sent),ngay_sat_hach:dd(c.ngaySH),
+  return Object.assign(fCommon(),{ten_khoa:c.name||'',ma_khoa:c.code||'',hang:c.hang||'',hang_ten:c.hang==='B.AT'?'B số tự động':HANG_NAME[c.hang]||c.hang||'',khai_giang:dd(c.khaiGiang),be_giang:dd(c.beGiang),so_bc1:c.bc1No||'',ngay_bc1:dd(c.bc1Sent),ngay_sat_hach:dd(c.ngaySH),
     si_so:ss.length,so_du_dk:du.length,so_tot_nghiep:tn.length,hoc_vien:all,hoc_vien_du_dk:du,hoc_vien_tot_nghiep:tn,hoc_vien_dat_sh:dat})}
 function fHvScope(s){const c=course(s.courseId);const k=c?fKhoa(c):fCommon();F_KHOA_LISTS.forEach(([l])=>delete k[l]);return Object.assign(k,fHv(s,0))}
 function fKy(e){const KQ={pass:'Đạt',fail:'Không đạt',absent:'Vắng'};exFlagAll();
@@ -4616,16 +4720,31 @@ async function sampleXlsx(sc){try{await needLib('xlsx')}catch(e){toast(e.message
 /* Khôi phục: đọc file → hộp xác nhận nêu số liệu trong file → tự tải bản sao lưu dữ liệu hiện tại → ghi đè (gồm cả cabin, DAT, bản sao BC1, mẫu biểu nếu có) */
 function restore(){filePick('.json',false,F=>{const fl=F[0];if(!fl)return;const r=new FileReader();r.onload=e=>{let d;
   try{d=JSON.parse(e.target.result);if(!d||d.v!==1||!Array.isArray(d.courses))throw 0}catch(_){toast('File sao lưu không hợp lệ','bad');return}
+  restoreClean(d);
   const n=k=>Array.isArray(d[k])?d[k].length:0,at=d.savedAt&&!isNaN(new Date(d.savedAt))?new Date(d.savedAt):null,fd=(String(fl.name).match(/(\d{4}-\d\d-\d\d)/)||[])[1];
   const when=at?`${fmt(toISO(at))} ${pad(at.getHours())}:${pad(at.getMinutes())}`:fd&&isoOk(fd)?fmt(fd):'';
   const extra=[d.dat&&Array.isArray(d.dat.sess)?`<b>${d.dat.sess.length}</b> phiên DAT`:'',n('bc1files')?`<b>${n('bc1files')}</b> bản sao BC1`:'',n('forms')?`<b>${n('forms')}</b> mẫu biểu`:''].filter(Boolean).join(' · ');
+  /* v34.2: sao lưu cũ thiếu phần DAT / bản sao BC1 / mẫu biểu → phần đó giữ nguyên dữ liệu đang có; nói rõ phần nào thay, phần nào giữ */
+  const rep=['Khoá học, học viên, giáo viên, xe, lịch học','Kỳ sát hạch','Duyệt Cabin'],keep=[];
+  [[!!d.dat,'Duyệt DAT'],[!!d.bc1files,'Bản sao BC1'],[!!d.forms,'Mẫu biểu in']].forEach(([has,l])=>(has?rep:keep).push(l));
   confirmBox(`Khôi phục từ file <b>${esc(fl.name)}</b>${when?` (sao lưu ngày ${when})`:''}. File có:<br>· <b>${n('courses')}</b> khoá học · <b>${n('students')}</b> học viên<br>· <b>${n('exams')}</b> kỳ sát hạch · <b>${n('cab')}</b> bản ghi cabin${extra?'<br>· '+extra:''}
-    <br><br>Toàn bộ dữ liệu hiện tại sẽ bị <b>ghi đè</b>. Khi bấm đồng ý, phần mềm <b>tự tải bản sao lưu dữ liệu hiện tại</b> về máy trước, rồi mới khôi phục.${sharedWarn()}`,()=>{
+    <br><br><b>Sẽ thay bằng dữ liệu trong file:</b> ${esc(rep.join(' · '))}.${keep.length?`<br><b>Giữ nguyên dữ liệu đang có</b> (file sao lưu không có phần này): ${esc(keep.join(' · '))}.`:''}
+    <br><br>Khi bấm đồng ý, phần mềm <b>tự tải bản sao lưu dữ liệu hiện tại</b> về máy trước, rồi mới khôi phục.${sharedWarn()}`,()=>{
     /* sao lưu dữ liệu hiện tại trước; chưa lưu được (từ chối / không có quyền / lỗi) thì hỏi lại */
     const go=()=>{
     const pr=S.settings;['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=Array.isArray(d[k])?d[k]:[]);if(d.bc1files)S.bc1files=d.bc1files;if(d.forms)S.forms=d.forms;if(d.dat)S.dat={cfg:Object.assign(DAT_DEF(),d.dat.cfg||{}),files:d.dat.files||[],sess:d.dat.sess||[]};S.cab=Array.isArray(d.cab)?d.cab:[];cabDirty();S.exams.forEach(exMigExam);exFlagAll();
     S.settings=Object.assign({},pr,{req:Object.assign({},DEFAULT_REQ,(d.settings||{}).req||{}),ltCfg:(d.settings||{}).ltCfg||null});save();exMigAll();applySettings();renderPage();toast('Khôi phục thành công','ok')};
     backup().then(ok=>{if(ok)go();else confirmBox('Chưa lưu được bản sao lưu dữ liệu hiện tại. Vẫn khôi phục?'+sharedWarn(),go,'Vẫn khôi phục')})},'Sao lưu & khôi phục')};r.readAsText(fl)})}
+
+/* ===================== KHÔI PHỤC – LÀM SẠCH FILE (v34.2) ===================== */
+/* bỏ phần tử null / không phải object trong mọi danh sách của file sao lưu (tránh lỗi lặp khi vẽ trang) */
+function restoreClean(d){const objs=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):a;
+  ['courses','students','teachers','vehicles','sessions','exams','cab','bc1files','forms'].forEach(k=>{if(d[k]!=null)d[k]=Array.isArray(d[k])?objs(d[k]):[]});
+  (d.exams||[]).forEach(e=>{e.results=Array.isArray(e.results)?objs(e.results):[];if(e.courseIds!=null&&!Array.isArray(e.courseIds))e.courseIds=[]});
+  (d.courses||[]).forEach(c=>{if(c.tasks!=null&&typeof c.tasks!=='object')delete c.tasks});
+  (d.cab||[]).forEach(r=>{if(!r.src||typeof r.src!=='object')r.src={};if(!r.man||typeof r.man!=='object')r.man={}});
+  if(d.dat!=null){if(typeof d.dat!=='object'||Array.isArray(d.dat))delete d.dat;else{d.dat.sess=objs(d.dat.sess)||[];d.dat.files=objs(d.dat.files)||[]}}
+  return d}
 
 /* ===================== WIP ===================== */
 function pgWip(name){return `<div class="card wip-hero"><div class="big">${ic('tool')}</div><h2 style="margin:.2rem 0">${name}</h2><p class="muted">Phân hệ đang được phát triển. Trước mắt hệ thống tập trung vào <b>Phòng Đào tạo</b>.</p><a class="btn btn-primary mt" href="#process">${ic('grad')} Tới Phòng Đào tạo</a></div>`}
