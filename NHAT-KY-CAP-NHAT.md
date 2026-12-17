@@ -7,6 +7,12 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 34.8 – 17/12/2026
+
+- Trang Tổng quan: khoá đã quá ngày bế giảng giờ ghi "đã quá bế giảng N ngày", không còn số ngày âm (ví dụ "còn -254 ngày").
+- Tab trình duyệt có biểu tượng chữ "TB". Trước đây trình duyệt tải lại cả trang (khoảng 261 KB) chỉ để tìm biểu tượng.
+- Việc cần làm: bấm Ctrl+F5 trên mọi máy. Máy chủ nội bộ thì chép đè file `index.html`.
+
 ## Bản 34.7 – 17/12/2026
 
 - Sửa lỗi ô nhập ngày: trước đây gõ tới phần năm thì bị ngắt (ô tự nhảy thành năm 0002 và trang vẽ lại). Nay cứ gõ đủ 4 số năm, phần mềm mới áp dụng bộ lọc. Áp dụng cho mọi ô ngày: khoảng thời gian phiên học và ngày cuối chạy DAT, cùng các bộ lọc ngày khác.
