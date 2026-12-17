@@ -7,6 +7,14 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 34.7 – 17/12/2026
+
+- Sửa lỗi ô nhập ngày: trước đây gõ tới phần năm thì bị ngắt (ô tự nhảy thành năm 0002 và trang vẽ lại). Nay cứ gõ đủ 4 số năm, phần mềm mới áp dụng bộ lọc. Áp dụng cho mọi ô ngày: khoảng thời gian phiên học và ngày cuối chạy DAT, cùng các bộ lọc ngày khác.
+
+**Bạn cần làm:** tải lại trang (Ctrl+F5).
+
+---
+
 ## Bản 34.1 → 34.6 – 16–17/12/2026 (đội kiểm thử liên tục, 4 vòng)
 
 **Giao diện Cài đặt gọn gàng (34.1)**

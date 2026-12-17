@@ -4532,6 +4532,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+  ['34.7','2026-12-17','Ô nhập ngày (lọc khoảng thời gian DAT, ngày cuối DAT, các bộ lọc ngày khác): gõ năm từng chữ số không còn bị ngắt giữa chừng – chỉ áp dụng khi đã gõ xong năm.'],
   ['34.6','2026-12-17','Đưa phần đồng bộ dữ liệu chung (lưu / tải từ máy chủ) về cách làm cũ ổn định của bản 34.2, bỏ các cơ chế hoãn / ghi lại phức tạp của 34.4–34.5. Giữ cảnh báo khi chưa lưu được: lỗi mạng thì tự thử lưu lại mỗi 10 giây; máy chủ từ chối thì báo rõ, không tự thử lại; nếu dữ liệu đã được tải lại từ máy chủ khi còn thay đổi chưa lưu thì hiện đỏ "Cần kiểm tra lại" và nhắc kiểm tra, làm lại; hỏi trước khi đóng trang khi còn thay đổi chưa lưu. Máy chủ tĩnh trả trang của phần mềm cho /api/ping vẫn chạy lưu trên máy'],
   ['34.5','2026-12-17','Sửa phần đồng bộ của 34.4: phân biệt lỗi ghi tạm thời (mất mạng, quá giờ, máy chủ lỗi) với lỗi cố định (quá dung lượng, không hợp lệ) – bản ghi bị từ chối được báo rõ và không gửi lại mãi, các phần khác vẫn lưu; hoãn dựng lại dữ liệu tối đa 2 phút; tải lần đầu với dữ liệu lớn không bị cắt sau 20 giây (chỉ giới hạn thời gian chờ máy chủ trả lời), kéo dữ liệu lỗi giữa chừng đi tiếp từ trang đang dở; không cảnh báo xung đột giả khi chính máy này đã ghi; kết nối lại thì lưu lại ngay và luôn dựng lại dữ liệu sau khi ghi; Ghi đè nhiều tab không làm sống lại bản sao BC1 / mẫu biểu vừa xoá; máy chủ tĩnh trả trang HTML cho /api/ping vẫn chạy lưu trên máy'],
   ['34.4','2026-12-17','Sửa lỗi kiểm thử vòng 3: mất kết nối lúc lưu – giữ thay đổi trên trang, không dựng lại dữ liệu từ máy chủ cho tới khi lưu lại được (chỉ thử lại sau khi máy chủ trả lời), báo rõ khi máy khác cũng sửa cùng phần dữ liệu hoặc thay đổi bị thay; mỗi lần gọi máy chủ tối đa 20 giây; Ghi đè ở nhiều tab giữ bản sao BC1 / mẫu biểu tab kia vừa thêm; chỉ 404 / 405 mới coi là không có máy chủ, lỗi khác hiện màn Không kết nối được (khoá menu, chỉ còn Thử lại); không hỏi khi rời trang nếu chỉ có quyền xem; việc tự động không báo lỗi khi chưa tải xong dữ liệu; khôi phục giữ Cabin thì bỏ ghép tới học viên không còn; xuất phân công giáo viên luôn có tên tuần; chữ số thẻ Duyệt DAT đủ tương phản ở giao diện sáng'],
@@ -4835,6 +4836,12 @@ function restoreClean(d){const objs=a=>Array.isArray(a)?a.filter(isObj):[];
 /* ===================== WIP ===================== */
 function pgWip(name){return `<div class="card wip-hero"><div class="big">${ic('tool')}</div><h2 style="margin:.2rem 0">${name}</h2><p class="muted">Phân hệ đang được phát triển. Trước mắt hệ thống tập trung vào <b>Phòng Đào tạo</b>.</p><a class="btn btn-primary mt" href="#process">${ic('grad')} Tới Phòng Đào tạo</a></div>`}
 
+/* ===================== Ô NGÀY – GÕ NĂM KHÔNG BỊ NGẮT (34.7) =====================
+   Khi gõ năm từng chữ số, trình duyệt báo giá trị hợp lệ ngay ở chữ số đầu (năm 0002) → bộ lọc vẽ lại trang làm mất ô đang gõ.
+   Chặn sự kiện input/change của ô ngày khi năm chưa đủ (< 1900): chỉ áp dụng khi đã gõ xong năm hoặc xoá trống. */
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;
+  if(!(t instanceof HTMLInputElement)||!/^(date|datetime-local|month)$/.test(t.type)||!t.value)return;
+  if(parseInt(t.value.slice(0,4),10)<1900){e.stopImmediatePropagation();e.stopPropagation()}},true));
 /* ===================== INIT ===================== */
 const _render=renderPage;renderPage=function(a){if(DB.dcFail){dcFailScreen();return}_render(a);animateBars()};
 /* ===================== VIỆC TỰ ĐỘNG – KHÔNG LƯU KHI CHƯA TẢI XONG (v34.4) ===================== */
