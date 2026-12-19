@@ -1184,7 +1184,7 @@ async function initDb(){
     e=>{done(c);if(!dbFail.n++)toast('Không tải được dữ liệu từ máy chủ'+(e&&e.message&&!/^(network|http_)/.test(e.message)?': '+e.message:' ('+(e&&e.code)+')')+'. Phần mềm sẽ tự thử lại.','bad')}));
   db.doc('app/config').onSnapshot(d=>{remoteCfg=d.exists?d.data():null;rebuild();if(!d.metadata.fromCache)done('cfg')},()=>done('cfg'));
 }
-function afterLoad(){DB.ready=true;applySettings();migAddr();autoAdvance();cabAutoLink();apprMat();datMigNE();exFlagAll();exMigAll();route();setSync()}
+function afterLoad(){DB.ready=true;applySettings();migAddr();autoAdvance();cabAutoLink();apprMat();datMigNE();exFlagAll();exMigAll();route();setSync();exCdAll()}
 function loadSample(){const st=seedState();['courses','students','teachers','vehicles','sessions','exams'].forEach(k=>S[k]=st[k]);
   /* dọn dữ liệu cabin và DAT cũ để không còn bản ghi mồ côi (trỏ tới khoá / học viên đã bị thay) */
   S.cab=[];S.dat=emptyDat();S.bc1files=[];cabDirty();autoAdvance(true);save();exMigAll();renderPage();toast('Đã tạo dữ liệu mẫu','ok')}
@@ -1515,7 +1515,7 @@ const ST_SPEC={name:['ho va ten','ho ten','ho, ten','ten hoc vien'],dob:['ngay s
 let curPage='dashboard',curId=null;
 const TITLES={forms:['Mẫu biểu in','Phòng Đào tạo'],dashboard:['Tổng quan','Trang chủ'],process:['Quy trình khoá học','Phòng Đào tạo'],courses:['Khoá học – Báo cáo 1','Phòng Đào tạo'],course:['Chi tiết khoá học','Phòng Đào tạo / Khoá học'],schedule:['Thời khoá biểu','Phòng Đào tạo'],candidates:['Báo cáo thí sinh','Phòng Đào tạo'],dat:['Duyệt DAT','Phòng Đào tạo / Báo cáo thí sinh'],exams:['Kỳ sát hạch','Phòng Đào tạo'],exam:['Chi tiết kỳ sát hạch','Phòng Đào tạo / Kỳ sát hạch'],caidat:['Cài đặt','Hệ thống'],dulieu:['Quản lý dữ liệu','Hệ thống'],giaodien:['Cài đặt giao diện','Hệ thống'],bgh:['Ban Giám hiệu','Lãnh đạo'],khtc:['Phòng Kế hoạch – Tài chính','Phòng chức năng'],ttkt:['Phòng Thanh tra, Khảo thí','Phòng chức năng']};
 function route(){newDay(true);const h=(location.hash||'#dashboard').slice(1);let pg=h,id=null;const k=h.indexOf('-');if(!TITLES[h]&&k>0){pg=h.slice(0,k);id=h.slice(k+1)}curPage=TITLES[pg]?pg:'dashboard';curId=id;renderSidebar();renderPage(true);window.scrollTo({top:0})}
-function renderPage(anim){trainReset();exFlagAll();if(crSubOf()!==UI._crSide)renderSidebar(); /* v33: mục con LT / Cabin / DAT trong menu theo tab đang mở */
+function renderPage(anim){TRC=new WeakMap(); /* v35: không xoá cache EXP (exPersons) ở mỗi lần vẽ */exFlagAll();if(crSubOf()!==UI._crSide)renderSidebar(); /* v33: mục con LT / Cabin / DAT trong menu theo tab đang mở */
   const t=TITLES[curPage];document.getElementById('ptitle').textContent=t[0];document.getElementById('crumb').textContent=t[1];
   const P={dashboard:pgDashboard,process:pgProcess,courses:pgCourses,course:pgCourse,schedule:pgSchedule,candidates:pgCandidates,dat:pgDat,exams:pgExams,exam:pgExam,caidat:pgSettings,dulieu:pgDulieu,giaodien:pgGiaoDien,forms:pgForms,bgh:()=>pgWip('Ban Giám hiệu'),khtc:()=>pgWip('Phòng Kế hoạch – Tài chính'),ttkt:()=>pgWip('Phòng Thanh tra, Khảo thí')};
   const html=P[curPage]();
@@ -1553,7 +1553,7 @@ function dbFresh(t0){if(!DB.needAdvance||!DB.ready||DB.mode!=='db')return;if(t0!
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
 
 /* ===================== DASHBOARD ===================== */
-function examStats(){const o=exCount(S.exams.flatMap(e=>e.results));return{p:o.pass,t:o.done,rate:o.rate}} /* v32: cùng cách đếm với trang Kỳ sát hạch (không tính vắng) */
+function examStats(){const o=exPplCount(exPeople(''));return{p:o.pass,t:o.done,rate:o.rate}} /* v35: đếm theo người (kết quả cuối, cộng dồn), cùng cách với trang Kỳ sát hạch (không tính vắng) */
 function pgDashboard(){
   if(!S.courses.length&&!S.teachers.length&&!S.vehicles.length)return `<div class="card wip-hero"><div class="big" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)">${ic('grad')}</div>
    <h2 style="margin:.2rem 0">Chưa có dữ liệu đào tạo</h2><p class="muted" style="max-width:520px;margin:0 auto">Bắt đầu bằng cách nhập file Báo cáo 1 của một khoá, thêm giáo viên và xe tập lái, hoặc tạo dữ liệu mẫu để xem thử các chức năng.</p>
@@ -1892,7 +1892,7 @@ function studentTable(ss,showCourse=true,selectable=false,bc1=false){
    <td class="nowrap ${s.cabin>=r.cabin?'':'muted'}">${s.cabin}/${r.cabin} h</td>
    <td class="nowrap"><span style="color:${okH?'var(--ok-t)':'inherit'}">${d.h}/${r.h}h</span> · <span style="color:${okK?'var(--ok-t)':'inherit'}">${d.km}/${r.km}km</span><div class="progress" style="height:5px;margin-top:.25rem"><i style="width:${Math.min(100,d.km/r.km*100)}%;background:${okK?'var(--ok)':'var(--warn)'}"></i></div></td>
    <td>${stepBadge(s.step)}</td>
-   <td>${s.examResult?(s.examResult.pass?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-bad">Không đạt</span>'):'<span class="muted small">—</span>'}</td>
+   <td>${s.examResult&&s.examResult.examId?(s.examResult.pass?'<span class="badge b-ok">Đạt</span>':'<span class="badge b-bad">Không đạt</span>'):'<span class="muted small">—</span>'}</td>
    <td class="nowrap">${s.x?`<button class="btn btn-sm btn-icon btn-ghost" title="Xem đủ dữ liệu Báo cáo 1" onclick="showBC1Data('${s.id}')">${ic('file')}</button>`:''}<button class="btn btn-sm btn-icon btn-ghost" onclick="editStudent('${s.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" onclick="delStudent('${s.id}')">${ic('trash')}</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function editStudent(id,cid){
@@ -1918,7 +1918,7 @@ function editStudent(id,cid){
        /* sửa: chỉ cảnh báo khi đổi CCCD / mã đăng ký sang số đang thuộc người KHÁC */
        const chCc=ccKey(d.cccd)!==ccKey(s.cccd)&&ccKey(d.cccd).length>=9,chMa=maKey(d.maDK)!==maKey(s.maDK)&&!!maKey(d.maDK);
        const oth=(chCc||chMa)?S.students.filter(x=>x.id!==id&&((chCc&&ccKey(x.cccd)===ccKey(d.cccd))||(chMa&&maKey(x.maDK)===maKey(d.maDK)))):[];
-       const apply=()=>{const s=student(id);if(!s){goneMsg();return}if(d.step!==s.step)markUserStep(s);Object.assign(s,d);delete s.gplxCu;save();renderPage();toast('Đã lưu học viên','ok')};
+       const apply=()=>{const s=student(id);if(!s){goneMsg();return}if(d.step!==s.step)markUserStepHand(s);Object.assign(s,d);delete s.gplxCu;save();renderPage();toast('Đã lưu học viên','ok')};
        if(oth.length){confirmBack(`${chCc?'Số CCCD':'Mã đăng ký'} vừa nhập trùng với ${oth.length} học viên khác:<br>${oth.slice(0,5).map(x=>'· '+esc(stuLabel(x))).join('<br>')}<br><br>Vẫn lưu?`,apply,'Vẫn lưu',()=>editStudent(id));return false}
        apply();return}
      /* thêm mới: trùng mã / CCCD hoặc họ tên + ngày sinh với người đã có → hỏi trước khi lưu */
@@ -1968,7 +1968,7 @@ const attOf=s=>CX.att.get(s.id)||[];
 /* DAT: ưu tiên số liệu đã duyệt ở mục Duyệt DAT; mức yêu cầu lấy theo tiêu chí hạng của mục đó */
 function datReqOf(s){const C=S.dat&&S.dat.cfg;return C?C.hang.find(x=>x.k===gplxOfHang(s.hang)):null}
 /* v32: cache trainOf trong một lần vẽ (xoá đầu renderPage và trong save) */
-let TRC=new WeakMap();const trainReset=()=>{TRC=new WeakMap()};
+let TRC=new WeakMap();const trainReset=()=>{TRC=new WeakMap();EXP=null}; /* v35: EXP = cache exPersons */
 function trainOf(s){let o=TRC.get(s);if(!o){o=trainOf0(s);TRC.set(s,o)}return o}
 function trainOf0(s){let r=REQ(s.hang),d;const LD=ltApp(s),lt=LD.pct,CE=cabApp(s),cab=CE?(CE.pend?0:r1(CE.mins/60)):+s.cabin||0,A=s.datA; /* v31: LT online và Cabin lấy theo số liệu đã duyệt */
   if(A){d={h:r1(A.vh),km:Math.round(A.vkm*10)/10,src:'dat'};const H=datReqOf(s);if(H)r={...r,h:H.on.total?H.total:r.h,km:H.on.km?H.km:r.km}}else d=datC(s);
@@ -2170,7 +2170,7 @@ function crStat(list){
 
 /* v32: chỉ đổi bước người vừa được chọn vừa đang hiện (đang lọc / tìm kiếm thì người đã chọn bị ẩn được bỏ qua và báo rõ) */
 function bulkStep(v){if(!v)return;const vis=new Set(filteredCandidates().map(s=>s.id)),A=[...UI.sel].map(student).filter(Boolean),L=A.filter(s=>vis.has(s.id)),hid=A.length-L.length;
-  const go=()=>{L.forEach(s=>{const x=student(s.id);if(x){if(x.step!==+v)markUserStep(x);x.step=+v}});toast(`Đã chuyển ${L.length} học viên sang bước ${v}${hid?` · bỏ qua ${hid} người đang bị ẩn`:''}`,'ok');UI.sel.clear();save();renderPage()};
+  const go=()=>{L.forEach(s=>{const x=student(s.id);if(x){if(x.step!==+v)markUserStepHand(x);x.step=+v}});toast(`Đã chuyển ${L.length} học viên sang bước ${v}${hid?` · bỏ qua ${hid} người đang bị ẩn`:''}`,'ok');UI.sel.clear();save();renderPage()};
   if(!L.length){toast('Những người đã chọn đang bị ẩn bởi bộ lọc / tìm kiếm – không đổi ai','warn');renderPage();return}
   if(hid){renderPage();confirmBox(`Có <b>${hid}</b> người đã chọn đang bị ẩn bởi bộ lọc hoặc ô tìm kiếm – sẽ <b>bỏ qua</b> họ. Chuyển <b>${L.length}</b> người đang hiện sang bước ${esc(v)}?`,go,'Chuyển bước')}else go()}
 function exportCandidates(){buildCX();const list=filteredCandidates();
@@ -3811,10 +3811,10 @@ function exDelAsk(sel,o){if(delGuard())return;const R=exSelRows(sel);if(!R.lengt
    go:x=>{const R2=exSelRows(sel);if(!R2.length&&!(o.ky&&[...sel.keys()].some(examById))){delGone();return}const sid=x.step?exStepFor(R2).map(s=>s.id):[];
      const by=new Map();R2.forEach(({e,i})=>{if(!by.has(e))by.set(e,[]);by.get(e).push(i)});by.forEach((I,e)=>I.sort((a,b)=>b-a).forEach(i=>e.results.splice(i,1)));
      let nK=0;if(o.ky){const K=new Set(sel.keys()),n0=S.exams.length;S.exams=S.exams.filter(e=>!K.has(e.id));nK=n0-S.exams.length}
-     let nb=0;sid.forEach(id=>{const s=student(id),er=s&&s.examResult;if(!er||er.userStep)return;const L=latestExamOf(s.id);
+     exDirty();let nb=0;sid.forEach(id=>{const s=student(id),er=s&&s.examResult;if(!er||er.userStep)return;const L=latestExamOf(s.id);
        if(L){const rs=L.results.filter(r=>r.studentId===s.id&&rclass(r)!=='none'),r=rs[rs.length-1];if(r&&setExamStep(s,L,r)){nb++;return}}
        s.step=7;delete s.examResult;nb++});
-     EXU.marks.clear();exFlagAll();save();if(o.ky&&curPage==='exam'&&!examById(curId))location.hash='#exams';else renderPage();
+     EXU.marks.clear();exFlagAll();save();exCdSoon();if(o.ky&&curPage==='exam'&&!examById(curId))location.hash='#exams';else renderPage();
      toast((nK?`Đã xoá ${nK} kỳ sát hạch, `:'Đã xoá ')+`${R2.length} kết quả thí sinh`+(nb?` · đưa bước ${nb} học viên về như trước`:''),'ok')}})}
 function exMark(eid,i,on){const e=examById(eid);if(!e||!e.results[i])return;EXU.marks[on?'add':'delete'](exKeys(e)[i]);renderPage()}
 function exMarkRows(eid,on,all){const e=examById(eid);if(!e)return;const R=exRows(e),K=exKeys(e);(all?R:R.slice(0,EXU.limit)).forEach(({i})=>EXU.marks[on?'add':'delete'](K[i]));renderPage()}
@@ -3878,8 +3878,169 @@ function pgDulieu(){const R=dmRows(),tot=R.reduce((a,r)=>a+r.b,0),ro=DB.readOnly
    ${R.map(r=>{const can=!!DM_ALL[r.k],has=r.b>2&&r.rows&&!/^0 /.test(r.rows);return `<tr><td class="dm-full"><b>${esc(r.n)}</b>${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}</td><td data-l="Số khoá">${r.c}</td><td data-l="Học viên có dữ liệu">${r.hv}</td><td class="nowrap" data-l="Số dòng / phiên">${esc(r.rows)}</td><td class="nowrap" data-l="Dung lượng (ước tính)">${fsz(r.b)}</td><td class="nowrap small dm-full" data-l="Nạp / cập nhật gần nhất">${r.atTxt?esc(r.atTxt):dmAt(r.at)}</td>
     <td class="nowrap dm-full dm-act">${r.link?`<a class="btn btn-sm" href="${r.link[0]}">${esc(r.link[1])}</a> `:''}${can?`<button class="btn btn-sm" ${has&&!ro?'':'disabled'} onclick="dmPick('${r.k}')">${ic('trash')} Xoá theo khoá…</button> <button class="btn btn-sm btn-danger" ${has&&!ro?'':'disabled'} onclick="DM_ALL['${r.k}']()">${ic('trash')} Xoá toàn bộ</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
    `,1)}
+  ${acc('dl.part','download','Sao lưu & khôi phục từng phần','Mỗi phần một file .json · khôi phục ghi đè đúng phần đó, tự sao lưu trước',bkCard())}
   ${acc('dl.luu','shield','Lưu ý khi xoá dữ liệu','Dữ liệu lưu theo học viên · xoá có xác nhận, không hoàn tác',`<p class="small" style="margin:.8rem 0 .5rem">Số liệu nạp từ file Excel (DAT, Cabin, LT online, Kỳ sát hạch) đã được <b>lưu trong phần mềm theo từng học viên</b>. Xoá hay chuyển file Excel trên máy tính <b>không</b> làm mất dữ liệu – không cần giữ lại các file đó.</p><p class="small" style="margin:0 0 .5rem">Mỗi lần xoá đều hiện rõ số lượng, khoá và ảnh hưởng để xác nhận; người đã duyệt mặc định giữ kết quả trên phiếu thí sinh.</p><p class="small muted" style="margin:0">Dung lượng là ước tính theo độ dài dữ liệu đã lưu. Xoá theo từng học viên hoặc những người đã chọn: làm ở chính trang của chức năng (Duyệt DAT, Báo cáo thí sinh › Cabin / Lý thuyết trực tuyến, trang chi tiết kỳ sát hạch).</p>`)}
   </div>`}
+
+/* ===================== SAO LƯU / KHÔI PHỤC TỪNG PHẦN (v35) =====================
+   File: {app:'tb-dao-tao', kind:'part', part, ver, at, data}. Khôi phục = ghi đè đúng phần đó, TỰ TẢI bản sao lưu phần hiện tại trước.
+   Phần nằm trên hồ sơ học viên (LT: ltd/ltA, Cabin: cabA, DAT: datA) khôi phục theo id học viên: chỉ ghi các trường của phần đó.
+   Khôi phục "Khoá & học viên" giữ nguyên các trường của phần khác trên hồ sơ cùng id. Bản sao lưu toàn bộ (backup/restore) giữ nguyên. */
+const BK_STU={lt:['ltd','ltA'],cab:['cabA'],dat:['datA','datCode']}; /* datCode: mã DAT đã liên kết khi duyệt – thuộc phần DAT */
+const BK_PARTS=[
+ {k:'khoa',n:'Khoá & học viên',f:'Khoa-HocVien',sub:'Khoá học, học viên, bước quy trình, định mức đào tạo'},
+ {k:'tkb',n:'Lịch học',f:'LichHoc',sub:'Thời khoá biểu'},
+ {k:'dat',n:'DAT',f:'DAT',sub:'Phiên học, file đã nạp, cài đặt và danh sách xe DAT, kết quả DAT đã duyệt'},
+ {k:'cab',n:'Cabin',f:'Cabin',sub:'Bản ghi cabin, kết quả cabin đã duyệt'},
+ {k:'lt',n:'LT online',f:'LT-online',sub:'Số liệu từng môn, kết quả LT đã duyệt, bảng môn theo hạng'},
+ {k:'ex',n:'Kỳ sát hạch',f:'Ky-sat-hach',sub:'Các kỳ và kết quả thí sinh'},
+ {k:'forms',n:'Mẫu biểu',f:'Mau-bieu',sub:'File mẫu biểu in'},
+ {k:'bc1f',n:'Bản sao BC1',f:'Ban-sao-BC1',sub:'File Báo cáo 1 gốc theo khoá'},
+ {k:'gvxe',n:'Giáo viên & xe',f:'GiaoVien-Xe',sub:'Danh sách giáo viên, xe tập lái'}];
+const bkPart=k=>BK_PARTS.find(x=>x.k===k);
+const bkClone=x=>JSON.parse(JSON.stringify(x??null));
+/* trường của phần trên hồ sơ học viên: {id: {trường: giá trị}} – chỉ học viên có ít nhất 1 trường */
+function bkStuGet(F){const m={};S.students.forEach(s=>{const o={};F.forEach(f=>{if(s[f]!==undefined)o[f]=s[f]});if(Object.keys(o).length)m[s.id]=o});return m}
+function bkData(k){const st=BK_STU[k];let d;
+  if(k==='khoa')d={courses:S.courses,students:S.students,req:S.settings.req};
+  else if(k==='tkb')d={sessions:S.sessions};
+  else if(k==='dat')d={dat:S.dat};
+  else if(k==='cab')d={cab:S.cab||[]};
+  else if(k==='lt')d={ltCfg:S.settings.ltCfg||null};
+  else if(k==='ex')d={exams:S.exams};
+  else if(k==='forms')d={forms:S.forms||[]};
+  else if(k==='bc1f')d={bc1files:S.bc1files||[]};
+  else if(k==='gvxe')d={teachers:S.teachers,vehicles:S.vehicles};
+  if(st)d.stu=bkStuGet(st);d=bkClone(d);
+  if(k==='khoa'){const OF=Object.values(BK_STU).flat();d.students.forEach(s=>OF.forEach(f=>delete s[f]))} /* trường của phần khác nằm ở file của phần đó */
+  return d}
+const bkStamp=()=>{const d=new Date();return toISO(d).replace(/-/g,'')+'-'+pad(d.getHours())+pad(d.getMinutes())};
+function bkFile(k){const P=bkPart(k);return offerFile(`TB-DaoTao-${P.f}-${bkStamp()}.json`,JSON.stringify({app:'tb-dao-tao',kind:'part',part:k,ver:APP_VER.n,at:new Date().toISOString(),data:bkData(k)},null,1))}
+/* số bản ghi của phần (d: data của file hoặc bkData hiện tại) */
+function bkCount(k,d){const n=a=>Array.isArray(a)?a.length:0,ns=Object.keys(d.stu||{}).length;
+  switch(k){case 'khoa':return `${n(d.courses)} khoá · ${n(d.students)} học viên`;case 'tkb':return `${n(d.sessions)} buổi`;
+   case 'dat':return `${n((d.dat||{}).sess)} phiên · ${n((d.dat||{}).files)} file · ${ns} người đã duyệt`;case 'cab':return `${n(d.cab)} dòng · ${ns} người đã duyệt`;
+   case 'lt':return `${Object.values(d.stu||{}).filter(o=>o.ltd).length} học viên có số liệu · ${ns} hồ sơ`;
+   case 'ex':return `${n(d.exams)} kỳ · ${(d.exams||[]).reduce((a,e)=>a+n(e.results),0)} kết quả`;case 'forms':return `${n(d.forms)} mẫu`;case 'bc1f':return `${n(d.bc1files)} bản sao`;
+   case 'gvxe':return `${n(d.teachers)} giáo viên · ${n(d.vehicles)} xe`}return ''}
+/* số bản ghi hiện có (không chép dữ liệu) */
+function bkCountNow(k){const st=BK_STU[k];return bkCount(k,{courses:S.courses,students:S.students,sessions:S.sessions,dat:S.dat,cab:S.cab||[],exams:S.exams,forms:S.forms||[],bc1files:S.bc1files||[],teachers:S.teachers,vehicles:S.vehicles,stu:st?bkStuGet(st):{}})}
+/* kiểm tra và làm sạch phần data của file; trả chuỗi lỗi hoặc ''. File sửa tay / hỏng: phần tử thiếu trường bắt buộc → từ chối;
+   trường phụ thiếu hoặc sai kiểu → điền mặc định (không để trang lỗi khi vẽ) */
+const bkStr=v=>typeof v==='string'||typeof v==='number';
+const bkOkId=v=>bkStr(v)&&String(v).trim()!=='';
+/* trường trên hồ sơ học viên: ltd là object; ltA / cabA / datA là object hoặc 0 (người dùng bỏ duyệt); datCode là chuỗi */
+const BK_STU_OK={ltd:v=>isObj(v),ltA:v=>v===0||isObj(v),cabA:v=>v===0||isObj(v),datA:v=>v===0||isObj(v),datCode:bkStr};
+/* mỗi danh sách: [trường bắt buộc (hàm kiểm), mặc định cho trường phụ] */
+const BK_SPEC={
+  courses:[{id:bkOkId},{name:'',hang:'B',step:1,tasks:{},khaiGiang:'',beGiang:'',note:''}],
+  students:[{id:bkOkId},{name:'',courseId:'',hang:'B',step:1}],
+  sessions:[{id:bkOkId},{studentId:'',date:''}],
+  exams:[{id:bkOkId,date:isoOk},{name:'',hang:'B',location:'',courseIds:[],results:[]}],
+  forms:[{id:bkOkId,ext:bkOkId,parts:a=>Array.isArray(a)&&a.every(x=>typeof x==='string')},{name:'',scope:'hv',fname:'',note:'',at:0,size:0}],
+  bc1files:[{id:bkOkId,parts:a=>Array.isArray(a)&&a.every(x=>typeof x==='string')},{courseId:'',name:'',kind:'nhap',note:'',at:0,size:0,nHV:0}],
+  teachers:[{id:bkOkId},{name:''}],vehicles:[{id:bkOkId},{plate:'',hang:'B'}],
+  cab:[{id:bkOkId},{courseId:'',src:{},man:{}}],
+  datFiles:[{id:bkOkId},{}],datSess:[{f:bkOkId},{}]};
+const BK_LBL={courses:'khoá học',students:'học viên',sessions:'buổi học',exams:'kỳ sát hạch',forms:'mẫu biểu',bc1files:'bản sao BC1',teachers:'giáo viên',vehicles:'xe',cab:'dòng cabin',datFiles:'file DAT',datSess:'phiên DAT'};
+/* kiểm 1 danh sách: trả số phần tử hỏng (thiếu trường bắt buộc / không phải object); điền mặc định cho phần còn lại */
+function bkFix(a,key){const[rq,df]=BK_SPEC[key];let bad=0;
+  if(!Array.isArray(a))return -1;a.forEach(x=>{if(!isObj(x)||!Object.entries(rq).every(([f,ok])=>ok(x[f]))){bad++;return}
+    Object.entries(df).forEach(([f,v])=>{const cur=x[f],tv=Array.isArray(v)?'arr':typeof v;
+      const okT=tv==='arr'?Array.isArray(cur):tv==='object'?isObj(cur):tv==='number'?typeof cur==='number'&&isFinite(cur):bkStr(cur);
+      if(!okT)x[f]=JSON.parse(JSON.stringify(v));else if(tv==='string')x[f]=String(cur)})});return bad}
+function bkCheck(k,d){if(!isObj(d))return 'File không có dữ liệu.';const errs=[];
+  const chk=(a,key)=>{const n=bkFix(a,key);if(n<0)errs.push('thiếu danh sách '+BK_LBL[key]);else if(n)errs.push(`${n} ${BK_LBL[key]} thiếu trường bắt buộc`)};
+  if(BK_STU[k]){if(d.stu==null)d.stu={};if(!isObj(d.stu))return 'Phần dữ liệu học viên trong file không hợp lệ.';
+    Object.keys(d.stu).forEach(id=>{const o=d.stu[id];if(!isObj(o)){delete d.stu[id];return}Object.keys(o).forEach(f=>{if(!BK_STU[k].includes(f)||!BK_STU_OK[f](o[f]))delete o[f]});if(!Object.keys(o).length)delete d.stu[id]})}
+  ({khoa:['courses','students'],tkb:['sessions'],cab:['cab'],ex:['exams'],forms:['forms'],bc1f:['bc1files'],gvxe:['teachers','vehicles']}[k]||[]).forEach(key=>chk(d[key],key));
+  if(k==='dat'){if(!isObj(d.dat))return 'File thiếu phần dữ liệu DAT.';if(d.dat.cfg!=null&&!isObj(d.dat.cfg))return 'Phần cài đặt DAT trong file không hợp lệ.';if(!d.dat.cfg)d.dat.cfg={};
+    if(d.dat.files==null)d.dat.files=[];if(d.dat.sess==null)d.dat.sess=[];chk(d.dat.files,'datFiles');chk(d.dat.sess,'datSess')}
+  if(k==='lt'&&d.ltCfg!=null&&!isObj(d.ltCfg))return 'Bảng môn LT trong file không hợp lệ.';
+  if(k==='khoa'&&d.req!=null&&!isObj(d.req))delete d.req;
+  if(errs.length)return errs.join('; ')+'.';
+  if(k==='ex')d.exams.forEach(e=>{e.results=e.results.filter(isObj);e.courseIds=e.courseIds.filter(bkStr)});
+  return ''}
+const BK_AFF={khoa:['Danh sách khoá học và học viên thay bằng file (gồm bước quy trình, kết quả sát hạch ghi trên hồ sơ và định mức đào tạo).','Học viên cùng mã trong hệ thống <b>giữ nguyên</b> số liệu LT online, kết quả Cabin / DAT đã duyệt và mã DAT đang có.','Dữ liệu DAT, Cabin, Kỳ sát hạch đang trỏ tới học viên không còn trong file sẽ thành <b>"chưa khớp"</b>.'],
+  tkb:['Thời khoá biểu thay bằng file.','Giờ và km DAT của người chưa duyệt DAT (tính theo Thời khoá biểu) thay đổi theo.'],
+  dat:['Phiên học, file đã nạp, cài đặt và danh sách xe của Duyệt DAT thay bằng file.','Kết quả DAT đã duyệt và mã DAT đã liên kết trên hồ sơ học viên thay theo file; học viên không có trong file: theo ô tích bên dưới.'],
+  cab:['Bản ghi Duyệt Cabin thay bằng file.','Kết quả cabin đã duyệt trên hồ sơ học viên thay theo file; học viên không có trong file: theo ô tích bên dưới.'],
+  lt:['Số liệu LT online và kết quả LT đã duyệt của từng học viên thay theo file; học viên không có trong file: theo ô tích bên dưới.','Bảng môn LT theo hạng thay theo file.'],
+  ex:['Danh sách kỳ sát hạch và kết quả thí sinh thay bằng file.','Bước quy trình của học viên giữ nguyên (chỉ có thể chuyển sang Đạt nếu đủ phần đạt cộng dồn).'],
+  forms:['Danh sách mẫu biểu in thay bằng file.'],bc1f:['Các bản sao Báo cáo 1 gốc thay bằng file.'],
+  gvxe:['Danh sách giáo viên và xe tập lái thay bằng file.','Lịch học đang gán giáo viên / xe không còn sẽ hiện trống.']};
+function bkRestore(k){if(DB.readOnly){toast('Bạn chỉ có quyền xem – không khôi phục được dữ liệu.','warn');return}if(delGuard())return;const P=bkPart(k);if(!P)return;
+  filePick('.json',false,F=>{const fl=F[0];if(!fl)return;const rd=new FileReader();rd.onload=ev=>{let f;
+    try{f=JSON.parse(ev.target.result)}catch(_){toast('File không đọc được (không phải file sao lưu .json).','bad');return}
+    if(!isObj(f)||f.app!=='tb-dao-tao'){toast(f&&f.v===1&&Array.isArray(f.courses)?'Đây là file sao lưu TOÀN BỘ – dùng nút "Khôi phục" ở mục Dữ liệu & sao lưu.':'File không phải bản sao lưu của TB Đào tạo.','bad');return}
+    if(f.kind!=='part'||!bkPart(f.part)){toast('File không phải bản sao lưu từng phần.','bad');return}
+    if(f.part!==k){toast(`File này là bản sao lưu phần "${bkPart(f.part).n}", không phải phần "${P.n}". Không khôi phục.`,'bad');return}
+    const d=f.data,err=bkCheck(k,d);if(err){toast('File sao lưu không hợp lệ: '+err,'bad');return}
+    const ids=new Set(S.students.map(s=>s.id)),F=BK_STU[k],miss=F?Object.keys(d.stu).filter(id=>!ids.has(id)).length:0;
+    const fid=k==='khoa'?new Set(d.students.map(x=>x.id)):null,lost=fid?S.students.filter(s=>!fid.has(s.id)).length:0;
+    /* học viên đang có số liệu của phần này mà không có trong file */
+    const out=F?S.students.filter(s=>F.some(f=>s[f]!==undefined)&&!d.stu[s.id]).length:0;
+    const at=f.at&&!isNaN(new Date(f.at))?new Date(f.at):null,when=at?`${fmt(toISO(at))} ${pad(at.getHours())}:${pad(at.getMinutes())}`:'không rõ';
+    openModal({title:'Khôi phục phần '+esc(P.n),danger:true,ok:'Sao lưu & khôi phục',body:`<p style="margin-top:0">Khôi phục phần <b>${esc(P.n)}</b> từ file <b>${esc(fl.name)}</b>.</p>
+     <div class="table-wrap"><table><tbody><tr><td class="muted">Ngày của file</td><td><b>${esc(when)}</b>${f.ver!=null?` <span class="small muted">(phiên bản ${esc(f.ver)})</span>`:''}</td></tr>
+      <tr><td class="muted">Hiện có</td><td>${esc(bkCountNow(k))}</td></tr><tr><td class="muted">Trong file</td><td><b>${esc(bkCount(k,d))}</b></td></tr></tbody></table></div>
+     <div class="small" style="margin:.7rem 0 .25rem"><b>Ảnh hưởng</b></div><ul class="small" style="margin:0;padding-left:1.2rem;display:grid;gap:.2rem">${BK_AFF[k].map(t=>`<li>${t}</li>`).join('')}
+      ${out?`<li style="color:var(--warn-t)"><b>${out}</b> học viên đang có số liệu ${esc(P.n)} không có trong file – số liệu của họ sẽ bị xoá <b>nếu bỏ tích</b> ô bên dưới.</li>`:''}
+      ${miss?`<li style="color:var(--warn-t)"><b>${miss}</b> học viên trong file không còn trong hệ thống – bỏ qua.</li>`:''}${lost?`<li style="color:var(--warn-t)"><b>${lost}</b> học viên đang có sẽ không còn (không có trong file).</li>`:''}
+      <li>Các phần khác giữ nguyên.</li></ul>
+     ${F?`<label class="small" style="display:flex;gap:.45rem;align-items:flex-start;cursor:pointer;margin:.7rem 0 .2rem"><input type="checkbox" id="bk_only" checked style="margin-top:.2rem;flex:none"><span><b>Chỉ ghi đè học viên có trong file</b> (giữ số liệu ${esc(P.n)} của học viên khác)</span></label>
+      <div class="small muted" style="margin:0 0 .3rem 1.6rem">Bỏ tích: học viên không có trong file bị xoá số liệu ${esc(P.n)} trên hồ sơ${out?` (<b style="color:var(--warn-t)">${out}</b> người)`:''}.</div>`:''}
+     <p class="small" style="margin:.8rem 0 0">Khi bấm đồng ý, phần mềm <b>tự tải bản sao lưu phần ${esc(P.n)} hiện tại</b> về máy trước, rồi mới ghi đè.${DB.mode==='db'?' <b style="color:var(--bad-t)">Đang dùng dữ liệu chung: ghi đè áp dụng cho mọi người.</b>':''}</p>`,
+     onOk:()=>{if(DB.readOnly||delGuard())return false;const only=F?delCk('bk_only'):false;
+       const go=()=>{if(DB.readOnly||delGuard())return;
+         /* giữ bản trước khi khôi phục trong bộ nhớ (phòng khi máy không tải được file); phần Kỳ sát hạch giữ thêm bước của học viên */
+         const u={k,at:Date.now(),data:bkData(k),steps:k==='ex'?new Map(S.students.map(s=>[s.id,{step:s.step,er:s.examResult?bkClone(s.examResult):null}])):null};
+         const m=bkApply(k,d,only);save();u.sig=bkSig(k);BK_UNDO=u;renderPage();toast(`Đã khôi phục phần ${P.n}`+(m?` · bỏ qua ${m} học viên không còn trong hệ thống`:'')+' · có thể Hoàn tác ở trang Quản lý dữ liệu','ok')};
+       bkFile(k).then(ok=>{if(ok)go();else confirmBox(`Chưa lưu được bản sao lưu phần ${esc(P.n)} hiện tại. Vẫn khôi phục?`,go,'Vẫn khôi phục')})}})};rd.readAsText(fl)})}
+/* ghi các trường F theo id học viên; only: chỉ học viên có trong file (người khác giữ nguyên); trả số học viên trong file không còn trong hệ thống */
+function bkStuSet(F,map,only){const ids=new Set(S.students.map(s=>s.id));S.students.forEach(s=>{const v=map[s.id];if(!v&&only)return;F.forEach(f=>{if(v&&v[f]!==undefined)s[f]=v[f];else delete s[f]})});
+  return Object.keys(map).filter(id=>!ids.has(id)).length}
+function bkApply(k,d,only){let miss=0;
+  if(k==='khoa'){const old=new Map(S.students.map(s=>[s.id,s])),OF=Object.values(BK_STU).flat();
+    d.students.forEach(s=>{const o=old.get(s.id);OF.forEach(f=>{if(o&&o[f]!==undefined)s[f]=o[f];else delete s[f]})});
+    S.courses=d.courses;S.students=d.students;if(isObj(d.req))S.settings.req=Object.assign({},DEFAULT_REQ,d.req);stuIdxReset();
+    const ids=new Set(S.students.map(s=>s.id));(S.cab||[]).forEach(r=>{if(r.studentId&&!ids.has(r.studentId)){r.studentId='';delete r.manLink}});cabDirty()}
+  else if(k==='tkb')S.sessions=d.sessions;
+  else if(k==='dat'){S.dat={cfg:Object.assign(DAT_DEF(),d.dat.cfg||{}),files:d.dat.files,sess:d.dat.sess};miss=bkStuSet(BK_STU.dat,d.stu,only)}
+  else if(k==='cab'){S.cab=d.cab;miss=bkStuSet(BK_STU.cab,d.stu,only);cabDirty()}
+  else if(k==='lt'){miss=bkStuSet(BK_STU.lt,d.stu,only);if('ltCfg' in d)S.settings.ltCfg=d.ltCfg||null}
+  else if(k==='ex'){S.exams=d.exams;S.exams.forEach(exMigExam);exDirty();exFlagAll();EXU.marks.clear();exMigSoon()}
+  else if(k==='forms')S.forms=d.forms;
+  else if(k==='bc1f')S.bc1files=d.bc1files;
+  else if(k==='gvxe'){S.teachers=d.teachers;S.vehicles=d.vehicles}
+  return miss}
+/* hoàn tác lần khôi phục gần nhất: bản giữ trong bộ nhớ, mất khi tải lại trang; tự huỷ sau 30 phút hoặc khi dữ liệu phần đó đã đổi
+   so với ngay sau lúc khôi phục (người khác sửa, dữ liệu chung tải về…) – tránh hoàn tác đè mất thay đổi mới */
+let BK_UNDO=null;const BK_UNDO_MS=30*60*1000;
+/* chữ ký dữ liệu một phần (độ dài + băm chuỗi JSON). Khoá & học viên bỏ các trường của phần khác trên hồ sơ;
+   Kỳ sát hạch bỏ oldRule (exMigAll tự ghi sau khi khôi phục) – bước do cộng dồn tự nâng nằm trên học viên nên không tính */
+function bkSig(k){const st=BK_STU[k],OF=Object.values(BK_STU).flat();
+  const d=k==='khoa'?[S.courses,S.students,S.settings.req]:k==='tkb'?S.sessions:k==='dat'?[S.dat,bkStuGet(st)]:k==='cab'?[S.cab||[],bkStuGet(st)]:k==='lt'?[bkStuGet(st),S.settings.ltCfg||null]
+    :k==='ex'?S.exams:k==='forms'?S.forms||[]:k==='bc1f'?S.bc1files||[]:[S.teachers,S.vehicles];
+  const j=JSON.stringify(d,(key,v)=>(k==='khoa'&&OF.includes(key))||(k==='ex'&&key==='oldRule')?undefined:v)||'';let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;return j.length+':'+h}
+/* còn hoàn tác được không: quá 30 phút hoặc dữ liệu đã đổi → huỷ */
+function bkUndoOk(){const u=BK_UNDO;if(!u)return null;if(Date.now()-u.at>BK_UNDO_MS||bkSig(u.k)!==u.sig){BK_UNDO=null;return null}return u}
+/* học viên được cộng dồn tự nâng bước sau lần khôi phục phần Kỳ sát hạch mà kỳ của bước đó không còn sau khi hoàn tác */
+function bkUndoSteps(u){if(!u.steps)return[];const ids=new Set((u.data.exams||[]).map(e=>e.id));
+  return S.students.filter(s=>s.examResult&&s.examResult.cd&&!ids.has(s.examResult.examId)&&u.steps.has(s.id))}
+function bkUndo(){const u=bkUndoOk();if(!u){toast('Không hoàn tác được nữa: đã quá 30 phút hoặc dữ liệu phần này đã thay đổi sau lần khôi phục.','warn');renderPage();return}
+  if(DB.readOnly){toast('Bạn chỉ có quyền xem – không khôi phục được dữ liệu.','warn');return}if(delGuard())return;const P=bkPart(u.k),t=new Date(u.at),nSt=bkUndoSteps(u).length;
+  confirmBox(`Hoàn tác lần khôi phục phần <b>${esc(P.n)}</b> lúc ${pad(t.getHours())}:${pad(t.getMinutes())}?<br><br>Hiện có: ${esc(bkCountNow(u.k))}<br>Trở về như trước khi khôi phục: <b>${esc(bkCount(u.k,u.data))}</b>${nSt?`<br>Trả lại bước quy trình của <b>${nSt}</b> học viên đã được tự chuyển sang bước 9 (cộng dồn) sau lần khôi phục.`:''}`,()=>{
+    if(DB.readOnly||delGuard()||BK_UNDO!==u||!bkUndoOk()){toast('Không hoàn tác được nữa: dữ liệu phần này vừa thay đổi.','warn');renderPage();return}
+    const L=bkUndoSteps(u);bkApply(u.k,u.data,false);
+    L.forEach(s=>{const o=u.steps.get(s.id);s.step=o.step;if(o.er)s.examResult=o.er;else delete s.examResult});
+    BK_UNDO=null;save();renderPage();toast('Đã hoàn tác khôi phục phần '+P.n+(L.length?` · trả lại bước ${L.length} học viên`:''),'ok')},'Hoàn tác')}
+function bkCard(){const ro=DB.readOnly,u=bkUndoOk(),ut=u&&new Date(u.at);
+  return `<p class="small muted" style="margin:.8rem 0 .6rem">Sao lưu riêng từng phần ra file <b>.json</b>, hoặc khôi phục lại <b>đúng phần đó</b> từ file đã sao lưu. Trước khi ghi đè, phần mềm tự tải về bản sao lưu của phần hiện tại. Các phần khác không bị ảnh hưởng.${ro?' <b style="color:var(--warn-t)">Bạn chỉ có quyền xem – không khôi phục được.</b>':''}</p>
+  ${u?`<div class="alert-row" style="margin:0 0 .6rem"><span style="color:var(--warn-t)">${ic('alert')}</span><span>Vừa khôi phục phần <b>${esc(bkPart(u.k).n)}</b> lúc ${pad(ut.getHours())}:${pad(ut.getMinutes())}. Có thể hoàn tác trong 30 phút, khi phần này chưa có thay đổi mới và chưa tải lại trang.</span><span class="spacer"></span><button class="btn btn-sm" ${ro?'disabled':''} onclick="bkUndo()">${ic('refresh')} Hoàn tác khôi phục</button></div>`:''}
+  <div class="table-wrap dm-cards"><table><thead><tr><th>Phần</th><th>Hiện có</th><th></th></tr></thead><tbody>
+  ${BK_PARTS.map(P=>`<tr><td class="dm-full"><b>${esc(P.n)}</b><div class="small muted">${esc(P.sub)}</div></td><td class="small" data-l="Hiện có">${esc(bkCountNow(P.k))}</td>
+   <td class="nowrap dm-full dm-act"><button class="btn btn-sm" onclick="bkFile('${P.k}')">${ic('download')} Sao lưu</button> <button class="btn btn-sm" ${ro?'disabled':''} onclick="bkRestore('${P.k}')">${ic('upload')} Khôi phục</button></td></tr>`).join('')}</tbody></table></div>`}
 
 /* ===================== SCHEDULE ===================== */
 function pgSchedule(){
@@ -4037,8 +4198,8 @@ function mapExCols(header){const H=header.map(norm),m={},used=new Set();
 const cellStr=v=>v instanceof Date?fmt(parseDate(v)):String(v??'').trim();
 
 function pgExams(){
-  const list=[...S.exams].sort((a,b)=>b.date.localeCompare(a.date));const all=exCount(S.exams.flatMap(e=>e.results));
-  return `<div class="grid g4 mb stagger">${kpi(S.exams.length,'Kỳ sát hạch','clip','var(--accent)')}${kpi(all.done+all.absent,'Lượt thí sinh có kết quả','users','#a78bfa')}${kpi(all.pass,'Lượt đạt','trophy','var(--ok)')}${kpi(all.rate+'%','Tỉ lệ đạt (không tính vắng)','check','#f59e0b')}</div>
+  const list=[...S.exams].sort((a,b)=>b.date.localeCompare(a.date));const yy=/^\d{4}$/.test(EXS.y)&&S.exams.some(e=>String(e.date||'').startsWith(EXS.y))?EXS.y:'',all=exPplCount(exPeople(yy)),ys=yy?' năm '+yy:''; /* v35: đếm theo người (người + hạng), kết quả cuối (cộng dồn), theo năm đang lọc */
+  return `<div class="grid g4 mb stagger">${kpi(yy?S.exams.filter(e=>String(e.date||'').startsWith(yy)).length:S.exams.length,'Kỳ sát hạch'+ys,'clip','var(--accent)')}${kpi(all.done+all.absent,'Người có kết quả'+ys,'users','#a78bfa')}${kpi(all.pass,'Người đạt sát hạch'+ys,'trophy','var(--ok)')}${kpi(all.rate+'%','Tỉ lệ đạt theo người'+ys+' (không tính vắng)','check','#f59e0b')}</div>
   ${exStatsCard()}
   <div class="card mb"><div class="row">${searchBox('exPQ','Tìm thí sinh theo tên hoặc CCCD…','min(380px,100%)')}<span class="small muted">Gõ tên hoặc số CCCD để xem thí sinh đã thi bao nhiêu kỳ và kết quả từng kỳ</span></div></div>
   ${personBlock()}
@@ -4050,30 +4211,24 @@ function pgExams(){
    <td>${up?`<span class="badge b-info">Sắp diễn ra · ${diffDays(TODAY,e.date)} ngày</span>`:o.done?'<span class="badge b-ok">Đã có kết quả</span>':'<span class="badge b-warn">Chờ kết quả</span>'}</td>
    <td class="nowrap"><button class="btn btn-sm" onclick="importExam('${e.id}')">${ic('upload')} Nhập KQ</button> <button class="btn btn-sm btn-icon btn-ghost" title="Xuất Excel" onclick="exportExam('${e.id}')">${ic('download')}</button><button class="btn btn-sm btn-icon btn-ghost" title="Sửa" onclick="editExam('${e.id}')">${ic('edit')}</button><button class="btn btn-sm btn-icon btn-ghost btn-danger" title="Xoá" onclick="delExam('${e.id}')">${ic('trash')}</button></td></tr>`}).join('')||`<tr><td colspan="12"><div class="empty">Chưa có kỳ sát hạch. Bấm <b>Nhập kết quả (XML/Excel)</b> để nhập file kết quả.</div></td></tr>`}</tbody></table></div></div>`;
 }
-/* Tìm một thí sinh qua tất cả các kỳ: gom theo CCCD (hoặc họ tên + ngày sinh nếu không có CCCD) */
-function personSearch(q){const nq=norm(q),dq=digits(q);if(nq.length<2)return null;const map=new Map();
-  /* gom các lần thi của cùng một người: nối theo học viên trong hệ thống, mã học viên, CCCD (union-find);
-     chỉ dùng họ tên + ngày sinh khi lần thi không có mã nào – không gộp 2 người khác CCCD dù trùng tên */
-  const par=new Map(),find=k=>{while(par.get(k)!==k){par.set(k,par.get(par.get(k)));k=par.get(k)}return k},join=(a,b)=>{a=find(a);b=find(b);if(a!==b)par.set(a,b)};
+/* Tìm một thí sinh qua tất cả các kỳ: dùng cách gom người chung exPersons (v35), lấy những người có ít nhất 1 lần thi khớp ô tìm */
+function personSearch(q){const nq=norm(q),dq=digits(q);if(nq.length<2)return null;
   const dk=dq.length===11?ccKey(dq):dq; /* gõ CCCD 11 số (mất số 0 đầu) vẫn tìm được */
-  const hits=[];S.exams.forEach(e=>e.results.forEach(r=>{const rc=ccKey(r.cccd);const hit=(dq.length>=4&&(rc.includes(dq)||rc.includes(dk)))||(/[a-z]/.test(nq)&&qmatch(q,r.name));if(!hit)return;
-    const st=r.studentId&&student(r.studentId),K=[];if(st)K.push('S'+st.id);const md=r.maDK||(st&&st.maDK);if(maKey(md))K.push('M'+maKey(md));
-    const cc=ccKey(r.cccd).length>=9?ccKey(r.cccd):(st&&ccKey(st.cccd).length>=9?ccKey(st.cccd):'');if(cc)K.push('C'+cc);
-    if(!K.length)K.push('N'+norm(r.name)+'|'+(parseDate(r.dob)||r.dob||''));K.forEach(k=>{if(!par.has(k))par.set(k,k)});K.slice(1).forEach(k=>join(K[0],k));hits.push({e,r,k:K[0]})}));
-  hits.forEach(h=>{const key=find(h.k);if(!map.has(key))map.set(key,{r:h.r,list:[]});map.get(key).list.push({e:h.e,r:h.r})});
-  return[...map.values()].map(p=>{p.list.sort((a,b)=>(a.e.date||'').localeCompare(b.e.date||''));p.r=p.list[p.list.length-1].r;return p}).sort((a,b)=>b.list.length-a.list.length||String(a.r.name).localeCompare(b.r.name,'vi'))}
+  const hit=r=>{const rc=ccKey(r.cccd);return(dq.length>=4&&(rc.includes(dq)||rc.includes(dk)))||(/[a-z]/.test(nq)&&qmatch(q,r.name))};
+  return exPersons().filter(p=>p.list.some(x=>hit(x.r))).sort((a,b)=>b.list.length-a.list.length||String(a.r.name).localeCompare(b.r.name,'vi'))}
 function personBlock(){const P=personSearch(UI.exPQ||'');if(!P)return '';
   if(!P.length)return `<div class="card mb"><div class="empty">Không tìm thấy thí sinh nào khớp "${esc(UI.exPQ)}".</div></div>`;
   const part=(k,d)=>`${partBadge(k)||'<span class="muted">—</span>'}${d&&d!=='x'?` <span class="small muted">${esc(d)}đ</span>`:''}`;
   return `<div class="card mb"><div class="card-h"><h3>Kết quả tìm thí sinh</h3><span class="badge b-acc">${P.length} người</span>${P.length>30?'<span class="sub">Hiện 30 người đầu – gõ thêm để thu hẹp</span>':''}</div>
-  ${P.slice(0,30).map(p=>{const L=p.list,last=L[L.length-1],sid=L.map(x=>x.r.studentId).find(Boolean),st=sid&&student(sid),passed=L.some(x=>rclass(x.r)==='pass'),lc=rclass(last.r);
-   const nFail=L.filter(x=>rclass(x.r)==='fail').length,nAbs=L.filter(x=>rclass(x.r)==='absent').length,hasM=L.some(x=>x.r._or);
-   return `<div class="pcard"><div class="row" style="margin-bottom:.6rem"><span class="avatar">${esc(initials(p.r.name))}</span><div><b style="font-size:1.02rem">${esc(p.r.name)}</b><div class="small muted">CCCD ${esc(p.r.cccd||'—')} · Ngày sinh ${esc(cellText(p.r,'dob')||'—')}${p.r.gplx?' · Hạng '+esc(p.r.gplx):''}${p.r.addr?' · '+esc(p.r.addr):''}</div></div>
-    <span class="badge b-acc">Đã thi ${L.length} kỳ</span>${nFail?`<span class="badge b-bad">Rớt ${nFail}</span>`:''}${nAbs?`<span class="badge b-warn">Vắng ${nAbs}</span>`:''}${passed?'<span class="badge b-ok">Đã đạt sát hạch</span>':lc==='none'?'<span class="badge b-info">Chờ kết quả</span>':'<span class="badge b-bad">Chưa đạt</span>'}
+  ${P.slice(0,30).map(p=>{const L=p.list,last=L[L.length-1],sid=L.map(x=>x.r.studentId).find(Boolean),st=sid&&student(sid),F=exFinal(p),passed=F.st==='pass',RQ=exReq(p.h);
+   const nFail=L.filter(x=>rclass(x.r)==='fail').length,nAbs=L.filter(x=>rclass(x.r)==='absent').length,cd=passed&&F.by==='cong-don';
+   return `<div class="pcard"><div class="row" style="margin-bottom:.6rem"><span class="avatar">${esc(initials(p.r.name))}</span><div><b style="font-size:1.02rem">${esc(p.r.name)}</b><div class="small muted">CCCD ${esc(p.r.cccd||'—')} · Ngày sinh ${esc(cellText(p.r,'dob')||'—')} · Hạng ${esc(hangLbl(p.h))}${p.r.addr?' · '+esc(p.r.addr):''}</div></div>
+    <span class="badge b-acc">Đã thi ${L.length} kỳ</span>${nFail?`<span class="badge b-bad">Rớt ${nFail}</span>`:''}${nAbs?`<span class="badge b-warn">Vắng ${nAbs}</span>`:''}${passed?`<span class="badge b-ok">Đã đạt sát hạch${cd?` (cộng dồn ${RQ.map(k=>PA[k]).join('/')})`:''}</span>`:F.st==='none'?'<span class="badge b-info">Chờ kết quả</span>':'<span class="badge b-bad">Chưa đạt</span>'}
     <span class="spacer"></span>${st?`<button class="btn btn-sm" onclick="crOpen('${st.id}');location.hash='#candidates'">${ic('file')} Phiếu thí sinh · ${esc((course(st.courseId)||{}).name||'')}</button>`:'<span class="small muted">Chưa khớp học viên trong hệ thống</span>'}</div>
-    <div class="table-wrap"><table><thead><tr><th>Lần</th><th>Kỳ sát hạch</th><th>Mã kỳ SH</th><th>Ngày</th><th>SBD</th><th>Nội dung SH</th><th>Lý thuyết</th>${hasM?'<th>Mô phỏng</th>':''}<th>Hình</th><th>Đường</th><th>Kết quả</th></tr></thead><tbody>
+    ${cd?`<div class="small" style="margin:-.2rem 0 .6rem;color:var(--ok-t)">Đủ ${RQ.length} phần trong vòng 1 năm, đạt tại ${/^\s*kỳ(\s|$)/i.test(F.at.name||'')?'':'kỳ '}<b>${esc(F.at.name||'')}</b> (${esc(fmt(F.at.date))}): ${RQ.map(k=>`${EXF_N[k]} đạt ${esc(fmt(F.parts[k]))}`).join(' · ')}</div>`:''}
+    <div class="table-wrap"><table><thead><tr><th>Lần</th><th>Kỳ sát hạch</th><th>Mã kỳ SH</th><th>Ngày</th><th>SBD</th><th>Nội dung SH</th><th>Lý thuyết</th><th>Hình</th><th>Đường</th><th>Kết quả</th></tr></thead><tbody>
     ${L.map((x,j)=>`<tr><td><b>${j+1}</b></td><td class="nowrap"><a class="link" href="#exam-${x.e.id}" data-q="${esc(x.r.cccd||x.r.name)}" onclick="EXU.q=this.dataset.q;EXU.kq='';EXU.gplx='';EXU.nd=''">${esc(x.e.name)}</a></td><td class="small">${esc(x.e.code||x.r.maKy||'—')}</td><td class="nowrap">${fmt(x.e.date)}</td><td>${esc(x.r.sbd||'—')}</td><td class="small nowrap">${esc(x.r.nd||'')}</td>
-     <td class="nowrap">${part(x.r.ltK,x.r.ltD)}</td>${hasM?`<td class="nowrap">${x.r._or?part(x.r.mpK,x.r.mpD):'<span class="muted">—</span>'}</td>`:''}<td class="nowrap">${part(x.r.hK,x.r.hD)}</td><td class="nowrap">${part(x.r.dK,x.r.dD)}</td><td class="nowrap">${rclass(x.r)!=='none'||kqText(x.r)?kqBadge(x.r):'<span class="badge b-info">Chưa thi</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')}</div>`}
+     <td class="nowrap">${part(x.r.ltK,x.r.ltD)}</td><td class="nowrap">${part(x.r.hK,x.r.hD)}</td><td class="nowrap">${part(x.r.dK,x.r.dD)}</td><td class="nowrap">${rclass(x.r)!=='none'||kqText(x.r)?kqBadge(x.r):'<span class="badge b-info">Chưa thi</span>'}${x.r._or&&rclass(x.r)==='fail'&&partFail(x.r,'M')&&RQ.every(k=>partPass(x.r,k))?'<div class="small muted">Kết quả gốc: Rớt MP – không tính Mô phỏng</div>':''}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')}</div>`}
 function editExam(id,prefill){const e=id?examById(id):Object.assign({name:'',code:'',date:addDays(TODAY,14),location:'Trung tâm sát hạch Thái Bình',hang:'B',courseIds:[]},prefill||{});
   openModal({title:id?'Sửa kỳ sát hạch':'Tạo kỳ sát hạch',body:`<div class="form-grid">${field('Tên kỳ',inp('k_n',e.name,'text','placeholder="VD: Kỳ sát hạch 12/2026"'),true)}${field('Mã kỳ SH',inp('k_c',e.code||''))}${field('Ngày sát hạch',inp('k_d',e.date,'date',id?'':'onchange="exOldSug(this.value)"'))}${field('Hạng chính',sel('k_h',hangOpts(),e.hang))}${field('Địa điểm',inp('k_l',e.location))}
    ${field('Quy định sát hạch',exOldBox('k_old',exOld(e)),true)}
@@ -4100,23 +4255,27 @@ function exByHang(exams){const m=new Map();exams.forEach(e=>e.results.forEach(r=
 const exPct=(a,b)=>b?(Math.round(a/b*1000)/10)+'%':'—';
 function exBar(o){const t=o.pass+o.fail+o.absent;if(!t)return '<span class="muted small">—</span>';const w=x=>(x/t*100).toFixed(1)+'%';
   return `<div class="exbar" title="Đạt ${o.pass} · Rớt ${o.fail} · Vắng ${o.absent}"><i style="width:${w(o.pass)};background:var(--ok)"></i><i style="width:${w(o.fail)};background:var(--bad)"></i><i style="width:${w(o.absent)};background:var(--warn)"></i></div>`}
-function exStatTable(rows,tot,first){const tr=(lbl,o,cls)=>{const n=o.pass+o.fail+o.absent+o.none;
+/* pp (v35): bảng theo NGƯỜI (kết quả cuối) – cột cuối là số người tới cuối vẫn chưa đạt LT / Hình / Đường (bỏ Mô phỏng) */
+function exStatTable(rows,tot,first,pp){const tr=(lbl,o,cls)=>{const n=o.pass+o.fail+o.absent+o.none;
     return `<tr${cls?` class="${cls}"`:''}><td class="nowrap">${lbl}</td><td>${n}</td><td style="color:var(--ok-t);font-weight:650">${o.pass}</td><td style="color:var(--bad-t);font-weight:650">${o.fail}</td><td style="color:var(--warn-t);font-weight:650">${o.absent}</td><td class="muted">${o.none||'—'}</td>
-     <td><b style="color:var(--ok-t)">${exPct(o.pass,o.done)}</b></td><td style="color:var(--bad-t)">${exPct(o.fail,o.done)}</td><td style="color:var(--warn-t)">${exPct(o.absent,o.done+o.absent)}</td><td style="min-width:130px">${exBar(o)}</td><td class="small nowrap">${o.lt} / ${o.m} / ${o.h} / ${o.d}</td></tr>`};
-  return `<div class="table-wrap"><table class="exs"><thead><tr><th>${first||'Hạng'}</th><th>Thí sinh</th><th>Đạt</th><th>Rớt</th><th>Vắng</th><th>Chưa có KQ</th><th>Tỉ lệ đậu</th><th>Tỉ lệ rớt</th><th>Tỉ lệ vắng</th><th>Đạt · Rớt · Vắng</th><th title="Số thí sinh rớt từng phần: Lý thuyết / Mô phỏng (kỳ quy định cũ) / Hình / Đường">Rớt LT / MP / Hình / Đường</th></tr></thead><tbody>
+     <td><b style="color:var(--ok-t)">${exPct(o.pass,o.done)}</b></td><td style="color:var(--bad-t)">${exPct(o.fail,o.done)}</td><td style="color:var(--warn-t)">${exPct(o.absent,o.done+o.absent)}</td><td style="min-width:130px">${exBar(o)}</td><td class="small nowrap">${pp?`${o.lt} / ${o.h} / ${o.d}`:`${o.lt} / ${o.m} / ${o.h} / ${o.d}`}</td></tr>`};
+  return `<div class="table-wrap"><table class="exs"><thead><tr><th>${first||'Hạng'}</th><th>${pp?'Số người':'Thí sinh'}</th><th>Đạt</th><th>Rớt</th><th>Vắng</th><th>Chưa có KQ</th><th>Tỉ lệ đậu</th><th>Tỉ lệ rớt</th><th>Tỉ lệ vắng</th><th>Đạt · Rớt · Vắng</th>${pp?'<th title="Số người tới cuối vẫn chưa đạt từng phần (phần đạt còn trong hạn 1 năm): Lý thuyết / Hình / Đường">Rớt LT / Hình / Đường</th>':'<th title="Số thí sinh rớt từng phần: Lý thuyết / Mô phỏng (kỳ quy định cũ) / Hình / Đường">Rớt LT / MP / Hình / Đường</th>'}</tr></thead><tbody>
    ${rows.map(x=>tr(x.lbl||exHangLbl(x.h),x.o)).join('')}${tot&&rows.length>1?tr('<b>Tổng cộng</b>',tot,'exs-tot'):''}</tbody></table></div>`}
 const exStatNote='<p class="small muted" style="margin:.6rem 0 0">Tỉ lệ đậu và tỉ lệ rớt tính trên số người <b>đã thi</b> (không tính vắng). Tỉ lệ vắng tính trên số người có kết quả (đã thi + vắng). Hạng lấy theo cột Hạng GPLX trong file kết quả (B.01 là B số tự động).</p>';
+/* v35: ghi chú của bảng tổng quan (đếm theo người) */
+const exStatNoteP='<p class="small muted" style="margin:.6rem 0 0">Tổng quan <b>đếm theo người</b>, mỗi người một lần theo <b>kết quả cuối cùng</b> qua các kỳ: phần Lý thuyết, Hình, Đường đã đạt ở các kỳ trong vòng <b>1 năm</b> được <b>cộng dồn</b> (đủ cả 3 phần là Đạt); bỏ phần Mô phỏng. Lọc theo năm: chỉ tính người có thi trong năm đó, kết quả tính đến hết năm. Tỉ lệ đậu, rớt tính trên số người đã thi (không tính vắng); tỉ lệ vắng tính trên số người có kết quả. Hạng lấy theo lần thi mới nhất (B.01 là B số tự động). Bảng của từng kỳ vẫn đếm theo từng lượt thi.</p>';
 function exStatsCard(){if(!S.exams.some(e=>e.results.length))return '';
   const ys=[...new Set(S.exams.map(e=>String(e.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();if(EXS.y&&!ys.includes(EXS.y))EXS.y='';
   const E=S.exams.filter(e=>!EXS.y||String(e.date||'').startsWith(EXS.y)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  const H=exByHang(E),tot=exCount(E.flatMap(e=>e.results)),hs=H.map(x=>x.h);
-  const head=`<div class="card-h" style="flex-wrap:wrap"><h3>Thống kê sát hạch</h3><span class="badge b-acc">${E.length} kỳ</span><span class="spacer"></span>
+  const PP=exPplByHang(exPeople(EXS.y)),nP=PP.reduce((a,x)=>a+x.n,0);
+  const head=`<div class="card-h" style="flex-wrap:wrap"><h3>Thống kê sát hạch</h3><span class="badge b-acc">${E.length} kỳ</span>${nP?`<span class="badge">${nP} người</span>`:''}<span class="spacer"></span>
+   ${nP?`<button class="btn btn-sm" title="Xuất danh sách tổng hợp (mỗi người một dòng) và bảng thống kê theo hạng – theo năm đang chọn" onclick="exSumXlsx()">${ic('download')} Xuất Excel</button><button class="btn btn-sm" title="Xuất file XML tổng hợp – theo năm đang chọn" onclick="exSumXml()">${ic('download')} Xuất XML</button>`:''}
    <div class="seg">${[['hang','Tổng quan theo hạng'],['ky','Chi tiết từng kỳ']].map(([k,l])=>`<button class="${EXS.v===k?'on':''}" onclick="EXS.v='${k}';renderPage()">${l}</button>`).join('')}</div>
    ${sel('exs_y',[['','Tất cả các năm'],...ys.map(y=>[y,'Năm '+y])],EXS.y,'onchange="EXS.y=this.value;renderPage()" style="width:150px"')}</div>`;
   if(!E.length)return `<div class="card mb">${head}<div class="empty">Không có kỳ sát hạch nào trong năm ${esc(EXS.y)}.</div></div>`;
   if(!E.some(e=>e.results.length))return `<div class="card mb">${head}<div class="empty">Chưa có kết quả sát hạch nào trong năm ${esc(EXS.y)}.</div></div>`;
   let body;
-  if(EXS.v==='ky'){const cell=o=>{const t=o.done+o.absent;if(!t&&!o.none)return '<td class="muted">—</td>';
+  if(EXS.v==='ky'){const H=exByHang(E),tot=exCount(E.flatMap(e=>e.results)),hs=H.map(x=>x.h);const cell=o=>{const t=o.done+o.absent;if(!t&&!o.none)return '<td class="muted">—</td>';
       return `<td class="nowrap"><b style="color:var(--ok-t)">${o.pass}</b><span class="muted">/${o.done}</span> <span class="small">${o.done?exPct(o.pass,o.done):''}</span>${o.absent?`<div class="small" style="color:var(--warn-t)">vắng ${o.absent}</div>`:''}${!t?`<div class="small muted">chờ KQ ${o.none}</div>`:''}</td>`};
     body=`<div class="table-wrap" style="max-height:60vh"><table class="exs"><thead><tr><th>Kỳ sát hạch</th><th>Ngày</th>${hs.map(h=>`<th class="nowrap">${exHangLbl(h)}</th>`).join('')}<th>Tổng · tỉ lệ đậu</th><th>Đạt · Rớt · Vắng</th></tr></thead><tbody>
      ${E.map(e=>{const m=new Map(exByHang([e]).map(x=>[x.h,x.o])),o=exCount(e.results);
@@ -4124,13 +4283,124 @@ function exStatsCard(){if(!S.exams.some(e=>e.results.length))return '';
         ${hs.map(h=>m.has(h)?cell(m.get(h)):'<td class="muted">—</td>').join('')}${cell(o)}<td style="min-width:120px">${exBar(o)}</td></tr>`}).join('')}
      <tr class="exs-tot"><td><b>Tổng cộng</b></td><td></td>${H.map(x=>cell(x.o)).join('')}${cell(tot)}<td>${exBar(tot)}</td></tr></tbody></table></div>
      <p class="small muted" style="margin:.6rem 0 0">Mỗi ô: <b>số đạt</b>/số đã thi và tỉ lệ đậu; dòng dưới là số vắng. Bấm tên kỳ để xem bảng theo hạng của kỳ đó.</p>`}
-  else{const big=(l,v,c,s)=>`<div class="card kpi" style="padding:.85rem 1.05rem"><div><div class="v" style="font-size:1.3rem;color:${tcol(c)}">${v}</div><div class="l">${l}</div>${s?`<div class="small muted">${s}</div>`:''}</div></div>`;
+  else{const H=PP,tot=exPplCount(PP.flatMap(x=>x.L));const big=(l,v,c,s)=>`<div class="card kpi" style="padding:.85rem 1.05rem"><div><div class="v" style="font-size:1.3rem;color:${tcol(c)}">${v}</div><div class="l">${l}</div>${s?`<div class="small muted">${s}</div>`:''}</div></div>`;
     body=`<div class="mb" style="display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${big('Tỉ lệ đậu',exPct(tot.pass,tot.done),'var(--ok)',`${tot.pass} / ${tot.done} người đã thi`)}${big('Tỉ lệ rớt',exPct(tot.fail,tot.done),'var(--bad)',`${tot.fail} người rớt`)}${big('Tỉ lệ vắng',exPct(tot.absent,tot.done+tot.absent),'var(--warn)',`${tot.absent} người vắng`)}${big('Chưa có kết quả',tot.none,'var(--muted)','thí sinh chờ kết quả')}</div>
-     ${exStatTable(H,tot)}${exStatNote}`}
+     ${exStatTable(H,tot,'',1)}${exStatNoteP}`}
   return `<div class="card mb">${head}${body}</div>`}
 /* bảng theo hạng của 1 kỳ (trang chi tiết kỳ) */
 function exStatsOne(e){if(!e.results.length)return '';const H=exByHang([e]);
   return `<div class="card mb"><div class="card-h"><h3>Thống kê theo hạng</h3><span class="sub">${/^\s*kỳ(\s|$)/i.test(e.name||'')?'':'Kỳ '}${esc(e.name)}</span></div>${exStatTable(H,exCount(e.results))}${exStatNote}</div>`}
+/* ===================== KẾT QUẢ CUỐI THEO NGƯỜI – CỘNG DỒN PHẦN ĐẠT (v35) =====================
+   exPersons: gom mọi lần thi của cùng một người (union-find theo học viên / mã ĐK / CCCD; họ tên + ngày sinh chỉ khi lần thi không có mã nào),
+   rồi TÁCH THEO HẠNG (exHangOf): mỗi nhóm = một người + một hạng – đỗ B không làm C1 thành đạt, phần đạt hạng này không cộng sang hạng khác.
+   exFinal: kết quả CUỐI của nhóm – bỏ Mô phỏng; các phần bắt buộc (L/H/Đ, hạng A* chỉ L/H) đạt ở các kỳ trong vòng 1 năm được cộng dồn;
+   lượt đã "Đạt sát hạch" luôn giữ Đạt. Không sửa dữ liệu lưu của dòng kết quả.
+   Cache EXP: xoá bằng exDirty() – trong trainReset (save, rebuild, lsReload; KHÔNG ở renderPage), khi cờ _or đổi (exSetOr), khi nhập / xoá kết quả. */
+var EXP=null; /* var: trainReset có thể chạy trước dòng này */
+const exDirty=()=>{EXP=null};
+const EXF_P=['L','H','D'],EXF_N={L:'LT',H:'Hình',D:'Đường'};
+const exReq=h=>/^A/i.test(String(h||''))?['L','H']:EXF_P; /* hạng A, A1…: không có phần Đường */
+function exPersons(exams){const all=!exams||exams===S.exams;if(all&&EXP)return EXP;exams=exams||S.exams;
+  const par=new Map(),find=k=>{while(par.get(k)!==k){par.set(k,par.get(par.get(k)));k=par.get(k)}return k},join=(a,b)=>{a=find(a);b=find(b);if(a!==b)par.set(a,b)};
+  const rows=[];exams.forEach(e=>(e.results||[]).forEach(r=>{
+    const st=r.studentId&&student(r.studentId),K=[];if(st)K.push('S'+st.id);const md=r.maDK||(st&&st.maDK);if(maKey(md))K.push('M'+maKey(md));
+    const cc=ccKey(r.cccd).length>=9?ccKey(r.cccd):(st&&ccKey(st.cccd).length>=9?ccKey(st.cccd):'');if(cc)K.push('C'+cc);
+    if(!K.length)K.push('N'+norm(r.name)+'|'+(parseDate(r.dob)||r.dob||''));K.forEach(k=>{if(!par.has(k))par.set(k,k)});K.slice(1).forEach(k=>join(K[0],k));rows.push({e,r,k:K[0],h:exHangOf(r,e)})}));
+  const map=new Map();rows.forEach(x=>{const pk=find(x.k),key=pk+'#'+x.h;let p=map.get(key);if(!p)map.set(key,p={key,pk,h:x.h,list:[],fc:{}});p.list.push({e:x.e,r:x.r})});
+  const out=[...map.values()],bySid=new Map();out.forEach(p=>{p.list.sort((a,b)=>(a.e.date||'').localeCompare(b.e.date||''));p.r=p.list[p.list.length-1].r;
+    p.list.forEach(x=>{const id=x.r.studentId;if(!id)return;let a=bySid.get(id);if(!a)bySid.set(id,a=[]);if(!a.includes(p))a.push(p)})});
+  out.bySid=bySid;if(all)EXP=out;return out}
+/* ngày cách d đúng 1 năm theo lịch (29/02 → 28/02 năm trước) */
+const exYearAgo=d=>{let md=String(d).slice(5,10);if(md==='02-29')md='02-28';return String(+String(d).slice(0,4)-1).padStart(4,'0')+'-'+md};
+const exPartTried=(r,k)=>partPass(r,k)||/\brot\b|truot|khong dat/.test(norm(r[PK[k]]));
+/* upto: 'yyyy-mm-dd' – chỉ xét các lần thi tới ngày đó (lọc năm); '' = mọi lần. src: dòng góp phần đạt (phần → {e,r}) */
+function exFinal(p,upto){upto=upto||'';if(p.fc&&p.fc[upto])return p.fc[upto];
+  const L=upto?p.list.filter(x=>String(x.e.date||'')<=upto):p.list,RQ=exReq(p.h),src={};
+  const o={st:'none',at:null,parts:{L:'',H:'',D:''},by:'',src:null,n:new Set(L.map(x=>x.e)).size,first:L[0]||null,last:L[L.length-1]||null};
+  let went=false,allAbs=!!L.length;
+  L.forEach(x=>{const d=String(x.e.date||''),c=rclass(x.r);
+    EXF_P.forEach(k=>{if(partPass(x.r,k)&&d>=o.parts[k]){o.parts[k]=d;src[k]=x}});
+    if(c!=='absent')allAbs=false;if(c==='fail'||EXF_P.some(k=>exPartTried(x.r,k)))went=true;
+    if(o.st==='pass')return;
+    if(c==='pass'){o.st='pass';o.at=x.e;o.by='ky';o.src={kq:x};return}
+    if(isoOk(d)){const a=exYearAgo(d);if(RQ.every(k=>o.parts[k]&&o.parts[k]>=a&&o.parts[k]<=d)){o.st='pass';o.at=x.e;o.by='cong-don';o.src={};RQ.forEach(k=>o.src[k]=src[k])}}});
+  if(o.st!=='pass'){o.at=o.last?o.last.e:null;o.st=went?'fail':allAbs?'absent':'none'}
+  if(p.fc)p.fc[upto]=o;return o}
+/* người (theo hạng) có thi trong năm y ('' = mọi năm) kèm kết quả cuối (tính tới hết năm) */
+function exPeople(y){const up=y?y+'-12-31':'';
+  return exPersons().filter(p=>!y||p.list.some(x=>String(x.e.date||'').startsWith(y))).map(p=>({p,f:exFinal(p,up),h:p.h}))}
+function exPplCount(A){const o={pass:0,fail:0,absent:0,none:0,lt:0,m:0,h:0,d:0};
+  A.forEach(({f,h})=>{o[f.st]++;if(f.st!=='fail')return;const ld=String(f.last.e.date||''),a=isoOk(ld)?exYearAgo(ld):'',RQ=exReq(h);
+    const no=k=>RQ.includes(k)&&!(f.parts[k]&&f.parts[k]>=a);if(no('L'))o.lt++;if(no('H'))o.h++;if(no('D'))o.d++});
+  o.done=o.pass+o.fail;o.rate=o.done?Math.round(o.pass/o.done*100):0;return o}
+function exPplByHang(A){const m=new Map();A.forEach(x=>{if(!m.has(x.h))m.set(x.h,[]);m.get(x.h).push(x)});
+  return[...m.keys()].sort(exHangSort).map(h=>({h,L:m.get(h),n:m.get(h).length,o:exPplCount(m.get(h))}))}
+/* học viên được nâng bước theo kết quả cộng dồn của nhóm: các dòng góp phần đạt chỉ được ghép tới đúng MỘT học viên
+   (dòng chưa ghép thì bỏ qua); không dòng góp nào ghép → lấy học viên của lần thi mới nhất có ghép trong nhóm */
+function exCdTarget(p,f){const ids=new Set(Object.values(f.src||{}).map(x=>x&&x.r.studentId).filter(id=>id&&student(id)));
+  if(ids.size>1)return null;if(ids.size===1)return student([...ids][0]);
+  const sx=[...p.list].reverse().find(x=>x.r.studentId&&student(x.r.studentId));return sx?student(sx.r.studentId):null}
+/* kết quả Đạt nhờ cộng dồn áp được cho học viên sid (dùng trong setExamStep để bước không nhảy 9 → 8 → 9) */
+function exCdFor(sid){const P=exPersons(),L=(P.bySid&&P.bySid.get(sid))||[];
+  for(const p of L){const f=exFinal(p);if(f.st==='pass'&&f.by==='cong-don'){const s=exCdTarget(p,f);if(s&&s.id===sid)return f}}return null}
+/* bước học viên: người Đạt nhờ cộng dồn mà học viên khớp chưa ở bước 9 → bước 9 (gắn examResult của kỳ đạt). Không hạ bước, bỏ qua bước người dùng đặt.
+   Chạy sau khi tải xong (afterLoad), khi dữ liệu kỳ về (exMigSoon), sau khi nhập kết quả (applyResults) và sau khi xoá kết quả. */
+function exCdSoon(){clearTimeout(DB._cd);DB._cd=setTimeout(exCdAll,900)}
+function exCdAll(){if(DB.readOnly||!DB.ready||!S.exams||!S.exams.length)return;
+  if(DB.mode==='db'){if(DB.loaded.size<COLS.length+1)return;if(DB.writing>0||DB.pending>0){exCdSoon();return}
+    if(S.exams.some(e=>{const d=remote.exams.get(e.id);return d&&(d.nRes||0)>e.results.length})){exCdSoon();return}} /* kết quả kỳ chưa về đủ */
+  exFlagAll();let n=0;const seen=new Set();
+  exPersons().forEach(p=>{const f=exFinal(p);if(f.st!=='pass'||f.by!=='cong-don')return;const s=exCdTarget(p,f);
+    if(!s||seen.has(s.id))return;seen.add(s.id);if(s.step>=9||(s.examResult&&s.examResult.userStep))return;
+    s.step=9;s.examResult={examId:f.at.id,pass:true,cd:1};n++});
+  if(!n)return;save();renderPage();toast(`Cộng dồn phần đạt (trong 1 năm, cùng hạng): chuyển ${n} học viên sang bước 9. Đạt – chờ cấp GPLX`,'ok')}
+
+/* ===================== XUẤT TỔNG HỢP SÁT HẠCH – EXCEL / XML (v35) ===================== */
+const EXS_KQ={pass:'Đạt sát hạch',fail:'Rớt',absent:'Vắng',none:'Chờ kết quả'};
+const exSumKq=f=>f.st==='pass'&&f.by==='cong-don'?'Đạt sát hạch (cộng dồn)':EXS_KQ[f.st];
+const exSumName=ext=>`Tong-hop-sat-hach-${EXS.y||'tat-ca'}-${TODAY.replace(/-/g,'')}.${ext}`;
+/* mỗi người một dòng (theo bộ lọc năm đang chọn), xếp theo hạng rồi tên */
+function exSumRows(){return exPeople(EXS.y).sort((a,b)=>exHangSort(a.h,b.h)||String(a.p.r.name||'').localeCompare(String(b.p.r.name||''),'vi')).map((x,i)=>{
+  const{p,f}=x,L=f.last?p.list.slice(0,p.list.indexOf(f.last)+1):p.list,sx=[...L].reverse().find(y=>y.r.studentId&&student(y.r.studentId)),s=sx&&student(sx.r.studentId),r=f.last.r;
+  const pick=k=>{const y=[...L].reverse().find(y=>String(y.r[k]||'').trim());return y?String(y.r[k]).trim():''};
+  return{stt:i+1,name:r.name||(s&&s.name)||'',dob:cellText(r,'dob')||(s&&s.dob?fmt(s.dob):''),cccd:pick('cccd')||(s&&s.cccd)||'',maDK:pick('maDK')||(s&&s.maDK)||'',hang:hangLbl(x.h),
+   khoa:s?((course(s.courseId)||{}).name||''):'',n:f.n,first:fmt(f.first.e.date),last:fmt(f.last.e.date),lt:f.parts.L?fmt(f.parts.L):'',h:f.parts.H?fmt(f.parts.H):'',d:f.parts.D?fmt(f.parts.D):'',
+   kq:exSumKq(f),kyDat:f.st==='pass'?fmt(f.at.date)+(f.at.name?' – '+f.at.name:''):''}})}
+const EXS_COLS=[['stt','STT',5,'STT'],['name','Họ và tên',28,'HO_TEN'],['dob','Ngày sinh',12,'NGAY_SINH'],['cccd','CCCD',15,'CCCD'],['maDK','Mã ĐK',24,'MA_DK'],['hang','Hạng',8,'HANG'],['khoa','Khoá (trong hệ thống)',18,'KHOA'],
+  ['n','Số kỳ đã thi',8,'SO_KY_DA_THI'],['first','Kỳ đầu',12,'KY_DAU'],['last','Kỳ gần nhất',12,'KY_GAN_NHAT'],['lt','LT đạt ngày',12,'LT_DAT_NGAY'],['h','Hình đạt ngày',12,'HINH_DAT_NGAY'],['d','Đường đạt ngày',12,'DUONG_DAT_NGAY'],
+  ['kq','Kết quả cuối',22,'KET_QUA_CUOI'],['kyDat','Kỳ đạt',30,'KY_DAT']];
+const exPctN=(a,b)=>b?Math.round(a/b*1000)/10:null;
+/* bảng thống kê theo hạng (theo người) – cùng số liệu với bảng tổng quan */
+function exSumStat(){const H=exPplByHang(exPeople(EXS.y)),row=(lbl,o)=>{const n=o.pass+o.fail+o.absent+o.none;
+    return{hang:lbl,n,pass:o.pass,fail:o.fail,absent:o.absent,none:o.none,tlDau:exPctN(o.pass,o.done),tlRot:exPctN(o.fail,o.done),tlVang:exPctN(o.absent,o.done+o.absent),lt:o.lt,h:o.h,d:o.d}};
+  return{rows:H.map(x=>row(hangLbl(x.h),x.o)),tot:row('Tổng cộng',exPplCount(H.flatMap(x=>x.L)))}}
+const EXS_SCOLS=[['hang','Hạng',12,'ma'],['n','Số thí sinh',11,'so_thi_sinh'],['pass','Đạt',8,'dat'],['fail','Rớt',8,'rot'],['absent','Vắng',8,'vang'],['none','Chưa có KQ',11,'chua_co_kq'],
+  ['tlDau','Tỉ lệ đậu (%)',12,'ti_le_dau'],['tlRot','Tỉ lệ rớt (%)',12,'ti_le_rot'],['tlVang','Tỉ lệ vắng (%)',12,'ti_le_vang'],['lt','Chưa đạt LT',11,'chua_dat_lt'],['h','Chưa đạt Hình',12,'chua_dat_hinh'],['d','Chưa đạt Đường',13,'chua_dat_duong']];
+const exSumYearTxt=()=>EXS.y?'Năm '+EXS.y:'Tất cả các năm';
+function exSumXlsx(){if(!needXlsx())return;const R=exSumRows();if(!R.length){toast('Chưa có kết quả sát hạch để xuất','warn');return}const ST=exSumStat();
+  const bd={style:'thin',color:{rgb:'808080'}},BR={top:bd,bottom:bd,left:bd,right:bd},F={name:'Times New Roman',sz:11},enc=XLSX.utils.encode_cell;
+  const sTitle={font:{...F,sz:14,bold:true},alignment:{horizontal:'center',vertical:'center'}},sSub={font:{...F,italic:true},alignment:{horizontal:'center'}};
+  const sHead={font:{...F,bold:true},border:BR,alignment:{horizontal:'center',vertical:'center',wrapText:true},fill:{patternType:'solid',fgColor:{rgb:'E7EEF7'}}};
+  const sCell={font:F,border:BR,alignment:{vertical:'center'}},sTxt={...sCell,numFmt:'@'},sNum={...sCell,alignment:{horizontal:'center',vertical:'center'}},sBold={...sNum,font:{...F,bold:true}};
+  const mk=(title,cols,rows,tot)=>{const ws={},nc=cols.length;ws[enc({r:0,c:0})]={t:'s',v:title,s:sTitle};ws[enc({r:1,c:0})]={t:'s',v:`${exSumYearTxt()} · Ngày xuất ${fmt(TODAY)}`,s:sSub};
+    for(let j=1;j<nc;j++){ws[enc({r:0,c:j})]={t:'s',v:'',s:sTitle};ws[enc({r:1,c:j})]={t:'s',v:'',s:sSub}}
+    cols.forEach((c,j)=>ws[enc({r:3,c:j})]={t:'s',v:c[1],s:sHead});
+    const put=(o,i,b)=>cols.forEach((c,j)=>{const v=o[c[0]],a=enc({r:4+i,c:j});if(typeof v==='number')ws[a]={t:'n',v,s:b?sBold:sNum};else if(v==null||v==='')ws[a]={t:'s',v:'',s:b?sBold:sCell};else ws[a]={t:'s',v:String(v),s:b?{...sTxt,font:{...F,bold:true}}:sTxt}});
+    rows.forEach((o,i)=>put(o,i,false));if(tot)put(tot,rows.length,true);const last=3+rows.length+(tot?1:0);
+    ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:last,c:nc-1}});ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:nc-1}},{s:{r:1,c:0},e:{r:1,c:nc-1}}];
+    ws['!cols']=cols.map(c=>({wch:c[2]}));ws['!rows']=[{hpt:24},{hpt:16},{hpt:8},{hpt:32}];ws['!margins']={left:0.4,right:0.4,top:0.6,bottom:0.6,header:0.3,footer:0.3};return ws};
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,mk('DANH SÁCH TỔNG HỢP KẾT QUẢ SÁT HẠCH',EXS_COLS,R),'Danh sách tổng hợp');
+  XLSX.utils.book_append_sheet(wb,mk('THỐNG KÊ KẾT QUẢ SÁT HẠCH THEO HẠNG (THEO NGƯỜI)',EXS_SCOLS,ST.rows,ST.tot),'Thống kê theo hạng');
+  offerFile(exSumName('xlsx'),new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true})]))}
+const exXmlEsc=v=>String(v??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+function exSumXml(){const R=exSumRows();if(!R.length){toast('Chưa có kết quả sát hạch để xuất','warn');return}const ST=exSumStat();
+  const at=a=>EXS_SCOLS.slice(1).map(c=>`${c[3]}="${exXmlEsc(a[c[0]]??'')}"`).join(' ');
+  const x=['<?xml version="1.0" encoding="UTF-8"?>',`<TONG_HOP_SAT_HACH nam="${exXmlEsc(EXS.y||'tat-ca')}" ngay_xuat="${exXmlEsc(fmt(TODAY))}">`,'  <THONG_KE>',
+    ...ST.rows.map(a=>`    <HANG ma="${exXmlEsc(a.hang)}" ${at(a)}/>`),`    <TONG_CONG ${at(ST.tot)}/>`,'  </THONG_KE>',`  <DANH_SACH so_luong="${R.length}">`,
+    ...R.map(o=>'    <THI_SINH>'+EXS_COLS.map(c=>`<${c[3]}>${exXmlEsc(o[c[0]])}</${c[3]}>`).join('')+'</THI_SINH>'),'  </DANH_SACH>','</TONG_HOP_SAT_HACH>'].join('\n');
+  offerFile(exSumName('xml'),new Blob([x],{type:'application/xml;charset=utf-8'}))}
+
 /* ===================== GHÉP HỌC VIÊN (dùng chung cho BC1, DAT, Cabin, Kỳ sát hạch) =====================
    Thứ tự: mã DAT → Mã học viên (MA_DK) → CCCD → Họ tên + ngày sinh → chỉ Họ tên (khi duy nhất 1 người trong khoá).
    Không bao giờ ghép khi Mã học viên, CCCD hoặc ngày sinh mâu thuẫn (tránh nhầm người trùng tên, anh em sinh đôi).
@@ -4338,11 +4608,16 @@ function exMergeRow(o,r){Object.keys(r).forEach(k=>{const v=r[k];if(k==='student
 function latestExamOf(sid){let b=null;S.exams.forEach(x=>{if(x.results.some(r=>r.studentId===sid&&rclass(r)!=='none')&&(!b||String(x.date||'')>String(b.date||'')))b=x});return b}
 /* cập nhật bước học viên theo kết quả – chỉ khi kỳ này là lần thi mới nhất (sửa kỳ cũ không làm người đã đỗ quay về bước 8) */
 function setExamStep(s,e,r){const c=rclass(r);if(!s||c==='none')return;const L=latestExamOf(s.id);if(L&&L!==e&&String(L.date||'')>String(e.date||''))return;
-  s.step=c==='pass'?9:8;s.examResult={examId:e.id,pass:c==='pass'};return true}
+  const o=s.examResult,u=!!(o&&o.userStep&&(o.examId===e.id||o.cd)); /* v35: chỉ giữ cờ khi nhập lại đúng kỳ đó hoặc bước đang theo cộng dồn; kỳ khác → examResult mới không cờ (như trước) */
+  if(c!=='pass'){const f=exCdFor(s.id);if(f){s.step=9;s.examResult={examId:f.at.id,pass:true,cd:1};if(u)s.examResult.userStep=true;return true}} /* v35: cộng dồn vẫn đạt → giữ bước 9 */
+  s.step=c==='pass'?9:8;s.examResult={examId:e.id,pass:c==='pass'};if(u)s.examResult.userStep=true;return true}
 /* người dùng tự đặt bước (sửa học viên, chuyển bước hàng loạt, chuyển bước khoá): đánh dấu trong examResult để việc đổi quy định
-   của kỳ không ghi đè; lần đặt bước theo kết quả kế tiếp (setExamStep) tạo examResult mới, cờ tự mất */
+   của kỳ không ghi đè; v35: setExamStep giữ cờ khi nhập lại đúng kỳ đó / bước theo cộng dồn; cộng dồn (exCdAll) bỏ qua người có cờ */
 function markUserStep(s){if(s&&s.examResult)s.examResult.userStep=true}
-function applyResults(e){exFlagAll();e.results.forEach(r=>setExamStep(r.studentId&&student(r.studentId),e,r))}
+/* v35: người dùng TỰ sửa bước của từng học viên (sửa học viên, chuyển bước hàng loạt): chưa có examResult vẫn ghi cờ để cộng dồn không đè.
+   Không dùng trong setCourseStep (chạy tự động khi tạo kỳ, autoAdvance, nhập BC1…) */
+function markUserStepHand(s){if(!s)return;if(s.examResult)s.examResult.userStep=true;else s.examResult={userStep:true}}
+function applyResults(e){exDirty();exFlagAll();e.results.forEach(r=>setExamStep(r.studentId&&student(r.studentId),e,r));exCdSoon()}
 const kqBadge=r=>{const c=rclass(r);const t=esc(kqText(r)||(c==='absent'?'Vắng':'—'));return c==='pass'?`<span class="badge b-ok">${t}</span>`:c==='fail'?`<span class="badge b-bad">${t}</span>`:c==='absent'?`<span class="badge b-warn">${t}</span>`:`<span class="badge">${t}</span>`};
 function partBadge(v){v=String(v??'');const n=norm(v);if(!n)return '';if(n==='x')return '<span class="muted">x</span>';const c=/vang/.test(n)?'b-warn':/\brot\b|truot|khong dat/.test(n)?'b-bad':/dat/.test(n)?'b-ok':'';return `<span class="badge ${c}">${esc(v)}</span>`}
 
@@ -4502,7 +4777,7 @@ const EX_MPD={k:'mpD',h:'Số điểm đạt Mô phỏng',w:21.86,a:['so diem da
 const EXM={k:'mpK',h:'Kết quả môn Mô phỏng',w:22.43,a:['ket qua mon mo phong','kq mo phong','ket qua mo phong']};
 const exIsMpK=h=>norm(h)==='ket qua mon mo phong';
 const exOld=e=>!!e&&(e.oldRule!=null?!!e.oldRule:String(e.date||'')<EX_OLD_DATE);
-const exSetOr=(r,o)=>{if(r._or!==o)Object.defineProperty(r,'_or',{value:o,writable:true,configurable:true,enumerable:false})};
+const exSetOr=(r,o)=>{if(r._or!==o){Object.defineProperty(r,'_or',{value:o,writable:true,configurable:true,enumerable:false});EXP=null}}; /* v35: cờ đổi → tính lại kết quả cuối */
 function exFlag(e,o){if(o===undefined)o=exOld(e);(e.results||[]).forEach(r=>exSetOr(r,o));return o}
 function exFlagAll(){(S.exams||[]).forEach(e=>exFlag(e))}
 /* dữ liệu nhập trước v26: cột "Kết quả môn Mô phỏng" nằm trong r.x / e.extra → chuyển sang trường mpK, bỏ khỏi cột phụ.
@@ -4521,7 +4796,7 @@ function exRuleSet(e,to,from){const d=exRuleDiff(e,to,from);e.oldRule=to;exFlagA
 const exRuleMsg=x=>[x.n?`${x.n} thí sinh đổi kết quả`:'',x.upd?`cập nhật bước ${x.upd} học viên`:'',x.skip?`${x.skip} thí sinh có bước do người dùng đặt hoặc theo kỳ thi khác mới hơn, chưa đổi bước`+((x.names||[]).length?': '+x.names.slice(0,5).join(', ')+(x.names.length>5?` (+${x.names.length-5})`:''):''):'',x.none?`${x.none} thí sinh thành chưa có kết quả`:''].filter(Boolean).join(', ');
 /* kỳ chưa có trường oldRule → ghi trường thật; kỳ cũ thì sửa kết quả + bước 1 lần rồi báo. Dữ liệu chung: hẹn giờ sau khi các collection
    của lần đồng bộ đã về (cloudDb phát mọi collection trong cùng 1 lượt; claude.ai phát từng collection → kiểm nRes) */
-function exMigSoon(){clearTimeout(DB._mig);DB._mig=setTimeout(exMigAll,800)}
+function exMigSoon(){clearTimeout(DB._mig);DB._mig=setTimeout(exMigAll,800);exCdSoon()} /* v35: kèm cộng dồn phần đạt */
 function exMigAll(){if(DB.readOnly||!S.exams)return;
   if(DB.mode==='db'){if(DB.loaded.size<COLS.length+1)return;if(DB.writing>0||DB.pending>0){exMigSoon();return}}
   const t={n:0,upd:0,skip:0,none:0,names:[]};let ch=false,wait=false;
@@ -4547,6 +4822,7 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
+  [35,'2026-12-19','Kỳ sát hạch: kết quả tính theo NGƯỜI và từng HẠNG qua mọi kỳ – phần Lý thuyết, Hình, Đường (hạng A chỉ LT và Hình) đã đạt trong vòng 1 năm được cộng dồn, đủ phần là Đạt sát hạch (bỏ Mô phỏng); học viên đạt nhờ cộng dồn tự chuyển sang bước 9 (trừ người đã tự đặt bước). Ô tìm thí sinh ghi rõ "Đạt (cộng dồn)" và ngày đạt từng phần. Số liệu tổng quan (4 ô đầu trang, bảng theo hạng, Tổng quan) đếm mỗi người một lần theo kết quả cuối; bảng từng kỳ vẫn đếm theo lượt thi. Thêm nút Xuất Excel và Xuất XML tổng hợp kỳ sát hạch (danh sách mỗi người một dòng và bảng thống kê theo hạng). Trang Quản lý dữ liệu: sao lưu và khôi phục riêng từng phần (khoá & học viên, lịch học, DAT, Cabin, LT online, kỳ sát hạch, mẫu biểu, bản sao BC1, giáo viên & xe) – khôi phục chỉ ghi đè đúng phần đó, tự tải bản sao lưu trước và có nút Hoàn tác khôi phục (tới khi tải lại trang).'],
   ['34.9','2026-12-19','Sửa các chỗ nhỏ: câu chữ chân menu và trang DAT dễ hiểu hơn; bỏ chữ "Kỳ Kỳ" lặp ở thống kê kỳ sát hạch; hạng B số tự động hiện "B.01" ở thông tin khoá và GPLX; trang DAT nhắc rõ khi có phiên chưa tính giờ vì xe chưa khai báo (bấm để vào Xe & hạn tập lái); nút Bước tiếp hỏi lại khi bước hiện tại còn việc chưa đánh dấu xong; hộp gán khoá DAT khi nạp file có nút "Không gán khoá, để sau"; bấm vào ô đỏ "Cần kiểm tra lại" để tắt cảnh báo sau khi đã kiểm tra; hỏi trước khi đóng trang khi đang có hộp hỏi ghi đè giữa 2 tab; kiểm tra kết nối máy chủ không bị treo khi máy chủ trả lời dở dang.'],
 ['34.8','2026-12-17','Tổng quan: khoá đã quá ngày bế giảng ghi "đã quá bế giảng N ngày" thay cho số ngày âm. Thêm biểu tượng TB trên tab trình duyệt (trước đây trình duyệt tải lại cả trang để tìm biểu tượng).'],
 ['34.7','2026-12-17','Ô nhập ngày (lọc khoảng thời gian DAT, ngày cuối DAT, các bộ lọc ngày khác): gõ năm từng chữ số không còn bị ngắt giữa chừng – chỉ áp dụng khi đã gõ xong năm.'],
@@ -4864,7 +5140,7 @@ const _render=renderPage;renderPage=function(a){if(DB.dcFail){dcFailScreen();ret
 /* ===================== VIỆC TỰ ĐỘNG – KHÔNG LƯU KHI CHƯA TẢI XONG (v34.4) ===================== */
 /* các hàm tự sửa dữ liệu (chuyển bước theo kế hoạch, tự ghép Cabin, ảnh chụp duyệt, chuyển đổi kỳ / DAT, địa chỉ) chạy với DB.inAuto:
    save() trong lúc chưa tải được dữ liệu từ máy chủ thì bỏ qua im lặng (không báo lỗi, không bật "Chưa lưu được") */
-['autoAdvance','cabAutoLink','apprMat','exMigAll','datMigNE','migAddr'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){DB.inAuto++;try{return f.apply(this,a)}finally{DB.inAuto--}}});
+['autoAdvance','cabAutoLink','apprMat','exMigAll','datMigNE','migAddr','exCdAll'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){DB.inAuto++;try{return f.apply(this,a)}finally{DB.inAuto--}}});
 applySettings();renderSidebar();document.getElementById('content').innerHTML='<div class="empty">Đang tải dữ liệu…</div>';initDb();
 </script>
 

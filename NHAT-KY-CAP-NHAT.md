@@ -7,6 +7,24 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 35 – 19/12/2026
+
+**Kỳ sát hạch**
+- **Kết quả cuối theo người.** Mỗi người (theo từng hạng) có một kết quả cuối: Đạt nếu đã đạt ở bất kỳ kỳ nào; Rớt nếu đã đi thi mà chưa đạt; Vắng nếu chỉ toàn vắng; Chờ nếu chưa có kết quả.
+- **Cộng dồn phần đạt, bỏ Mô phỏng.** Đạt đủ Lý thuyết, Hình, Đường qua các kỳ thì tính Đạt sát hạch. Mỗi phần đã đạt chỉ được giữ **1 năm**. Các hạng A chỉ cần Lý thuyết + Hình. Kỳ quy định cũ đạt Lý thuyết, Hình, Đường mà rớt Mô phỏng cũng tính Đạt (khung tìm thí sinh ghi rõ kết quả gốc). Ai đã Đạt thì giữ nguyên Đạt.
+- **Bước học viên** tự chuyển sang đạt sát hạch khi đạt nhờ cộng dồn. Học viên có bước do người dùng đặt tay thì giữ nguyên. Không bao giờ tự hạ bước.
+- **Số liệu tổng quan đếm theo người**: thẻ Thống kê (Tổng quan theo hạng), 4 ô số liệu đầu trang (đổi theo năm đang chọn) và ô tỉ lệ sát hạch ở trang Tổng quan. Một người thi nhiều kỳ chỉ đếm một lần. Bảng của từng kỳ vẫn đếm như cũ.
+- Đỗ hạng này rồi thi hạng khác được tính riêng từng hạng, không cộng dồn chéo hạng.
+- **Xuất Excel và XML tổng hợp** (nút trong thẻ Thống kê sát hạch, theo năm đang chọn): danh sách mỗi người một dòng (số kỳ đã thi, ngày đạt từng phần, kết quả cuối, kỳ đạt) và bảng thống kê theo hạng.
+
+**Quản lý dữ liệu: sao lưu từng phần**
+- Mỗi phần (Khoá & học viên, Lịch học, DAT, Cabin, LT online, Kỳ sát hạch, Mẫu biểu, Bản sao BC1, Giáo viên & xe) có nút **Sao lưu** và **Khôi phục** riêng.
+- Khôi phục chỉ ghi đè đúng phần đó. Trước khi ghi đè, phần mềm tự tải về bản sao lưu của phần hiện tại. Sau khi khôi phục có nút **Hoàn tác khôi phục** (còn tới khi tải lại trang).
+- Với LT online, Cabin, DAT: hộp xác nhận báo số học viên không có trong file. Mặc định chỉ ghi đè học viên có trong file, giữ số liệu của học viên khác.
+- File sai phần, file hỏng hoặc thiếu thông tin bắt buộc bị từ chối, không làm hỏng dữ liệu.
+
+**Việc cần làm:** Ctrl+F5 trên mọi máy; máy chủ nội bộ thì chép đè `index.html`. Lần mở đầu tiên, một số học viên đạt nhờ cộng dồn (hoặc chỉ rớt Mô phỏng ở kỳ cũ) sẽ tự chuyển sang bước đạt sát hạch.
+
 ## Bản 34.9 – 19/12/2026
 
 Sửa nốt các chỗ nhỏ tìm thấy ở vòng kiểm thử 5:
