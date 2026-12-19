@@ -7,6 +7,20 @@ Trang web: https://hau.dangconghauu.workers.dev
 ---
 
 
+## Bản 34.9 – 19/12/2026
+
+Sửa nốt các chỗ nhỏ tìm thấy ở vòng kiểm thử 5:
+- Câu chữ ở chân menu và trang DAT dễ hiểu hơn ("dữ liệu dùng chung…").
+- Thống kê kỳ sát hạch không còn chữ "Kỳ Kỳ" lặp lại.
+- Hạng B số tự động hiện "B.01" cả ở dòng thông tin khoá và cột GPLX.
+- Trang DAT: khi bật kiểm tra xe mà có phiên chưa được tính giờ vì xe chưa khai báo, trang hiện dòng nhắc kèm đường vào **Xe & hạn tập lái**.
+- Nút **Bước tiếp** của khoá: nếu bước hiện tại còn việc chưa đánh dấu xong thì hiện danh sách việc còn thiếu và hỏi lại trước khi chuyển.
+- Hộp gán khoá khi nạp file DAT có nút **"Không gán khoá, để sau"**. Dữ liệu vẫn được nạp, gán khoá sau ở tab Tổng hợp.
+- Ô đỏ **"Cần kiểm tra lại"** ở góc trên: sau khi xem lại dữ liệu, bấm vào ô đó để tắt cảnh báo.
+- Dùng trên máy (không có máy chủ): đang có hộp hỏi ghi đè giữa 2 tab thì phần mềm hỏi lại trước khi đóng trang.
+- Kiểm tra kết nối máy chủ lúc mở trang không bị treo khi máy chủ trả lời dở dang.
+- Việc cần làm: Ctrl+F5 trên mọi máy. Máy chủ nội bộ thì chép đè `index.html`.
+
 ## Bản 34.8 – 17/12/2026
 
 - Trang Tổng quan: khoá đã quá ngày bế giảng giờ ghi "đã quá bế giảng N ngày", không còn số ngày âm (ví dụ "còn -254 ngày").

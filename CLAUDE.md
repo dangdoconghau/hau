@@ -10,7 +10,7 @@ There is no build step, package.json, linter or committed test suite. The entire
 
 ## Project status (read first)
 
-As of 2026-12-17 the latest version is **34.6**.
+As of 2026-12-19 the latest version is **34.9**.
 
 - **Live site:** https://hau.dangconghauu.workers.dev. It runs on the Cloudflare Worker `hau` with D1 database `tb-daotao` and secret `APP_PASS`.
 - **Main repo:** `dangdoconghau/hau`. The local checkout is `C:\Users\Window\Desktop\hau`. This repo is the only copy to develop.

@@ -1028,11 +1028,14 @@ function dbErr(e,quiet){const c=e&&e.code;DB.saveErr=true; /* ô trạng thái h
 function dbRetry(){clearTimeout(DB._rt);if(DB.readOnly||DB.mode!=='db')return;
   DB._rt=setTimeout(()=>{if(DB.mode!=='db'||DB.readOnly||!DB.saveErr||!DB.errTr)return;if(DB.pending){dbRetry();return}DB.quiet=true;try{save()}finally{DB.quiet=false}if(DB.saveErr&&DB.errTr&&!DB.pending)dbRetry()},10000)}
 /* rời trang khi còn thay đổi chưa lưu (đang lưu, lưu lỗi, hoặc lưu trên máy bị lỗi) → trình duyệt hỏi lại; chỉ có quyền xem thì không hỏi */
-window.addEventListener('beforeunload',e=>{const bad=DB.mode==='db'?!DB.readOnly&&(DB.pending>0||DB.saveErr):DB.mode==='local'&&LSX.err;if(bad){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{const bad=DB.mode==='db'?!DB.readOnly&&(DB.pending>0||DB.saveErr):DB.mode==='local'&&(LSX.err||LSX.ask);if(bad){e.preventDefault();e.returnValue=''}});
 const dbFail={n:0};
 function setSync(){const e=document.getElementById('syncState');if(!e)return;
   const fail=DB.mode==='db'&&!DB.pending&&(DB.saveErr||DB.lostRed);
-  e.textContent=DB.mode==='db'?(DB.pending?'Đang lưu…':fail?(DB.saveErr?'Chưa lưu được':'Cần kiểm tra lại'):DB.db&&DB.db.cloud?'Đã lưu lên đám mây':'Đã lưu'):DB.mode==='local'?'Lưu trên máy này':'Đang tải…';e.title=e.textContent;e.className='badge '+(DB.pending?'b-warn':fail?'b-bad':DB.mode==='db'?'b-ok':'')}
+  e.textContent=DB.mode==='db'?(DB.pending?'Đang lưu…':fail?(DB.saveErr?'Chưa lưu được':'Cần kiểm tra lại'):DB.db&&DB.db.cloud?'Đã lưu lên đám mây':'Đã lưu'):DB.mode==='local'?'Lưu trên máy này':'Đang tải…';e.title=e.textContent;e.className='badge '+(DB.pending?'b-warn':fail?'b-bad':DB.mode==='db'?'b-ok':'');
+  /* 34.9: bấm vào "Cần kiểm tra lại" → xác nhận đã kiểm tra xong thì tắt trạng thái đỏ */
+  const lr=fail&&!DB.saveErr;e.style.cursor=lr?'pointer':'';if(lr)e.title='Thay đổi gần đây có thể chưa được lưu. Kiểm tra lại rồi bấm vào đây để tắt cảnh báo.';
+  e.onclick=lr?()=>openModal({title:'Đã kiểm tra xong?',body:'<p style="margin:0">Dữ liệu đã được tải lại từ máy chủ trong lúc còn thay đổi chưa lưu, nên thay đổi gần đây có thể đã mất. Nếu bạn đã xem lại và làm lại những thay đổi còn thiếu, bấm <b>Đã kiểm tra</b> để tắt cảnh báo đỏ.</p>',ok:'Đã kiểm tra',onOk:()=>{DB.lostRed=false;setSync()}}):null}
 function rebuild(){if(DB.writing>0){DB.rbLater=true;return} /* đang ghi tuần tự (claude.ai): dựng lại S sau khi ghi xong */
   stuIdxReset();trainReset();const cl=x=>JSON.parse(JSON.stringify(x));
   S.courses=[...remote.courses.values()].map(cl);S.teachers=[...remote.teachers.values()].map(cl);
@@ -1080,11 +1083,13 @@ let CLOUD_BASE=CLOUD_API;
    hoặc DC_ERR (lỗi mạng / quá giờ / lỗi 5xx sau 3 lần thử, chờ 3 – 3,75 – 4,5 giây, tổng ≤ 12 giây) → hiện màn "Không kết nối được máy chủ dữ liệu", KHÔNG tự rơi vào lưu trên máy */
 const DC_ERR='\u0000err';
 async function detectCloud(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return '';
-  for(let t=0;t<3;t++){let r;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000+t*750);try{r=await fetch(location.origin+'/api/ping',{cache:'no-store',signal:ac.signal})}finally{clearTimeout(tm)}}catch(e){r=null}
+  /* 34.9: hẹn giờ huỷ giữ tới khi đọc xong nội dung (trước đây chỉ tới lúc có tiêu đề – nội dung treo thì chờ mãi) */
+  for(let t=0;t<3;t++){let r,tm;try{const ac=new AbortController();tm=setTimeout(()=>ac.abort(),3000+t*750);r=await fetch(location.origin+'/api/ping',{cache:'no-store',signal:ac.signal})}catch(e){r=null;clearTimeout(tm)}
+    if(!r||r.status===404||r.status===405||r.status>=500||!r.ok)clearTimeout(tm);
     /* v34.4: chỉ 404 / 405 mới là máy chủ tĩnh (→ lưu trên máy); 5xx thử lại; 4xx khác hoặc trả lời không phải của phần mềm → màn lỗi */
     /* v34.6: trả lời 200 là chính trang HTML của phần mềm (máy chủ tĩnh trả index.html cho mọi đường dẫn) → lưu trên máy như trước; JSON không đúng của phần mềm,
        trang khác, 4xx khác → màn lỗi */
-    if(r){if(r.status===404||r.status===405)return '';if(r.status<500){if(!r.ok)return DC_ERR;let t='';try{t=await r.text()}catch(e){}
+    if(r){if(r.status===404||r.status===405)return '';if(r.status<500){if(!r.ok)return DC_ERR;let t='';try{t=await r.text()}catch(e){}finally{clearTimeout(tm)}
       let j=null;try{j=JSON.parse(t)}catch(e){}if(j&&j.app==='tb-dao-tao')return location.origin;if(!j&&/TB Đào tạo|CHANGELOG/.test(t))return '';return DC_ERR}}
     if(t<2)await new Promise(z=>setTimeout(z,300))}
   return DC_ERR}
@@ -1393,7 +1398,7 @@ function renderSidebar(){
   <div class="nav-label">Hệ thống</div>
   <button class="nav-item nav-grp ${sysActive&&!UI.sideOpen.sys?'active':''}" onclick="UI.sideOpen.sys=!UI.sideOpen.sys;renderSidebar()" aria-expanded="${UI.sideOpen.sys?'true':'false'}">${ic('gear')}<span class="grow">Cài đặt &amp; dữ liệu</span>${ic('chevD','chev '+(UI.sideOpen.sys?'':'rot'))}</button>
   <div class="nav-sub ${UI.sideOpen.sys?'':'closed'}"><div>${it('giaodien','Cài đặt giao diện','palette')}${it('caidat','Cài đặt','gear')}${it('dulieu','Quản lý dữ liệu','db')}</div></div>
-  <div class="side-foot">Dữ liệu dùng chung cho mọi người được chia sẻ trang. Nên sao lưu định kỳ trong <a class="link" href="#caidat">Cài đặt</a>.</div>`;
+  <div class="side-foot">Dữ liệu dùng chung: mọi người mở trang này đều xem và sửa cùng một dữ liệu. Nên sao lưu định kỳ trong <a class="link" href="#caidat">Cài đặt</a>.</div>`;
 }
 /* ----- Báo cáo thí sinh: 3 mục điều kiện LT online / Cabin / DAT là mục con xổ ra / thu vào (v33) ----- */
 const NAV_CR=[['lt','Lý thuyết trực tuyến','monitor'],['cab','Cabin','wheel'],['dat','DAT','route']];
@@ -1770,7 +1775,7 @@ function importBC1Xml(text,fname,targetId){
   openModal({title:`Nhập Báo cáo 1 (XML) – ${list.length} học viên`,wide:true,ok:tc?'Thêm vào khoá':'Tạo khoá & nhập',body:`
    ${tc?`<p>${targetId?'Thêm':'Đã có khoá trùng mã/tên — gộp'} học viên vào khoá <b>${esc(tc.name)}</b>. Học viên đã có trong khoá (trùng mã đăng ký, CCCD hoặc họ tên + ngày sinh) sẽ được cập nhật, không nhân đôi.</p>`:`<div class="form-grid mb">${field('Tên khoá',inp('i_name',name))}${field('Mã khoá học',inp('i_code',code))}${field('Hạng',sel('i_hang',hangOpts(),hang))}${field('Ngày khai giảng',inp('i_kg',kg,'date'))}${field('Ngày bế giảng',inp('i_bg',bg,'date','placeholder="tự tính"'))}
     ${field('Báo cáo 1',sel('i_bc',[['yes',`Đã gửi${ngayBC?' ngày '+fmt(ngayBC):''}`],['no','Chưa gửi']],ngayBC?'yes':'no'))}</div>`}
-   <div class="small muted mb">Mã khoá: <b>${esc(code||'—')}</b> · Số BC1: <b>${esc(soBC||'—')}</b> · Ngày BC1: <b>${fmt(ngayBC)||'—'}</b> · Hạng ${esc(hang)} · KG ${fmt(kg)} – BG ${fmt(bg)||'—'}</div>
+   <div class="small muted mb">Mã khoá: <b>${esc(code||'—')}</b> · Số BC1: <b>${esc(soBC||'—')}</b> · Ngày BC1: <b>${fmt(ngayBC)||'—'}</b> · Hạng ${esc(hangLbl(hang))} · KG ${fmt(kg)} – BG ${fmt(bg)||'—'}</div>
    <div class="table-wrap" style="max-height:340px"><table><thead><tr><th>#</th><th>Họ và tên</th><th>Ngày sinh</th><th>GT</th><th>CCCD</th><th>Nơi cư trú</th><th>Số HS</th><th>Hồ sơ</th><th>Trạng thái</th></tr></thead><tbody>${list.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${fmt(s.dob)}</td><td>${esc(s.gender)}</td><td>${esc(s.cccd)}</td><td>${esc(s.address)}</td><td>${esc(s.soHS)}</td><td>${s.hs.filter(Boolean).length}/${HS_DOCS.length}</td><td>${st(s)}</td></tr>`).join('')}</tbody></table></div>`,
    onOk:()=>{if(!tc&&badDate('i_kg','i_bg'))return false;let c=tc?course(tc.id):null;const sent=ngayBC||TODAY;if(tc&&!c){goneMsg();return}
      if(!c){const h=$v('i_hang'),k=$v('i_kg'),y=$v('i_bc')==='yes';c={id:uid(),name:$v('i_name')||name,code:$v('i_code')||code,hang:h,khaiGiang:k,beGiang:$v('i_bg')||addDays(k,REQ(h).days),bc1Sent:y?sent:null,bc1No:y?soBC:'',step:y?2:1,tasks:{},note:'Nhập từ '+fname};S.courses.push(c)}
@@ -1823,7 +1828,7 @@ function pgCourse(){
   const info=(l,v)=>`<div><div class="small muted">${l}</div><div style="font-weight:650;margin-top:.15rem">${v}</div></div>`;
   return `<div class="card mb"><div class="card-h"><a class="btn btn-sm btn-ghost" href="#courses">${ic('chevL')}</a><h3 style="font-size:1.3rem">${esc(c.name)}</h3>${hangChip(c.hang)}${stepBadge(c.step)}<span class="spacer"></span>
     <button class="btn" onclick="editPlan('${c.id}')">${ic('cal')} Kế hoạch đào tạo</button><button class="btn" onclick="exportBC1('${c.id}')">${ic('download')} Xuất BC1 (Excel)</button><button class="btn" onclick="printForm('khoa','${c.id}')">${ic('file')} In mẫu biểu</button><button class="btn" onclick="editCourse('${c.id}')">${ic('edit')} Sửa</button>
-    ${c.step<9?`<button class="btn btn-primary" onclick="const c=course('${c.id}');setCourseStep(c,c.step+1);UI.viewStep['${c.id}']=c.step;save();renderPage();toast('Chuyển sang bước '+c.step,'ok')">Bước tiếp ${ic('arrowR')}</button>`:''}</div>
+    ${c.step<9?`<button class="btn btn-primary" onclick="courseNext('${c.id}')">Bước tiếp ${ic('arrowR')}</button>`:''}</div>
    <div class="grid g4" style="gap:1.2rem">${info('Khai giảng',fmt(c.khaiGiang))}${info('Bế giảng',fmt(t.bg))}${info('Sĩ số',ss.length+' học viên')}${c.code?info('Mã khoá học',esc(c.code)):''}${info('Báo cáo 1',bc1Badge(c)+` <button class="btn btn-sm btn-ghost" onclick="markBC1('${c.id}')">${ic('edit')}</button>`)}</div></div>
   <div class="card mb"><div class="stepper">${STEPS.map(s=>`<div class="st ${s.n<c.step?'done':s.n===c.step?'cur':''} ${s.n===vs?'view':''}" onclick="UI.viewStep['${c.id}']=${s.n};renderPage()"><div class="c">${s.n<c.step?ic('check'):s.n}</div><div class="t">${s.name}</div></div>`).join('')}</div>
    <div class="grid g2 mt" style="align-items:start">
@@ -1838,13 +1843,19 @@ function pgCourse(){
   <div class="card"><div class="card-h"><h3>Danh sách học viên</h3><span class="badge">${ss.length}</span><span class="spacer"></span><button class="btn" onclick="importBC1('${c.id}')" title="Thêm học viên từ file BC1 XML hoặc Excel">${ic('upload')} Nhập BC1 (XML/Excel)</button><button class="btn btn-primary" onclick="editStudent(null,'${c.id}')">${ic('plus')} Thêm học viên</button></div>
    ${studentTable(ss,false,false,true)}</div>${bc1CopiesCard(c)}`;
 }
+/* 34.9: Bước tiếp – còn việc của bước hiện tại chưa tick thì hỏi lại trước khi chuyển */
+function courseNext(cid){const c=course(cid);if(!c||c.step>=9)return;
+  const go=()=>{const x=course(cid);if(!x)return goneMsg&&goneMsg();setCourseStep(x,x.step+1);UI.viewStep[cid]=x.step;save();renderPage();toast('Chuyển sang bước '+x.step,'ok')};
+  const T=(STEPS[c.step-1]||{}).tasks||[],tk=c.tasks&&c.tasks[c.step]||[],left=T.filter((_,i)=>!tk[i]);
+  if(!left.length)return go();
+  openModal({title:'Còn việc chưa xong',body:`<p style="margin:0 0 .5rem">Bước ${c.step} còn <b>${left.length}</b> việc chưa đánh dấu xong:</p><ul style="margin:0;padding-left:1.2rem">${left.map(t=>`<li>${esc(typeof t==='string'?t:(t.t||t.name||t.l||''))}</li>`).join('')}</ul><p style="margin:.6rem 0 0">Vẫn chuyển sang bước ${c.step+1}?</p>`,ok:'Vẫn chuyển',onOk:go})}
 function toggleTask(cid,step,i){const c=course(cid);const s=STEPS[step-1];c.tasks[step]=c.tasks[step]||s.tasks.map(()=>false);c.tasks[step][i]=!c.tasks[step][i];save();renderPage()}
 /* ---------- Báo cáo 1: dữ liệu đầy đủ, xuất XML/Excel, bản sao ---------- */
 const BC1_LBL={MA_DK:'Mã đăng ký',HO_TEN_DEM:'Họ tên đệm',TEN:'Tên',HO_VA_TEN:'Họ và tên',HO_VA_TEN_IN:'Họ tên in trên GPLX',NGAY_SINH:'Ngày sinh',MA_QUOC_TICH:'Mã quốc tịch',TEN_QUOC_TICH:'Quốc tịch',NOI_TT:'Nơi thường trú',NOI_TT_MA_DVHC:'Mã ĐVHC thường trú',NOI_TT_MA_DVQL:'Mã ĐVQL thường trú',NOI_CT:'Nơi cư trú',NOI_CT_MA_DVHC:'Mã ĐVHC cư trú',NOI_CT_MA_DVQL:'Mã ĐVQL cư trú',SO_CMT:'Số CCCD',NGAY_CAP_CMT:'Ngày cấp CCCD',NOI_CAP_CMT:'Nơi cấp CCCD',GIOI_TINH:'Giới tính (M/F)',
  SO_HO_SO:'Số hồ sơ',MA_DV_NHAN_HOSO:'Mã đơn vị nhận hồ sơ',TEN_DV_NHAN_HOSO:'Đơn vị nhận hồ sơ',NGAY_NHAN_HOSO:'Ngày nhận hồ sơ',NGUOI_NHAN_HOSO:'Người nhận hồ sơ',MA_LOAI_HOSO:'Mã loại hồ sơ',TEN_LOAI_HOSO:'Loại hồ sơ',CHAT_LUONG_ANH:'Chất lượng ảnh',NGAY_THU_NHAN_ANH:'Ngày thu nhận ảnh',NGUOI_THU_NHAN_ANH:'Người thu nhận ảnh',SO_GPLX_DA_CO:'Số GPLX đã có',HANG_GPLX_DA_CO:'Hạng GPLX đã có',DV_CAP_GPLX_DACO:'Mã đơn vị cấp GPLX đã có',TEN_DV_CAP_GPLX_DACO:'Đơn vị cấp GPLX đã có',NOI_CAP_GPLX_DACO:'Nơi cấp GPLX đã có',NGAY_CAP_GPLX_DACO:'Ngày cấp GPLX đã có',NGAY_HH_GPLX_DACO:'Ngày hết hạn GPLX đã có',NGAY_TT_GPLX_DACO:'Ngày trúng tuyển GPLX đã có',MA_NOI_HOC_LAIXE:'Mã nơi học lái xe',TEN_NOI_HOC_LAIXE:'Nơi học lái xe',NAM_HOC_LAIXE:'Năm học lái xe',SO_NAM_LAIXE:'Số năm lái xe',SO_KM_ANTOAN:'Số km an toàn',GIAY_CNSK:'Giấy chứng nhận sức khoẻ',HINH_THUC_CAP:'Hình thức cấp',HANG_GPLX:'Hạng GPLX',HANG_DAOTAO:'Hạng đào tạo'};
 function gplxOf(s){if(s.gplxSo!=null&&!s.gplxCu)return{so:s.gplxSo||'',hang:s.gplxHang||'',ngay:s.gplxNgay||''};const m=String(s.gplxCu||'').match(/^(\S+)(?: \(hạng ([^)]+)\))?/);return m?{so:m[1],hang:m[2]||'',ngay:''}:{so:'',hang:'',ngay:''}}
 function gplxTxt(s){const g=gplxOf(s);return g.so?`${g.so}${g.hang?' · hạng '+g.hang:''}${g.ngay?' · cấp '+fmt(g.ngay):''}`:''}
-function bc1Cells(s){const g=gplxOf(s);return `<td>${esc(s.gender||'')}</td><td class="small nowrap">${esc(s.soHS||'—')}<div class="muted">${esc(s.maDK||'')}</div></td><td class="small nowrap">${g.so?`${esc(g.so)}<div class="muted">Hạng ${esc(g.hang||'?')}${g.ngay?' · cấp '+fmt(g.ngay):''}</div>`:'<span class="muted">—</span>'}</td><td class="small" style="min-width:170px">${esc(s.address||'')}</td>`}
+function bc1Cells(s){const g=gplxOf(s);return `<td>${esc(s.gender||'')}</td><td class="small nowrap">${esc(s.soHS||'—')}<div class="muted">${esc(s.maDK||'')}</div></td><td class="small nowrap">${g.so?`${esc(g.so)}<div class="muted">Hạng ${esc(g.hang?hangLbl(g.hang):'?')}${g.ngay?' · cấp '+fmt(g.ngay):''}</div>`:'<span class="muted">—</span>'}</td><td class="small" style="min-width:170px">${esc(s.address||'')}</td>`}
 const BC1D=new WeakMap();
 function bc1Docs(f){let d=BC1D.get(f);if(!d){d=f.parts.map((part,n)=>[`bc1files/${f.id}-${n}`,{f:f.id,n,cnt:f.parts.length,courseId:f.courseId,name:f.name,kind:f.kind,at:f.at,nHV:f.nHV,size:f.size,note:f.note||'',part}]);BC1D.set(f,d)}return d}
 function mkBC1Copy(courseId,name,kind,text,nHV,note){const parts=[];for(let i=0;i<text.length;i+=200000)parts.push(text.slice(i,i+200000));if(!parts.length)parts.push('');return{id:uid(),courseId,name,kind,at:Date.now(),nHV,size:text.length,note:note||'',parts}}
@@ -2434,7 +2445,8 @@ function datKhRows(kh){dCalc();const R=[];DSRC.forEach(s=>DT.BYF[s].R.forEach(r=
 /* after(): chạy sau khi hộp đóng – bấm Lưu, Huỷ, ✕, Esc hay bấm ra ngoài (v34.3: bảng tóm tắt nạp file) */
 function datKcAsk(codes,after){codes=(codes||[]).filter(Boolean);if(!codes.length){toast('Chưa có mã khoá DAT','warn');return}const kc=S.dat.cfg.kc||{};
   const nx=()=>{if(after){const f=after;after=null;setTimeout(f,S.settings.anim?350:30)}};
-  openModal({title:'Gán khoá Báo cáo 1 cho dữ liệu DAT',wide:true,ok:'Lưu',body:`<p class="small muted" style="margin-top:0">File DAT ghi <b>mã khoá học</b> của hệ thống DAT, thường khác mã khoá trong Báo cáo 1. Chọn khoá Báo cáo 1 tương ứng cho từng mã – học viên DAT chỉ được ghép với học viên của khoá đã chọn (đối chiếu mã ĐK, CCCD, họ tên, ngày sinh). Số "khớp" là số học viên DAT trùng học viên của khoá.</p>
+  /* 34.9: khi đang nạp file (after) nút huỷ ghi rõ "Không gán khoá, để sau" – dữ liệu vẫn nạp, gán khoá sau ở tab Tổng hợp */
+  openModal({title:'Gán khoá Báo cáo 1 cho dữ liệu DAT',wide:true,ok:'Lưu',cancel:after?'Không gán khoá, để sau':'Huỷ',body:`<p class="small muted" style="margin-top:0">File DAT ghi <b>mã khoá học</b> của hệ thống DAT, thường khác mã khoá trong Báo cáo 1. Chọn khoá Báo cáo 1 tương ứng cho từng mã – học viên DAT chỉ được ghép với học viên của khoá đã chọn (đối chiếu mã ĐK, CCCD, họ tên, ngày sinh). Số "khớp" là số học viên DAT trùng học viên của khoá.</p>
    ${codes.map((kh,i)=>{const Q=datKhRows(kh).map(datQ);return `<div class="card mb" style="padding:.8rem 1rem"><div class="small mb">Mã khoá DAT <b>${esc(kh)}</b>${S.dat.cfg.kmap[kh]?' → '+esc(S.dat.cfg.kmap[kh]):''} · <b>${Q.length}</b> học viên</div><div class="form-grid">${ckField('dkc_'+i,Q,kc[kh]||'','datKcLive')}</div><div id="dkc_w${i}" data-kh="${esc(kh)}">${kc[kh]?datKcWarn(kh,kc[kh]):''}</div></div>`}).join('')}`,
    onOk:()=>{const v=codes.map((kh,i)=>[kh,$v('dkc_'+i)]),miss=v.filter(([,c])=>!c);if(miss.length){toast('Chọn khoá Báo cáo 1 cho mã '+miss.map(x=>x[0]).join(', '),'warn');return false}
      const o=Object.assign({},S.dat.cfg.kc||{});v.forEach(([kh,c])=>o[kh]=c);S.dat.cfg.kc=o;save();renderPage();
@@ -2479,7 +2491,9 @@ function pgDat(){dCalc();if(curId){DT.det=decodeURIComponent(curId);DT.sub='det'
    <button class="btn btn-primary" onclick="datPickFiles()">${ic('upload')} Nạp file DAT</button><button class="btn" onclick="datRestoreOld()" title="Nhập file sao lưu (.json) xuất từ công cụ kiểm tra DAT cũ">${ic('refresh')} Nhập sao lưu tool cũ</button></div>
    <div class="row" style="margin-top:.7rem;gap:.4rem"><span class="small muted nowrap">${ic('clock')} Khoảng thời gian phiên học</span>${tm('f',RG.f,'Từ ngày')}${tm('ft',RG.ft,'Từ giờ')}<span class="small muted">đến</span>${tm('t',RG.t,'Đến ngày')}${tm('tt',RG.tt,'Đến giờ')}
     ${on?`<span class="badge b-acc">${DT.P.length}/${DT.Pall.length} phiên</span><button class="btn btn-sm btn-ghost" onclick="DT.RG={f:'',ft:'',t:'',tt:''};DT.F.pg=0;renderPage()">${ic('x')} Bỏ khoảng</button>`:''}</div>
-   <div class="small muted" style="margin-top:.6rem">${new Set(D.sess.map(q=>q.f)).size} file · ${D.sess.length} phiên · ${DSRC.map(s=>DT.BY[s].R.length+' HV '+s).join(' · ')}${on?` · <b style="color:var(--warn-t)">đang xem ${esc(dRgTxt())}</b> (duyệt sang phiếu thí sinh vẫn tính toàn bộ phiên)`:''} · dữ liệu dùng chung cho mọi người được chia sẻ trang</div></div>`;
+   <div class="small muted" style="margin-top:.6rem">${new Set(D.sess.map(q=>q.f)).size} file · ${D.sess.length} phiên · ${DSRC.map(s=>DT.BY[s].R.length+' HV '+s).join(' · ')}${on?` · <b style="color:var(--warn-t)">đang xem ${esc(dRgTxt())}</b> (duyệt sang phiếu thí sinh vẫn tính toàn bộ phiên)`:''} · dữ liệu dùng chung cho mọi người dùng trang này</div>${(()=>{const C=D.cfg||{};if(!C.vc||!D.sess.length)return'';const nU=DT.P.filter(x=>x.src===DT.src&&x.vs==='unk').length;if(!nU)return'';const nV=Object.keys(C.vehicles||{}).length;
+     /* 34.9: giờ hợp lệ = 0 vì xe chưa khai báo – chỉ đường tới Xe & hạn tập lái (vẫn giữ bật kiểm tra xe) */
+     return `<div class="alert-row" style="margin-top:.6rem"><span style="color:var(--warn-t)">${ic('alert')}</span><span>${nU} phiên chưa được tính giờ hợp lệ vì xe chưa khai báo${nV?'':' (chưa khai báo xe nào)'}. Vào <a class="link" href="javascript:void 0" onclick="datSub('veh')">Xe &amp; hạn tập lái</a> để khai báo, hoặc tắt "Kiểm tra xe tập lái" trong tab Cài đặt.</span></div>`})()}</div>`;
   return head+({sum:datSum,det:datDet,gv:datGv,cmp:datCmp,veh:datVeh,set:datSet}[DT.sub]||datSum)()}
 function datSum(){const B=DT.BY[DT.src],F=DT.F,L=dFilt(),L0=dFilt({ns:1}),VC=datVisCols();
   if(!S.dat.sess.length)return `<div class="card"><div class="empty"><div class="big">${ic('route')}</div>Chưa có dữ liệu DAT. Bấm <b>Nạp file DAT</b> để nạp file xuất từ Bình Anh, Tổng cục (có cột “Mã phiên học”) hoặc file DAT tổng hợp “DANH SÁCH PHIÊN HỌC” (có cột “Mã phiên”),<br>hoặc <b>Nhập sao lưu tool cũ</b> để chuyển dữ liệu từ công cụ kiểm tra DAT trước đây.</div></div>`;
@@ -4116,7 +4130,7 @@ function exStatsCard(){if(!S.exams.some(e=>e.results.length))return '';
   return `<div class="card mb">${head}${body}</div>`}
 /* bảng theo hạng của 1 kỳ (trang chi tiết kỳ) */
 function exStatsOne(e){if(!e.results.length)return '';const H=exByHang([e]);
-  return `<div class="card mb"><div class="card-h"><h3>Thống kê theo hạng</h3><span class="sub">Kỳ ${esc(e.name)}</span></div>${exStatTable(H,exCount(e.results))}${exStatNote}</div>`}
+  return `<div class="card mb"><div class="card-h"><h3>Thống kê theo hạng</h3><span class="sub">${/^\s*kỳ(\s|$)/i.test(e.name||'')?'':'Kỳ '}${esc(e.name)}</span></div>${exStatTable(H,exCount(e.results))}${exStatNote}</div>`}
 /* ===================== GHÉP HỌC VIÊN (dùng chung cho BC1, DAT, Cabin, Kỳ sát hạch) =====================
    Thứ tự: mã DAT → Mã học viên (MA_DK) → CCCD → Họ tên + ngày sinh → chỉ Họ tên (khi duy nhất 1 người trong khoá).
    Không bao giờ ghép khi Mã học viên, CCCD hoặc ngày sinh mâu thuẫn (tránh nhầm người trùng tên, anh em sinh đôi).
@@ -4533,7 +4547,8 @@ function exImpRefresh(){if(!EXIMP)return;EXIMP.groups.forEach((g,gi)=>{const c=d
 
 /* ===================== PHIÊN BẢN ===================== */
 const CHANGELOG=[
-  ['34.8','2026-12-17','Tổng quan: khoá đã quá ngày bế giảng ghi "đã quá bế giảng N ngày" thay cho số ngày âm. Thêm biểu tượng TB trên tab trình duyệt (trước đây trình duyệt tải lại cả trang để tìm biểu tượng).'],
+  ['34.9','2026-12-19','Sửa các chỗ nhỏ: câu chữ chân menu và trang DAT dễ hiểu hơn; bỏ chữ "Kỳ Kỳ" lặp ở thống kê kỳ sát hạch; hạng B số tự động hiện "B.01" ở thông tin khoá và GPLX; trang DAT nhắc rõ khi có phiên chưa tính giờ vì xe chưa khai báo (bấm để vào Xe & hạn tập lái); nút Bước tiếp hỏi lại khi bước hiện tại còn việc chưa đánh dấu xong; hộp gán khoá DAT khi nạp file có nút "Không gán khoá, để sau"; bấm vào ô đỏ "Cần kiểm tra lại" để tắt cảnh báo sau khi đã kiểm tra; hỏi trước khi đóng trang khi đang có hộp hỏi ghi đè giữa 2 tab; kiểm tra kết nối máy chủ không bị treo khi máy chủ trả lời dở dang.'],
+['34.8','2026-12-17','Tổng quan: khoá đã quá ngày bế giảng ghi "đã quá bế giảng N ngày" thay cho số ngày âm. Thêm biểu tượng TB trên tab trình duyệt (trước đây trình duyệt tải lại cả trang để tìm biểu tượng).'],
 ['34.7','2026-12-17','Ô nhập ngày (lọc khoảng thời gian DAT, ngày cuối DAT, các bộ lọc ngày khác): gõ năm từng chữ số không còn bị ngắt giữa chừng – chỉ áp dụng khi đã gõ xong năm.'],
   ['34.6','2026-12-17','Đưa phần đồng bộ dữ liệu chung (lưu / tải từ máy chủ) về cách làm cũ ổn định của bản 34.2, bỏ các cơ chế hoãn / ghi lại phức tạp của 34.4–34.5. Giữ cảnh báo khi chưa lưu được: lỗi mạng thì tự thử lưu lại mỗi 10 giây; máy chủ từ chối thì báo rõ, không tự thử lại; nếu dữ liệu đã được tải lại từ máy chủ khi còn thay đổi chưa lưu thì hiện đỏ "Cần kiểm tra lại" và nhắc kiểm tra, làm lại; hỏi trước khi đóng trang khi còn thay đổi chưa lưu. Máy chủ tĩnh trả trang của phần mềm cho /api/ping vẫn chạy lưu trên máy'],
   ['34.5','2026-12-17','Sửa phần đồng bộ của 34.4: phân biệt lỗi ghi tạm thời (mất mạng, quá giờ, máy chủ lỗi) với lỗi cố định (quá dung lượng, không hợp lệ) – bản ghi bị từ chối được báo rõ và không gửi lại mãi, các phần khác vẫn lưu; hoãn dựng lại dữ liệu tối đa 2 phút; tải lần đầu với dữ liệu lớn không bị cắt sau 20 giây (chỉ giới hạn thời gian chờ máy chủ trả lời), kéo dữ liệu lỗi giữa chừng đi tiếp từ trang đang dở; không cảnh báo xung đột giả khi chính máy này đã ghi; kết nối lại thì lưu lại ngay và luôn dựng lại dữ liệu sau khi ghi; Ghi đè nhiều tab không làm sống lại bản sao BC1 / mẫu biểu vừa xoá; máy chủ tĩnh trả trang HTML cho /api/ping vẫn chạy lưu trên máy'],
